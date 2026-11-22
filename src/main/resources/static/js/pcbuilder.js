@@ -217,13 +217,13 @@ const pcBuilder = {
         } else if (ratio < 0.7) {
           pct = 9.8;
           label = `Dư hiệu năng CPU (~${pct}%)`;
-          color = '#38bdf8';
+          color = '#0284c7';
         }
         bnStatus.style.color = color;
         bnStatus.textContent = label;
         bnDetail.innerHTML = `
-          <div style="color: #e2e8f0; margin-top: 4px;">• <strong>${cpuProd.name.split('(')[0]}</strong> + <strong>${gpuProd.name.split('(')[0]}</strong></div>
-          <div style="display: flex; justify-content: space-between; margin-top: 6px; background: rgba(0,0,0,0.25); padding: 4px 8px; border-radius: 4px; color: #38bdf8; font-weight: 600;">
+          <div style="color: #334155; margin-top: 4px;">• <strong>${cpuProd.name.split('(')[0]}</strong> + <strong>${gpuProd.name.split('(')[0]}</strong></div>
+          <div style="display: flex; justify-content: space-between; margin-top: 6px; background: #f0f9ff; border: 1px solid #bae6fd; padding: 6px 10px; border-radius: 6px; color: #0369a1; font-weight: 600;">
             <span>1080p: ${pct}%</span>
             <span>2K QHD: ${(pct * 0.65).toFixed(1)}%</span>
             <span>4K UHD: ${(pct * 0.35).toFixed(1)}%</span>
@@ -339,11 +339,11 @@ const pcBuilder = {
       `).join('');
 
       alertBox.insertAdjacentHTML('afterbegin', `
-        <div class="compat-alert-banner success" style="background: rgba(2, 132, 199, 0.15); border-color: #0284c7; color: #0f172a;">
-          <i class="fa-solid fa-robot" style="font-size: 1.6rem; color: #38bdf8;"></i>
+        <div class="compat-alert-banner success" style="background: #f0f9ff; border: 1px solid #bae6fd; color: #0f172a;">
+          <i class="fa-solid fa-robot" style="font-size: 1.6rem; color: #0284c7;"></i>
           <div>
-            <h4 style="font-size: 1rem; color: #38bdf8; margin-bottom: 6px;">${data.buildName}</h4>
-            <div style="font-size: 0.85rem; color: #cbd5e1; margin-bottom: 12px; white-space: pre-line; line-height: 1.5; background: rgba(0,0,0,0.25); padding: 10px; border-radius: 6px;">${data.aiRationale}</div>
+            <h4 style="font-size: 1rem; color: #0369a1; margin-bottom: 6px;">${data.buildName}</h4>
+            <div style="font-size: 0.85rem; color: #334155; margin-bottom: 12px; white-space: pre-line; line-height: 1.5; background: #ffffff; border: 1px solid #e2e8f0; padding: 10px; border-radius: 6px;">${data.aiRationale}</div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
               ${fpsItems}
             </div>

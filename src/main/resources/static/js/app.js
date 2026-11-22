@@ -465,26 +465,26 @@ const app = {
       let reviewFormHtml = '';
       if (!this.currentUser || !this.currentUser.id) {
         reviewFormHtml = `
-          <div style="background: rgba(56, 189, 248, 0.1); border: 1px dashed #38bdf8; border-radius: 6px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem;">
-            <span style="color: #bae6fd;"><i class="fa-solid fa-user-lock"></i> Vui lòng đăng nhập tài khoản để gửi đánh giá (Mỗi tài khoản 1 lần/sản phẩm).</span>
+          <div style="background: #f0f9ff; border: 1px dashed #0284c7; border-radius: 6px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem;">
+            <span style="color: #0369a1; font-weight: 500;"><i class="fa-solid fa-user-lock"></i> Vui lòng đăng nhập tài khoản để gửi đánh giá (Mỗi tài khoản 1 lần/sản phẩm).</span>
             <button class="btn btn-primary btn-sm" onclick="app.closeModal('productDetailModal'); app.openAuthModal('login');">Đăng Nhập Ngay</button>
           </div>
         `;
       } else if (alreadyReviewed) {
         reviewFormHtml = `
-          <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid #10b981; border-radius: 6px; padding: 10px 14px; font-size: 0.82rem; color: #a7f3d0; display: flex; align-items: center; gap: 10px;">
+          <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 6px; padding: 10px 14px; font-size: 0.82rem; color: #065f46; display: flex; align-items: center; gap: 10px;">
             <i class="fa-solid fa-circle-check" style="font-size: 1.15rem; color: #10b981;"></i>
             <div>
-              <strong>Bạn đã đánh giá sản phẩm này!</strong>
-              <div style="font-size: 0.76rem; color: #cbd5e1;">Theo quy định bảo đảm tính minh bạch của hệ thống TechStore, mỗi khách hàng (<strong>${this.currentUser.fullName}</strong>) chỉ được phép đánh giá <strong>01 lần duy nhất</strong> trên mỗi sản phẩm.</div>
+              <strong style="color: #047857;">Bạn đã đánh giá sản phẩm này!</strong>
+              <div style="font-size: 0.76rem; color: #334155;">Theo quy định bảo đảm tính minh bạch của hệ thống TechStore, mỗi khách hàng (<strong>${this.currentUser.fullName}</strong>) chỉ được phép đánh giá <strong>01 lần duy nhất</strong> trên mỗi sản phẩm.</div>
             </div>
           </div>
         `;
       } else {
         reviewFormHtml = `
-          <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(56,189,248,0.25); border-radius: 6px; padding: 10px;">
-            <div style="font-size: 0.76rem; color: #94a3b8; margin-bottom: 6px;">
-              <i class="fa-solid fa-user-check text-primary"></i> Đánh giá dưới tên: <strong style="color: #0f172a;">${this.currentUser.fullName}</strong> <span style="color: #f59e0b;">(Quy định: Mỗi tài khoản chỉ được đánh giá 1 lần/sản phẩm)</span>
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px;">
+            <div style="font-size: 0.76rem; color: #475569; margin-bottom: 6px;">
+              <i class="fa-solid fa-user-check text-primary"></i> Đánh giá dưới tên: <strong style="color: #0f172a;">${this.currentUser.fullName}</strong> <span style="color: #b45309;">(Quy định: Mỗi tài khoản chỉ được đánh giá 1 lần/sản phẩm)</span>
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
               <select id="newReviewStars" class="role-select" style="padding: 6px 10px;">
@@ -505,7 +505,7 @@ const app = {
         <div style="display: grid; grid-template-columns: 250px 1fr; gap: 20px; margin-bottom: 20px;">
           <div>
             <img src="${p.imageUrl}" alt="${p.name}" style="width: 100%; border-radius: 8px; object-fit: cover; background: #f8fafc; border: 1px solid var(--border-color);" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=500'">
-            <div style="margin-top: 10px; background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; border-radius: 6px; padding: 8px; font-size: 0.76rem; color: #a7f3d0;">
+            <div style="margin-top: 10px; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 6px; padding: 8px; font-size: 0.76rem; color: #065f46;">
               <div><i class="fa-solid fa-check-circle text-accent"></i> Chính hãng 100% Full VAT</div>
               <div><i class="fa-solid fa-rotate text-accent"></i> Lỗi 1 đổi 1 trong 30 ngày đầu</div>
               <div><i class="fa-solid fa-shield-halved text-accent"></i> Bảo hành điện tử ${p.isClearance ? p.clearanceWarrantyMonths : 36} tháng</div>
@@ -513,24 +513,24 @@ const app = {
           </div>
           <div>
             <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 0.8rem; color: #38bdf8; font-weight: 700; text-transform: uppercase;">SKU: ${p.code} | ${p.brand}</span>
+              <span style="font-size: 0.8rem; color: #0284c7; font-weight: 700; text-transform: uppercase;">SKU: ${p.code} | ${p.brand}</span>
               <span style="color: #fbbf24; font-size: 0.85rem;"><i class="fa-solid fa-star"></i> ${(p.rating || 4.8).toFixed(1)} (${p.reviewsCount || reviewsList.length} đánh giá)</span>
             </div>
             <h2 style="font-size: 1.15rem; color: #0f172a; margin: 6px 0 10px 0; line-height: 1.4;">${p.name}</h2>
             <div style="margin-bottom: 10px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;">
-              <span style="font-size: 1.5rem; font-weight: 800; color: #38bdf8;">${this.formatMoney(p.price)}</span>
+              <span style="font-size: 1.5rem; font-weight: 800; color: #0284c7;">${this.formatMoney(p.price)}</span>
               ${p.originalPrice > p.price ? `<span style="text-decoration: line-through; color: #64748b;">${this.formatMoney(p.originalPrice)}</span>` : ''}
               ${p.discountPercent > 0 ? `<span class="badge-discount">Tiết kiệm ${p.discountPercent}%</span>` : ''}
             </div>
-            <div style="background: rgba(56, 189, 248, 0.1); border: 1px dashed #38bdf8; border-radius: 6px; padding: 8px 12px; font-size: 0.8rem; color: #bae6fd; margin-bottom: 12px;">
+            <div style="background: #f0f9ff; border: 1px dashed #0284c7; border-radius: 6px; padding: 8px 12px; font-size: 0.8rem; color: #0369a1; margin-bottom: 12px;">
               <i class="fa-solid fa-credit-card text-primary"></i> Hỗ trợ <strong>Trả góp 0% lãi suất</strong> chỉ từ <strong>${this.formatMoney(monthlyInstallment)}/tháng</strong> (Kỳ hạn 6 tháng qua VNPAY / Thẻ tín dụng)
             </div>
-            <p style="font-size: 0.85rem; color: #cbd5e1; line-height: 1.5; margin-bottom: 14px;">${p.description}</p>
+            <p style="font-size: 0.85rem; color: #334155; line-height: 1.5; margin-bottom: 14px;">${p.description}</p>
 
             <!-- Technical Specs Mini Table -->
             <div style="background: #ffffff; color: #0f172a; border: 1px solid var(--border-color); border-radius: 6px; padding: 10px; font-size: 0.8rem;">
-              <div style="font-weight: 700; color: #38bdf8; margin-bottom: 6px;"><i class="fa-solid fa-microchip"></i> Thông Số Kỹ Thuật Chính:</div>
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; color: #cbd5e1;">
+              <div style="font-weight: 700; color: #0284c7; margin-bottom: 6px;"><i class="fa-solid fa-microchip"></i> Thông Số Kỹ Thuật Chính:</div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; color: #334155;">
                 <div>• Danh mục: <strong>${p.category}</strong></div>
                 <div>• Thương hiệu: <strong>${p.brand}</strong></div>
                 ${p.socket ? `<div>• Chuẩn Socket: <strong>${p.socket}</strong></div>` : ''}
@@ -543,7 +543,7 @@ const app = {
             </div>
 
             ${p.isClearance ? `
-              <div style="background: rgba(245, 158, 11, 0.15); border: 1px solid #f59e0b; padding: 10px; border-radius: 6px; font-size: 0.82rem; color: #fef08a; margin-top: 12px;">
+              <div style="background: #fffbeb; border: 1px solid #fde68a; padding: 10px; border-radius: 6px; font-size: 0.82rem; color: #92400e; margin-top: 12px;">
                 <strong><i class="fa-solid fa-tags"></i> Tình trạng sản phẩm:</strong> ${p.clearanceCondition}<br>
                 <strong>Bảo hành:</strong> ${p.clearanceWarrantyMonths} tháng tại TechStore | <strong>Ưu đãi:</strong> ${p.clearanceReason || 'Giảm giá xả kho'}
               </div>
@@ -564,15 +564,15 @@ const app = {
           </div>
           <div id="productReviewsList" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; max-height: 175px; overflow-y: auto;">
             ${reviewsList.map(r => `
-              <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 9px 12px; border-radius: 6px; font-size: 0.8rem; border-left: 3px solid ${r.userId === this.currentUser?.id ? '#10b981' : '#38bdf8'};">
+              <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 9px 12px; border-radius: 6px; font-size: 0.8rem; border-left: 3px solid ${r.userId === this.currentUser?.id ? '#10b981' : '#0284c7'};">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;">
                   <div>
-                    <strong style="color: #38bdf8;">${r.userFullName}</strong>
+                    <strong style="color: #0284c7;">${r.userFullName}</strong>
                     ${r.verifiedPurchase ? `<span style="color: #10b981; font-size: 0.72rem; margin-left: 6px;"><i class="fa-solid fa-circle-check"></i> Đã mua tại TechStore</span>` : `<span style="color: #94a3b8; font-size: 0.72rem; margin-left: 6px;">Thành viên xác thực</span>`}
                   </div>
                   <span style="color: #fbbf24;">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)} <small style="color: var(--text-muted); margin-left: 4px;">${r.createdAt}</small></span>
                 </div>
-                <div style="color: #cbd5e1; line-height: 1.45;">${r.comment}</div>
+                <div style="color: #334155; line-height: 1.45;">${r.comment}</div>
               </div>
             `).join('')}
           </div>

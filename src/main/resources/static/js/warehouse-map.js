@@ -147,17 +147,17 @@ const warehouseMap = {
       const rate = wh.occupancyRate || Math.round((wh.occupiedPallets * 100) / wh.capacityPallets);
       const barColor = rate > 80 ? '#f59e0b' : '#10b981';
       return `
-        <div onclick="warehouseMap.focusWarehouse('${wh.code}')" style="cursor: pointer; background: ${isSelected ? 'rgba(56, 189, 248, 0.14)' : 'rgba(15, 23, 42, 0.85)'}; border: 1px solid ${isSelected ? '#38bdf8' : 'rgba(255,255,255,0.08)'}; border-radius: 10px; padding: 12px; transition: all 0.2s;">
+        <div onclick="warehouseMap.focusWarehouse('${wh.code}')" style="cursor: pointer; background: ${isSelected ? '#e0f2fe' : '#ffffff'}; border: 1px solid ${isSelected ? '#0284c7' : '#e2e8f0'}; border-radius: 10px; padding: 12px; transition: all 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-            <strong style="color: #38bdf8; font-size: 0.84rem;"><i class="fa-solid fa-warehouse"></i> ${wh.code} • ${wh.province}</strong>
-            <span class="role-badge-pill" style="background: rgba(2,132,199,0.25); color: #7dd3fc; font-size: 0.68rem;">${wh.region}</span>
+            <strong style="color: #0369a1; font-size: 0.84rem;"><i class="fa-solid fa-warehouse"></i> ${wh.code} • ${wh.province}</strong>
+            <span class="role-badge-pill" style="background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; font-size: 0.68rem;">${wh.region}</span>
           </div>
-          <div style="font-size: 0.78rem; color: #f8fafc; font-weight: 600; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${wh.name}</div>
+          <div style="font-size: 0.78rem; color: #0f172a; font-weight: 600; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${wh.name}</div>
           <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 6px;">QL: ${wh.managerName} • ${wh.activeContainersCount} xe trực chiến</div>
-          <div style="background: rgba(255,255,255,0.08); height: 6px; border-radius: 99px; overflow: hidden; margin-bottom: 4px;">
+          <div style="background: #e2e8f0; height: 6px; border-radius: 99px; overflow: hidden; margin-bottom: 4px;">
             <div style="width: ${rate}%; height: 100%; background: ${barColor};"></div>
           </div>
-          <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: #cbd5e1;">
+          <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: #475569;">
             <span>Pallet: ${wh.occupiedPallets}/${wh.capacityPallets}</span>
             <strong style="color: ${barColor};">${rate}%</strong>
           </div>
@@ -285,28 +285,28 @@ const warehouseMap = {
       const isSelected = this.selectedContainerCode === c.code;
       return `
         <div class="container-telemetry-card ${c.alertTriggered ? 'alert-active' : ''} ${isSelected ? 'selected' : ''}"
-             style="border: 1px solid ${c.alertTriggered ? '#ef4444' : (isSelected ? '#38bdf8' : 'rgba(255,255,255,0.08)')};"
+             style="border: 1px solid ${c.alertTriggered ? '#ef4444' : (isSelected ? '#0284c7' : '#e2e8f0')};"
              onclick="warehouseMap.focusContainer('${c.code}')">
           <div style="display: flex; justify-content: space-between; align-items: center;">
             <strong style="color: #0f172a; font-size: 0.88rem;"><i class="fa-solid fa-truck-moving text-primary"></i> ${c.code}</strong>
-            <span class="role-badge-pill" style="background: ${c.alertTriggered ? '#ef4444' : '#10b981'}; font-size: 0.68rem;">
+            <span class="role-badge-pill" style="background: ${c.alertTriggered ? '#ef4444' : '#10b981'}; color: #ffffff; font-size: 0.68rem;">
               ${c.alertTriggered ? 'CẢNH BÁO IoT' : 'AN TOÀN • ' + c.progressPercent + '%'}
             </span>
           </div>
           <div style="font-size: 0.76rem; color: var(--text-muted); margin: 3px 0;">
             ${c.routeName} • Xe: <strong>${c.licensePlate}</strong> (${c.driverName})
           </div>
-          <div style="background: rgba(255,255,255,0.08); height: 5px; border-radius: 99px; overflow: hidden; margin-bottom: 6px;">
-            <div style="width: ${c.progressPercent}%; height: 100%; background: ${c.alertTriggered ? '#ef4444' : '#38bdf8'};"></div>
+          <div style="background: #e2e8f0; height: 5px; border-radius: 99px; overflow: hidden; margin-bottom: 6px;">
+            <div style="width: ${c.progressPercent}%; height: 100%; background: ${c.alertTriggered ? '#ef4444' : '#0284c7'};"></div>
           </div>
           <div class="telemetry-sensors-grid">
             <div class="sensor-metric">
               <span>Nhiệt độ:</span>
-              <strong style="color: ${c.temperatureCelsius > 34 ? '#ef4444' : '#38bdf8'};">${c.temperatureCelsius}°C</strong>
+              <strong style="color: ${c.temperatureCelsius > 34 ? '#ef4444' : '#0284c7'};">${c.temperatureCelsius}°C</strong>
             </div>
             <div class="sensor-metric">
               <span>Độ ẩm:</span>
-              <strong style="color: #38bdf8;">${c.humidityPercent}%</strong>
+              <strong style="color: #0284c7;">${c.humidityPercent}%</strong>
             </div>
             <div class="sensor-metric">
               <span>Rung chấn:</span>
@@ -314,14 +314,14 @@ const warehouseMap = {
             </div>
             <div class="sensor-metric">
               <span>Tốc độ:</span>
-              <strong style="color: #38bdf8;">${Math.round(c.speedKmH)} km/h</strong>
+              <strong style="color: #0284c7;">${Math.round(c.speedKmH)} km/h</strong>
             </div>
           </div>
           ${c.alertTriggered ? `
-            <div style="font-size: 0.74rem; color: #fca5a5; background: rgba(239, 68, 68, 0.2); padding: 6px 8px; border-radius: 6px; margin-top: 6px;">
+            <div style="font-size: 0.74rem; color: #991b1b; background: #fee2e2; border: 1px solid #fecdd3; padding: 8px 10px; border-radius: 6px; margin-top: 6px;">
               ⚠️ ${c.alertMessage}
-              <div style="margin-top: 5px; display: flex; justify-content: flex-end;">
-                <button class="btn btn-outline btn-sm" style="font-size: 0.7rem; padding: 2px 8px; border-color: #fca5a5; color: #fef2f2;" onclick="event.stopPropagation(); warehouseMap.resolveAlert('${c.code}')">
+              <div style="margin-top: 6px; display: flex; justify-content: flex-end;">
+                <button class="btn btn-outline btn-sm" style="font-size: 0.7rem; padding: 2px 8px; border-color: #ef4444; color: #b91c1c; background: #ffffff;" onclick="event.stopPropagation(); warehouseMap.resolveAlert('${c.code}')">
                   <i class="fa-solid fa-wrench"></i> Khắc phục từ xa
                 </button>
               </div>

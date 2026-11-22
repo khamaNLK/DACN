@@ -186,7 +186,7 @@ const warehouseMap = {
       } else {
         const icon = L.divIcon({
           className: 'custom-warehouse-pin',
-          html: `<div style="background: #0284c7; color: white; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 3px solid #ffffff; box-shadow: 0 2px 12px rgba(2, 132, 199, 0.95);"><i class="fa-solid fa-warehouse" style="font-size: 14px;"></i></div>`,
+          html: `<div style="background: #0284c7; color: #0f172a; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 3px solid #ffffff; box-shadow: 0 2px 12px rgba(2, 132, 199, 0.95);"><i class="fa-solid fa-warehouse" style="font-size: 14px;"></i></div>`,
           iconSize: [36, 36],
           iconAnchor: [18, 18]
         });
@@ -211,7 +211,7 @@ const warehouseMap = {
       const color = isAlert ? '#ef4444' : '#059669';
       const icon = L.divIcon({
         className: 'custom-container-pin',
-        html: `<div style="background: ${color}; color: white; width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; border: 2px solid white; box-shadow: 0 2px 12px ${color};"><i class="fa-solid fa-truck-fast" style="font-size: 14px;"></i></div>`,
+        html: `<div style="background: ${color}; color: #0f172a; width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; border: 2px solid white; box-shadow: 0 2px 12px ${color};"><i class="fa-solid fa-truck-fast" style="font-size: 14px;"></i></div>`,
         iconSize: [34, 34],
         iconAnchor: [17, 17]
       });
@@ -288,7 +288,7 @@ const warehouseMap = {
              style="border: 1px solid ${c.alertTriggered ? '#ef4444' : (isSelected ? '#38bdf8' : 'rgba(255,255,255,0.08)')};"
              onclick="warehouseMap.focusContainer('${c.code}')">
           <div style="display: flex; justify-content: space-between; align-items: center;">
-            <strong style="color: white; font-size: 0.88rem;"><i class="fa-solid fa-truck-moving text-primary"></i> ${c.code}</strong>
+            <strong style="color: #0f172a; font-size: 0.88rem;"><i class="fa-solid fa-truck-moving text-primary"></i> ${c.code}</strong>
             <span class="role-badge-pill" style="background: ${c.alertTriggered ? '#ef4444' : '#10b981'}; font-size: 0.68rem;">
               ${c.alertTriggered ? 'CẢNH BÁO IoT' : 'AN TOÀN • ' + c.progressPercent + '%'}
             </span>

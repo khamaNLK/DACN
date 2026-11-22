@@ -106,7 +106,7 @@ const pcBuilder = {
             <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 15px;">
               <img src="${item.imageUrl}" style="width: 55px; height: 55px; border-radius: 6px; object-fit: cover;" alt="${item.name}">
               <div style="flex: 1;">
-                <h4 style="font-size: 0.92rem; color: white; margin-bottom: 4px;">${item.name}</h4>
+                <h4 style="font-size: 0.92rem; color: #0f172a; margin-bottom: 4px;">${item.name}</h4>
                 <div style="font-size: 0.78rem; color: #94a3b8;">
                   ${item.socket ? `<span class="spec-chip">Socket: ${item.socket}</span> ` : ''}
                   ${item.ramType ? `<span class="spec-chip">RAM: ${item.ramType}</span> ` : ''}
@@ -339,7 +339,7 @@ const pcBuilder = {
       `).join('');
 
       alertBox.insertAdjacentHTML('afterbegin', `
-        <div class="compat-alert-banner success" style="background: rgba(2, 132, 199, 0.15); border-color: #0284c7; color: white;">
+        <div class="compat-alert-banner success" style="background: rgba(2, 132, 199, 0.15); border-color: #0284c7; color: #0f172a;">
           <i class="fa-solid fa-robot" style="font-size: 1.6rem; color: #38bdf8;"></i>
           <div>
             <h4 style="font-size: 1rem; color: #38bdf8; margin-bottom: 6px;">${data.buildName}</h4>
@@ -415,7 +415,7 @@ const pcBuilder = {
 
         <table style="width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-bottom: 18px;">
           <thead>
-            <tr style="background: #0284c7; color: white;">
+            <tr style="background: #0284c7; color: #0f172a;">
               <th style="border: 1px solid #0284c7; padding: 8px; text-align: center;">STT</th>
               <th style="border: 1px solid #0284c7; padding: 8px; text-align: left;">Hạng Mục</th>
               <th style="border: 1px solid #0284c7; padding: 8px; text-align: left;">Mã SKU & Tên Linh Kiện Chính Hãng</th>

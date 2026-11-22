@@ -80,8 +80,8 @@ const payment = {
       modalTitle.innerHTML = `<img src="https://sandbox.vnpayment.vn/paymentv2/Images/brands/logo.svg" height="26" alt="VNPay" style="vertical-align: middle; margin-right: 8px;"> Cổng Thanh Toán Điện Tử VNPAY-QR`;
 
       modalBody.innerHTML = `
-        <div style="background: #0f172a; padding: 18px; border-radius: 10px; margin-bottom: 16px; border: 1px solid #1e293b;">
-          <div style="color: var(--text-muted); font-size: 0.82rem;">Đơn hàng: <strong style="color: white;">${order.orderCode}</strong></div>
+        <div style="background: #ffffff; color: #0f172a; padding: 18px; border-radius: 10px; margin-bottom: 16px; border: 1px solid #1e293b;">
+          <div style="color: var(--text-muted); font-size: 0.82rem;">Đơn hàng: <strong style="color: #0f172a;">${order.orderCode}</strong></div>
           <div style="font-size: 1.6rem; font-weight: 800; color: #0284c7; margin: 8px 0;">${app.formatMoney(order.totalAmount)}</div>
           <div style="font-size: 0.75rem; color: #94a3b8;">Giao dịch mã: ${data.transactionRef}</div>
         </div>
@@ -150,7 +150,7 @@ const payment = {
 
       modalBody.innerHTML = `
         <div style="background: #180514; padding: 18px; border-radius: 10px; margin-bottom: 16px; border: 1px solid #701a4e;">
-          <div style="color: var(--text-muted); font-size: 0.82rem;">Đơn hàng: <strong style="color: white;">${order.orderCode}</strong></div>
+          <div style="color: var(--text-muted); font-size: 0.82rem;">Đơn hàng: <strong style="color: #0f172a;">${order.orderCode}</strong></div>
           <div style="font-size: 1.6rem; font-weight: 800; color: #d82d8b; margin: 8px 0;">${app.formatMoney(order.totalAmount)}</div>
           <div style="font-size: 0.75rem; color: #f472b6;">Giao dịch: ${data.transactionRef}</div>
         </div>
@@ -227,7 +227,7 @@ const payment = {
     modalBody.innerHTML = `
       <div style="padding: 10px 0;">
         <i class="fa-solid fa-boxes-packing" style="font-size: 3.5rem; color: #10b981; margin-bottom: 15px;"></i>
-        <h3 style="color: white; margin-bottom: 6px;">Cảm ơn quý khách đã mua sắm tại TechStore!</h3>
+        <h3 style="color: #0f172a; margin-bottom: 6px;">Cảm ơn quý khách đã mua sắm tại TechStore!</h3>
         <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 20px;">
           Mã đơn hàng: <strong style="color: #38bdf8;">${order.orderCode}</strong>
         </p>

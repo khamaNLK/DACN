@@ -232,7 +232,7 @@ const app = {
           <div style="font-size: 0.75rem; color: #38bdf8; font-weight: 600; text-transform: uppercase; margin-bottom: 6px;">
             ${n.category} • ${n.publishedDate}
           </div>
-          <h4 style="font-size: 0.95rem; font-weight: 700; color: white; margin-bottom: 8px; line-height: 1.4;">${n.title}</h4>
+          <h4 style="font-size: 0.95rem; font-weight: 700; color: #0f172a; margin-bottom: 8px; line-height: 1.4;">${n.title}</h4>
           <p style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.4; margin-bottom: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${n.summary}</p>
           <a onclick="app.navigate('news')" style="color: #38bdf8; font-size: 0.82rem; font-weight: 600; cursor: pointer; margin-top: auto;">Đọc tiếp <i class="fa-solid fa-arrow-right"></i></a>
         </div>
@@ -484,7 +484,7 @@ const app = {
         reviewFormHtml = `
           <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(56,189,248,0.25); border-radius: 6px; padding: 10px;">
             <div style="font-size: 0.76rem; color: #94a3b8; margin-bottom: 6px;">
-              <i class="fa-solid fa-user-check text-primary"></i> Đánh giá dưới tên: <strong style="color: white;">${this.currentUser.fullName}</strong> <span style="color: #f59e0b;">(Quy định: Mỗi tài khoản chỉ được đánh giá 1 lần/sản phẩm)</span>
+              <i class="fa-solid fa-user-check text-primary"></i> Đánh giá dưới tên: <strong style="color: #0f172a;">${this.currentUser.fullName}</strong> <span style="color: #f59e0b;">(Quy định: Mỗi tài khoản chỉ được đánh giá 1 lần/sản phẩm)</span>
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
               <select id="newReviewStars" class="role-select" style="padding: 6px 10px;">
@@ -504,7 +504,7 @@ const app = {
       body.innerHTML = `
         <div style="display: grid; grid-template-columns: 250px 1fr; gap: 20px; margin-bottom: 20px;">
           <div>
-            <img src="${p.imageUrl}" alt="${p.name}" style="width: 100%; border-radius: 8px; object-fit: cover; background: #1e293b; border: 1px solid var(--border-color);" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=500'">
+            <img src="${p.imageUrl}" alt="${p.name}" style="width: 100%; border-radius: 8px; object-fit: cover; background: #f8fafc; border: 1px solid var(--border-color);" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=500'">
             <div style="margin-top: 10px; background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; border-radius: 6px; padding: 8px; font-size: 0.76rem; color: #a7f3d0;">
               <div><i class="fa-solid fa-check-circle text-accent"></i> Chính hãng 100% Full VAT</div>
               <div><i class="fa-solid fa-rotate text-accent"></i> Lỗi 1 đổi 1 trong 30 ngày đầu</div>
@@ -516,7 +516,7 @@ const app = {
               <span style="font-size: 0.8rem; color: #38bdf8; font-weight: 700; text-transform: uppercase;">SKU: ${p.code} | ${p.brand}</span>
               <span style="color: #fbbf24; font-size: 0.85rem;"><i class="fa-solid fa-star"></i> ${(p.rating || 4.8).toFixed(1)} (${p.reviewsCount || reviewsList.length} đánh giá)</span>
             </div>
-            <h2 style="font-size: 1.15rem; color: white; margin: 6px 0 10px 0; line-height: 1.4;">${p.name}</h2>
+            <h2 style="font-size: 1.15rem; color: #0f172a; margin: 6px 0 10px 0; line-height: 1.4;">${p.name}</h2>
             <div style="margin-bottom: 10px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;">
               <span style="font-size: 1.5rem; font-weight: 800; color: #38bdf8;">${this.formatMoney(p.price)}</span>
               ${p.originalPrice > p.price ? `<span style="text-decoration: line-through; color: #64748b;">${this.formatMoney(p.originalPrice)}</span>` : ''}
@@ -528,7 +528,7 @@ const app = {
             <p style="font-size: 0.85rem; color: #cbd5e1; line-height: 1.5; margin-bottom: 14px;">${p.description}</p>
 
             <!-- Technical Specs Mini Table -->
-            <div style="background: #0f172a; border: 1px solid var(--border-color); border-radius: 6px; padding: 10px; font-size: 0.8rem;">
+            <div style="background: #ffffff; color: #0f172a; border: 1px solid var(--border-color); border-radius: 6px; padding: 10px; font-size: 0.8rem;">
               <div style="font-weight: 700; color: #38bdf8; margin-bottom: 6px;"><i class="fa-solid fa-microchip"></i> Thông Số Kỹ Thuật Chính:</div>
               <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; color: #cbd5e1;">
                 <div>• Danh mục: <strong>${p.category}</strong></div>
@@ -552,19 +552,19 @@ const app = {
         </div>
 
         <div style="background: var(--bg-input); padding: 14px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 16px;">
-          <h4 style="font-size: 0.88rem; color: white; margin-bottom: 8px;"><i class="fa-solid fa-boxes-stacked text-primary"></i> Tồn Kho Thực Tế Tại 5 Kho Toàn Quốc:</h4>
+          <h4 style="font-size: 0.88rem; color: #0f172a; margin-bottom: 8px;"><i class="fa-solid fa-boxes-stacked text-primary"></i> Tồn Kho Thực Tế Tại 5 Kho Toàn Quốc:</h4>
           ${whRows}
         </div>
 
         <!-- Customer Reviews & Rating Section (1 Review Per User Per Product) -->
         <div style="background: var(--bg-input); padding: 14px; border-radius: 8px; border: 1px solid var(--border-color);">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-            <h4 style="font-size: 0.9rem; color: white; margin: 0;"><i class="fa-solid fa-comments text-warning"></i> Đánh Giá & Nhận Xét Thực Tế (${reviewsList.length} nhận xét hiển thị)</h4>
+            <h4 style="font-size: 0.9rem; color: #0f172a; margin: 0;"><i class="fa-solid fa-comments text-warning"></i> Đánh Giá & Nhận Xét Thực Tế (${reviewsList.length} nhận xét hiển thị)</h4>
             <span style="font-size: 0.74rem; color: #10b981;"><i class="fa-solid fa-shield-check"></i> Kiểm duyệt 1 đánh giá / tài khoản / sản phẩm</span>
           </div>
           <div id="productReviewsList" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; max-height: 175px; overflow-y: auto;">
             ${reviewsList.map(r => `
-              <div style="background: rgba(0,0,0,0.28); padding: 9px 12px; border-radius: 6px; font-size: 0.8rem; border-left: 3px solid ${r.userId === this.currentUser?.id ? '#10b981' : '#38bdf8'};">
+              <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 9px 12px; border-radius: 6px; font-size: 0.8rem; border-left: 3px solid ${r.userId === this.currentUser?.id ? '#10b981' : '#38bdf8'};">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;">
                   <div>
                     <strong style="color: #38bdf8;">${r.userFullName}</strong>
@@ -707,7 +707,7 @@ const app = {
       container.innerHTML = `
         <div style="background: var(--bg-card); padding: 50px; text-align: center; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
           <i class="fa-solid fa-cart-arrow-down" style="font-size: 3rem; color: var(--border-color); margin-bottom: 16px;"></i>
-          <h3 style="color: white; margin-bottom: 8px;">Giỏ hàng của bạn đang trống</h3>
+          <h3 style="color: #0f172a; margin-bottom: 8px;">Giỏ hàng của bạn đang trống</h3>
           <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 20px;">Hãy dạo qua cửa hàng để chọn mua các sản phẩm laptop, linh kiện công nghệ tốt nhất nhé!</p>
           <button class="btn btn-primary" onclick="app.navigate('home')"><i class="fa-solid fa-arrow-left"></i> Tiếp tục mua sắm</button>
         </div>
@@ -727,9 +727,9 @@ const app = {
         </div>
         <div class="comp-price-action">
           <div style="display: flex; align-items: center; gap: 8px; background: var(--bg-input); padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border-color);">
-            <button class="btn-sm" style="background: none; border: none; color: white; cursor: pointer;" onclick="app.updateCartQty('${item.productId}', -1)">-</button>
+            <button class="btn-sm" style="background: none; border: none; color: #0f172a; cursor: pointer;" onclick="app.updateCartQty('${item.productId}', -1)">-</button>
             <span style="font-weight: 600; min-width: 20px; text-align: center;">${item.quantity}</span>
-            <button class="btn-sm" style="background: none; border: none; color: white; cursor: pointer;" onclick="app.updateCartQty('${item.productId}', 1)">+</button>
+            <button class="btn-sm" style="background: none; border: none; color: #0f172a; cursor: pointer;" onclick="app.updateCartQty('${item.productId}', 1)">+</button>
           </div>
           <div class="comp-price">${this.formatMoney(item.price * item.quantity)}</div>
           <button class="btn btn-danger btn-sm" onclick="app.removeFromCart('${item.productId}')">
@@ -793,7 +793,7 @@ const app = {
               <label style="display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.25); padding: 6px 8px; border-radius: 5px; cursor: pointer; border: 1px solid rgba(255,255,255,0.06);">
                 <div>
                   <input type="radio" name="carrierRateRadio" ${idx === 0 ? 'checked' : ''} onchange="app.selectCarrierFee(${effFee})">
-                  <strong style="color: white;">${r.carrierName}</strong> - <span style="color: #94a3b8;">${r.serviceType} (${r.estimatedDelivery})</span>
+                  <strong style="color: #0f172a;">${r.carrierName}</strong> - <span style="color: #94a3b8;">${r.serviceType} (${r.estimatedDelivery})</span>
                 </div>
                 <strong style="color: #10b981;">${feeDisplay}</strong>
               </label>
@@ -887,7 +887,7 @@ const app = {
             <div style="font-size: 0.75rem; color: #38bdf8; font-weight: 600; text-transform: uppercase; margin-bottom: 6px;">
               ${n.category} • Tác giả: ${n.author} • ${n.publishedDate}
             </div>
-            <h3 style="font-size: 1.15rem; color: white; margin-bottom: 10px; line-height: 1.4;">${n.title}</h3>
+            <h3 style="font-size: 1.15rem; color: #0f172a; margin-bottom: 10px; line-height: 1.4;">${n.title}</h3>
             <p style="font-size: 0.88rem; color: #cbd5e1; line-height: 1.6; margin-bottom: 15px;">${n.content}</p>
             <div style="font-size: 0.78rem; color: var(--text-muted);"><i class="fa-solid fa-eye"></i> ${n.viewsCount} lượt xem</div>
           </div>
@@ -913,7 +913,7 @@ const app = {
               <span class="role-badge-pill" style="background: #ef4444;">GIẢM ${p.discountPercent}%</span>
               <small style="color: var(--text-muted);">Hạn đến ${p.validUntil}</small>
             </div>
-            <h4 style="font-size: 1rem; color: white; margin-bottom: 6px;">${p.title}</h4>
+            <h4 style="font-size: 1rem; color: #0f172a; margin-bottom: 6px;">${p.title}</h4>
             <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 15px; flex: 1;">${p.description}</p>
             <div style="background: var(--bg-input); border: 1px dashed #38bdf8; padding: 8px 12px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
               <strong style="color: #38bdf8; letter-spacing: 1px;">${p.code}</strong>
@@ -941,7 +941,7 @@ const app = {
           </div>
           <div class="wattage-meter-box">
             <small style="color: var(--text-muted);">Tổng Đơn Hàng</small>
-            <h3 style="font-size: 1.5rem; color: white;">${stats.totalOrders} Đơn</h3>
+            <h3 style="font-size: 1.5rem; color: #0f172a;">${stats.totalOrders} Đơn</h3>
           </div>
           <div class="wattage-meter-box">
             <small style="color: var(--text-muted);">Container Đang Vận Chuyển</small>
@@ -1023,7 +1023,7 @@ const app = {
                       <span><i class="fa-solid fa-paper-plane"></i> To: ${l.recipient}</span>
                       <small style="color: var(--text-muted);">${l.sentAt}</small>
                     </div>
-                    <div style="color: white; font-weight: 600; margin-top: 3px;">${l.subject}</div>
+                    <div style="color: #0f172a; font-weight: 600; margin-top: 3px;">${l.subject}</div>
                     <div style="font-size: 0.72rem; color: #10b981; margin-top: 2px;">Trạng thái: ${l.status} • Mã ĐH: ${l.orderCode}</div>
                   </div>
                 `).join('')}
@@ -1050,7 +1050,7 @@ const app = {
                     <option value="SAN_SANG_TRA" ${t.status === 'SAN_SANG_TRA' ? 'selected' : ''}>Hoàn thành bàn giao</option>
                   </select>
                 </div>
-                <div style="color: white; margin-top: 3px;">${t.packageName} • Máy: ${t.deviceBrandModel}</div>
+                <div style="color: #0f172a; margin-top: 3px;">${t.packageName} • Máy: ${t.deviceBrandModel}</div>
                 <div style="color: var(--text-muted); font-size: 0.74rem; margin-top: 2px;">KTV: ${t.technicianName} • Chi phí: <strong style="color: #10b981;">${this.formatMoney(t.estimatedCost)}</strong></div>
               </div>
             `).join('')}
@@ -1216,7 +1216,7 @@ const app = {
         <div style="display: flex; gap: 16px; align-items: center; background: rgba(56, 189, 248, 0.1); border: 1px solid #38bdf8; border-radius: 10px; padding: 14px; margin-bottom: 16px;">
           <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120" style="width: 60px; height: 60px; border-radius: 50%; border: 2px solid #38bdf8; object-fit: cover;">
           <div style="flex: 1;">
-            <h3 style="font-size: 1.05rem; color: white; margin: 0 0 3px 0;">${this.currentUser.fullName}</h3>
+            <h3 style="font-size: 1.05rem; color: #0f172a; margin: 0 0 3px 0;">${this.currentUser.fullName}</h3>
             <div style="font-size: 0.8rem; color: #94a3b8;"><i class="fa-solid fa-envelope"></i> ${this.currentUser.email} • Mã TV: <strong>${this.currentUser.id}</strong></div>
             <div style="font-size: 0.8rem; color: #10b981; margin-top: 3px;"><i class="fa-solid fa-shield-halved"></i> Phân quyền hệ thống: <strong>${this.currentUser.role}</strong></div>
           </div>
@@ -1261,7 +1261,7 @@ const app = {
       `;
     } else if (activeTab === 'orders') {
       contentHtml = `
-        <h4 style="font-size: 0.95rem; color: white; margin-bottom: 10px;"><i class="fa-solid fa-receipt text-primary"></i> Lịch Sử Đơn Hàng Của Bạn (${userOrders.length} đơn)</h4>
+        <h4 style="font-size: 0.95rem; color: #0f172a; margin-bottom: 10px;"><i class="fa-solid fa-receipt text-primary"></i> Lịch Sử Đơn Hàng Của Bạn (${userOrders.length} đơn)</h4>
         <div style="display: flex; flex-direction: column; gap: 10px; max-height: 340px; overflow-y: auto;">
           ${userOrders.length === 0 ? `<div style="color: var(--text-muted); padding: 20px; text-align: center;">Bạn chưa có đơn hàng nào.</div>` : userOrders.map(o => {
             const canCancel = o.orderStatus === 'CHO_XAC_NHAN' || o.orderStatus === 'DANG_XU_LY';
@@ -1331,7 +1331,7 @@ const app = {
           <button class="btn btn-outline btn-sm" style="background: white; color: #1e293b; border-color: #cbd5e1; justify-content: center;" onclick="app.loginOAuth('Google')">
             <i class="fa-brands fa-google text-danger"></i> Đăng nhập Google
           </button>
-          <button class="btn btn-outline btn-sm" style="background: #1877f2; color: white; border-color: #1877f2; justify-content: center;" onclick="app.loginOAuth('Facebook')">
+          <button class="btn btn-outline btn-sm" style="background: #1877f2; color: #0f172a; border-color: #1877f2; justify-content: center;" onclick="app.loginOAuth('Facebook')">
             <i class="fa-brands fa-facebook"></i> Đăng nhập Facebook
           </button>
         </div>
@@ -1545,7 +1545,7 @@ const app = {
       <div class="suggest-item" onclick="document.getElementById('searchSuggestionsBox').classList.remove('active'); app.openProductDetail('${p.id}')">
         <img src="${p.imageUrl}" alt="${p.name}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=500'">
         <div style="flex: 1; min-width: 0;">
-          <div style="font-size: 0.85rem; font-weight: 600; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${p.name}</div>
+          <div style="font-size: 0.85rem; font-weight: 600; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${p.name}</div>
           <div style="font-size: 0.74rem; color: #94a3b8;">${p.category} • ${p.brand} • Kho sẵn: ${p.totalStock}</div>
         </div>
         <div style="text-align: right;">
@@ -1632,7 +1632,7 @@ const app = {
         modalBody.innerHTML = `
           <div style="background: var(--bg-card); padding: 15px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 20px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-              <span style="font-size: 0.85rem; color: var(--text-muted);">Mã đơn hàng: <strong style="color: white;">${data.orderCode}</strong></span>
+              <span style="font-size: 0.85rem; color: var(--text-muted);">Mã đơn hàng: <strong style="color: #0f172a;">${data.orderCode}</strong></span>
               <span class="role-badge-pill" style="background: #10b981;">${data.currentStatus}</span>
             </div>
             <div style="font-size: 1.1rem; color: #38bdf8; font-weight: bold; margin-bottom: 4px;">
@@ -1643,13 +1643,13 @@ const app = {
             </div>
           </div>
 
-          <h4 style="font-size: 0.95rem; color: white; margin-bottom: 12px;"><i class="fa-solid fa-route text-primary"></i> Nhật Ký Hành Trình Bưu Cục:</h4>
+          <h4 style="font-size: 0.95rem; color: #0f172a; margin-bottom: 12px;"><i class="fa-solid fa-route text-primary"></i> Nhật Ký Hành Trình Bưu Cục:</h4>
           <div style="border-left: 2px solid #0284c7; margin-left: 10px; padding-left: 18px; display: flex; flex-direction: column; gap: 16px;">
             ${data.milestones.map((m, idx) => `
               <div style="position: relative;">
                 <div style="position: absolute; left: -25px; top: 0; width: 12px; height: 12px; border-radius: 50%; background: ${idx === data.milestones.length - 1 ? '#10b981' : '#0284c7'}; border: 2px solid white;"></div>
                 <div style="font-size: 0.75rem; color: #38bdf8; font-weight: 600;">${m.timestamp} - ${m.location}</div>
-                <div style="font-size: 0.9rem; font-weight: bold; color: white;">${m.statusText}</div>
+                <div style="font-size: 0.9rem; font-weight: bold; color: #0f172a;">${m.statusText}</div>
                 <div style="font-size: 0.82rem; color: var(--text-muted);">${m.description}</div>
               </div>
             `).join('')}
@@ -1718,7 +1718,7 @@ const app = {
                   <i class="fa-solid fa-shield"></i> BH ${pkg.warranty}
                 </span>
               </div>
-              <h4 style="color: white; font-size: 1rem; margin-bottom: 8px; line-height: 1.4;">${pkg.name}</h4>
+              <h4 style="color: #0f172a; font-size: 1rem; margin-bottom: 8px; line-height: 1.4;">${pkg.name}</h4>
               <p style="color: var(--text-muted); font-size: 0.83rem; line-height: 1.5; margin-bottom: 14px;">${pkg.description}</p>
             </div>
             <div>
@@ -1895,8 +1895,8 @@ const app = {
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 14px;">
           <div>
             <span class="role-badge-pill" style="background: #0284c7; font-size: 0.82rem;">MÃ PHIẾU: ${ticket.id}</span>
-            <h3 style="color: white; font-size: 1.15rem; margin: 6px 0 2px 0;">${ticket.packageName}</h3>
-            <div style="font-size: 0.85rem; color: #94a3b8;">Thiết bị: <strong style="color: white;">${ticket.deviceBrandModel}</strong> (${ticket.deviceType})</div>
+            <h3 style="color: #0f172a; font-size: 1.15rem; margin: 6px 0 2px 0;">${ticket.packageName}</h3>
+            <div style="font-size: 0.85rem; color: #94a3b8;">Thiết bị: <strong style="color: #0f172a;">${ticket.deviceBrandModel}</strong> (${ticket.deviceType})</div>
           </div>
           <div style="text-align: right;">
             <div style="font-size: 0.78rem; color: var(--text-muted);">Ước tính chi phí</div>
@@ -1929,11 +1929,11 @@ const app = {
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; font-size: 0.85rem; background: var(--bg-card); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color);">
           <div>
             <div style="color: var(--text-muted); margin-bottom: 2px;">Khách hàng / Liên hệ:</div>
-            <strong style="color: white;">${ticket.customerName}</strong> (${ticket.phoneNumber})
+            <strong style="color: #0f172a;">${ticket.customerName}</strong> (${ticket.phoneNumber})
           </div>
           <div>
             <div style="color: var(--text-muted); margin-bottom: 2px;">Hình thức & Địa điểm:</div>
-            <strong style="color: white;">${ticket.receiveMethod === 'TAN_NOI' ? 'Kỹ thuật viên đến tận nhà' : 'Tiếp nhận tại Showroom TechStore'}</strong>
+            <strong style="color: #0f172a;">${ticket.receiveMethod === 'TAN_NOI' ? 'Kỹ thuật viên đến tận nhà' : 'Tiếp nhận tại Showroom TechStore'}</strong>
             <div style="color: #cbd5e1; font-size: 0.78rem;">${ticket.customerAddress}</div>
           </div>
           <div>
@@ -1942,7 +1942,7 @@ const app = {
           </div>
           <div>
             <div style="color: var(--text-muted); margin-bottom: 2px;">Thời gian tạo phiếu / Bàn giao:</div>
-            <div style="color: white;">Tạo: ${ticket.createdAt}</div>
+            <div style="color: #0f172a;">Tạo: ${ticket.createdAt}</div>
             <div style="color: #f59e0b;">Dự kiến: ${ticket.estimatedCompletion}</div>
           </div>
         </div>
@@ -1952,7 +1952,7 @@ const app = {
           <div style="font-weight: 700; color: #38bdf8; margin-bottom: 4px;">
             <i class="fa-solid fa-comment-dots"></i> Cập Nhật Tiến Độ & Ghi Chú Kỹ Thuật:
           </div>
-          <p style="color: white; margin: 0 0 4px 0;">${ticket.statusMessage}</p>
+          <p style="color: #0f172a; margin: 0 0 4px 0;">${ticket.statusMessage}</p>
           ${ticket.technicianNotes ? `<p style="color: var(--text-muted); margin: 0; font-size: 0.8rem;">Ghi chú KTV: ${ticket.technicianNotes}</p>` : ''}
         </div>
       </div>
@@ -2034,7 +2034,7 @@ const app = {
           ${cols.map(p => `
             <td style="text-align: center; min-width: 220px;">
               <img src="${p.imageUrl}" style="width: 110px; height: 85px; object-fit: cover; border-radius: 6px; margin-bottom: 8px;" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=500'">
-              <div style="font-weight: 700; color: white; font-size: 0.9rem; margin-bottom: 6px;">${p.name}</div>
+              <div style="font-weight: 700; color: #0f172a; font-size: 0.9rem; margin-bottom: 6px;">${p.name}</div>
               <span class="badge-tag" style="font-size: 0.72rem; display: inline-block;">Mã: ${p.code}</span>
             </td>
           `).join('')}

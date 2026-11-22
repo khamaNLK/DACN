@@ -1,34 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
 <mxfile host="app.diagrams.net" version="24.0.0" type="device">
-  <diagram id="diag_Use_Case_Phân_hệ_Quản_trị_Đa_kho" name="Use Case Phân hệ Quản trị Đa kho">
+  <diagram id="diag_Use_Case_Quản_trị_Đa_kho" name="Use Case Quản trị Đa kho">
     <mxGraphModel dx="1200" dy="880" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="860" background="#ffffff">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="2" value="«subsystem» TechStore" style="shape=swimlane;whiteSpace=wrap;html=1;startSize=28;fontSize=14;fontStyle=1;" parent="1" vertex="1">
-          <mxGeometry x="160" y="30" width="820" height="560" as="geometry" />
-        </mxCell>
-        <mxCell id="100" value="UC-07.1: Tra cứu Tồn kho&#10;theo 5 Kho vùng miền" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fontStyle=1;" parent="1" vertex="1">
-          <mxGeometry x="180" y="96" width="270" height="78" as="geometry" />
-        </mxCell>
-        <mxCell id="101" value="UC-07.2: Nhập hàng ERP &amp;&#10;Phân bổ Tồn kho" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fontStyle=1;" parent="1" vertex="1">
-          <mxGeometry x="550" y="96" width="270" height="78" as="geometry" />
-        </mxCell>
-        <mxCell id="102" value="UC-07.3: Xuất kho Đơn hàng&#10;&amp; Hoàn kho khi Hủy" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fontStyle=1;" parent="1" vertex="1">
-          <mxGeometry x="180" y="228" width="270" height="78" as="geometry" />
-        </mxCell>
-        <mxCell id="103" value="UC-07.4: Điều chuyển Hàng&#10;Liên kho Bắc-Trung-Nam" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fontStyle=1;" parent="1" vertex="1">
-          <mxGeometry x="550" y="228" width="270" height="78" as="geometry" />
-        </mxCell>
-        <mxCell id="104" value="UC-07.5: Định tuyến Kho&#10;gần nhất (Haversine)" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fontStyle=1;" parent="1" vertex="1">
-          <mxGeometry x="180" y="360" width="270" height="78" as="geometry" />
-        </mxCell>
-        <mxCell id="105" value="UC-07.6: Cảnh báo Tồn kho&#10;dưới ngưỡng an toàn" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fontStyle=1;" parent="1" vertex="1">
-          <mxGeometry x="550" y="360" width="270" height="78" as="geometry" />
-        </mxCell>
-        <mxCell id="106" value="UC-07.7: Đối soát Đồng bộ&#10;SQL Server - PostgreSQL" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fontStyle=1;" parent="1" vertex="1">
-          <mxGeometry x="340" y="492" width="320" height="78" as="geometry" />
-        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

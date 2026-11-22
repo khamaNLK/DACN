@@ -1,34 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
 <mxfile host="app.diagrams.net" version="24.0.0" type="device">
-  <diagram id="diag_Use_Case_Phân_hệ_Dịch_vụ_Sửa_chữa_&amp;_Đánh_giá" name="Use Case Phân hệ Dịch vụ Sửa chữa &amp; Đánh giá">
+  <diagram id="diag_Use_Case_Dịch_vụ_Sửa_chữa_&amp;_Đánh_giá" name="Use Case Dịch vụ Sửa chữa &amp; Đánh giá">
     <mxGraphModel dx="1200" dy="880" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="860" background="#ffffff">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="2" value="«subsystem» TechStore" style="shape=swimlane;whiteSpace=wrap;html=1;startSize=28;fontSize=14;fontStyle=1;" parent="1" vertex="1">
-          <mxGeometry x="160" y="30" width="820" height="560" as="geometry" />
-        </mxCell>
-        <mxCell id="100" value="UC-09.1: Đặt lịch Hẹn&#10;Sửa chữa &amp; Bảo dưỡng" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fontStyle=1;" parent="1" vertex="1">
-          <mxGeometry x="180" y="96" width="270" height="78" as="geometry" />
-        </mxCell>
-        <mxCell id="101" value="UC-09.2: Tra cứu Tiến độ&#10;Phiếu sửa chữa 5 bước" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fontStyle=1;" parent="1" vertex="1">
-          <mxGeometry x="550" y="96" width="270" height="78" as="geometry" />
-        </mxCell>
-        <mxCell id="102" value="UC-09.3: Tiếp nhận &amp; Cập nhật&#10;Trạng thái kỹ thuật" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fontStyle=1;" parent="1" vertex="1">
-          <mxGeometry x="180" y="228" width="270" height="78" as="geometry" />
-        </mxCell>
-        <mxCell id="103" value="UC-09.4: Tra cứu Bảo hành&#10;Điện tử theo Serial S/N" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fontStyle=1;" parent="1" vertex="1">
-          <mxGeometry x="550" y="228" width="270" height="78" as="geometry" />
-        </mxCell>
-        <mxCell id="104" value="UC-09.5: Đánh giá Sản phẩm&#10;(1 lần / sản phẩm)" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fontStyle=1;" parent="1" vertex="1">
-          <mxGeometry x="180" y="360" width="270" height="78" as="geometry" />
-        </mxCell>
-        <mxCell id="105" value="UC-09.6: Kiểm tra Ràng buộc&#10;alreadyReviewed = false" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fontStyle=1;" parent="1" vertex="1">
-          <mxGeometry x="550" y="360" width="270" height="78" as="geometry" />
-        </mxCell>
-        <mxCell id="106" value="UC-09.7: Thống kê Điểm sao&#10;&amp; Nhãn Đã mua hàng" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fontStyle=1;" parent="1" vertex="1">
-          <mxGeometry x="340" y="492" width="320" height="78" as="geometry" />
-        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

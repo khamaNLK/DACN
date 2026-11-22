@@ -5,9 +5,6 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="2" value="«system» TechStore" style="shape=swimlane;whiteSpace=wrap;html=1;startSize=28;fontSize=14;fontStyle=1;" parent="1" vertex="1">
-          <mxGeometry x="180" y="30" width="780" height="620" as="geometry" />
-        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

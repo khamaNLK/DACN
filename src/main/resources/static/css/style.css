@@ -41,6 +41,10 @@
   padding: 0;
 }
 
+html {
+  font-size: 16.8px;
+}
+
 body {
   font-family: var(--font-sans);
   background-color: #f8fafc;

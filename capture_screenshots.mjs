@@ -22,11 +22,108 @@ async function run() {
   const browser = await puppeteer.launch({
     executablePath: CHROME_PATH,
     headless: true,
-    defaultViewport: { width: 1280, height: 920, deviceScaleFactor: 1.5 },
+    defaultViewport: { width: 1140, height: 825, deviceScaleFactor: 2.0 },
     args: ['--no-sandbox', '--disable-setuid-sandbox']
   });
 
   const page = await browser.newPage();
+  const applyLargeFontStyle = async () => {
+    await page.addStyleTag({
+      content: `
+        html {
+          font-size: 18.5px !important;
+        }
+        body {
+          font-size: 1rem !important;
+          color: #0f172a !important;
+          font-weight: 500 !important;
+        }
+        .topbar {
+          font-size: 0.92rem !important;
+          font-weight: 600 !important;
+          color: #1e293b !important;
+        }
+        .role-badge-pill, .role-select {
+          font-size: 0.88rem !important;
+          font-weight: 700 !important;
+        }
+        .nav-btn {
+          font-size: 0.96rem !important;
+          font-weight: 700 !important;
+          padding: 7px 11px !important;
+        }
+        .main-header {
+          position: relative !important;
+          padding: 8px 1rem !important;
+        }
+        .hero-banner {
+          padding: 0.9rem 1.3rem !important;
+          margin-bottom: 0.8rem !important;
+        }
+        .hero-content h1 {
+          font-size: 1.55rem !important;
+          margin-bottom: 0.35rem !important;
+        }
+        .hero-content p {
+          font-size: 0.98rem !important;
+          font-weight: 500 !important;
+          color: #1e293b !important;
+          margin-bottom: 0.55rem !important;
+        }
+        .hero-badges {
+          margin-bottom: 0.55rem !important;
+        }
+        .hero-pill {
+          font-size: 0.94rem !important;
+          font-weight: 700 !important;
+          padding: 6px 13px !important;
+        }
+        .prod-cat, .prod-stock, .badge-sm, .slot-cat {
+          font-size: 0.88rem !important;
+          font-weight: 700 !important;
+        }
+        .prod-title, .slot-name {
+          font-size: 1.04rem !important;
+          font-weight: 700 !important;
+          line-height: 1.35 !important;
+        }
+        .prod-specs span {
+          font-size: 0.88rem !important;
+          font-weight: 600 !important;
+          padding: 3px 7px !important;
+        }
+        .price-current {
+          font-size: 1.18rem !important;
+          font-weight: 800 !important;
+        }
+        .price-old {
+          font-size: 0.92rem !important;
+        }
+        .btn-primary, .btn-outline, .btn-accent, .btn-add-cart, .btn-select-part {
+          font-size: 0.95rem !important;
+          font-weight: 700 !important;
+        }
+        .sensor-item, .wh-card, .admin-table th, .admin-table td,
+        .compare-table th, .compare-table td, .quote-table th, .quote-table td {
+          font-size: 0.95rem !important;
+          font-weight: 600 !important;
+        }
+        .form-group label {
+          font-size: 0.96rem !important;
+          font-weight: 700 !important;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+          font-size: 0.96rem !important;
+          font-weight: 600 !important;
+        }
+        [style*="font-size:0.7"], [style*="font-size: 0.7"],
+        [style*="font-size:0.8"], [style*="font-size: 0.8"] {
+          font-size: 0.93rem !important;
+          font-weight: 600 !important;
+        }
+      `
+    });
+  };
   const clearToasts = async () => {
     await page.evaluate(() => {
       document.querySelectorAll('#toastContainer, .toast-msg, [style*="z-index: 9999"]').forEach(el => el.remove());
@@ -37,73 +134,67 @@ async function run() {
 
   console.log('Navigating to http://localhost:8080 ...');
   await page.goto('http://localhost:8080', { waitUntil: 'domcontentloaded' });
+  await applyLargeFontStyle();
   await sleep(2500);
 
   // 1. Home page & Catalog
   console.log('Capturing 01_trang_chu_catalog.png ...');
+  await page.evaluate(() => window.scrollTo(0, 125));
+  await sleep(400);
+  await clearToasts();
   await page.screenshot({ path: path.join(SCREENSHOT_DIR, '01_trang_chu_catalog.png') });
 
   // 2. Clearance / Hàng giảm giá
   console.log('Capturing 02_hang_giam_gia.png ...');
-  await page.evaluate(() => app.navigate('clearance'));
+  await page.evaluate(() => { app.navigate('clearance'); window.scrollTo(0, 110); });
   await sleep(1000);
+  await clearToasts();
   await page.screenshot({ path: path.join(SCREENSHOT_DIR, '02_hang_giam_gia.png') });
 
-  // 3. PC Builder
+  // 3. PC Builder (Compatible 100% + Bottleneck & PSU analysis)
   console.log('Capturing 03_pc_builder_tuong_thich.png ...');
-  await page.evaluate(() => app.navigate('pcbuilder'));
-  await sleep(1000);
+  await page.evaluate(() => { app.navigate('pcbuilder'); window.scrollTo(0, 0); });
+  await sleep(800);
   await page.evaluate(async () => {
-    pcBuilder.selection.cpuId = 'CPU-001';
-    pcBuilder.selection.mainboardId = 'MB-001';
-    pcBuilder.selection.ramId = 'RAM-001';
-    pcBuilder.selection.gpuId = 'GPU-001';
-    pcBuilder.selection.storageId = 'SSD-002';
-    pcBuilder.selection.psuId = 'PSU-001';
-    pcBuilder.selection.caseId = 'CAS-002';
-    pcBuilder.selection.coolerId = 'COL-001';
-    await pcBuilder.checkCompatibility();
-    const res = await fetch('/api/products');
-    const prods = await res.json();
-    prods.forEach(p => {
-      for (let s of pcBuilder.slots) {
-        if (p.id === pcBuilder.selection[s.prop]) {
-          pcBuilder.selectedProducts[s.key] = p;
-        }
-      }
-    });
-    pcBuilder.renderSlots();
+    document.getElementById('aiBudgetInput').value = '25000000';
+    await pcBuilder.submitAIRecommendation();
+    window.scrollTo(0, 120);
   });
-  await sleep(1000);
+  await sleep(1200);
+  await clearToasts();
   await page.screenshot({ path: path.join(SCREENSHOT_DIR, '03_pc_builder_tuong_thich.png') });
 
   // 4. AI PC Builder modal recommendation
   console.log('Capturing 04_ai_pc_builder_budget.png ...');
-  await page.evaluate(async () => {
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+    pcBuilder.openAIModal();
     document.getElementById('aiBudgetInput').value = '25000000';
-    await pcBuilder.submitAIRecommendation();
   });
-  await sleep(1500);
+  await sleep(800);
+  await clearToasts();
   await page.screenshot({ path: path.join(SCREENSHOT_DIR, '04_ai_pc_builder_budget.png') });
+  await page.evaluate(() => app.closeModal('aiBuildModal'));
 
-  // 5. Repair Services
+  // 5. Repair Services (Service catalog & booking form)
   console.log('Capturing 05_dich_vu_sua_chua.png ...');
-  await page.evaluate(() => app.navigate('repair'));
+  await page.evaluate(() => { app.navigate('repair'); window.scrollTo(0, 340); });
   await sleep(1200);
   await clearToasts();
   await page.screenshot({ path: path.join(SCREENSHOT_DIR, '05_dich_vu_sua_chua.png') });
 
-  // 6. Repair Ticket Tracking
+  // 6. Repair Ticket Tracking (5-step progress & timeline)
   console.log('Capturing 06_tra_cuu_phieu_sua_chua.png ...');
   await page.evaluate(async () => {
     document.getElementById('repairTrackInput').value = 'RP-20261029-101';
     await app.trackRepairTicket();
+    window.scrollTo(0, 390);
   });
   await sleep(1000);
   await clearToasts();
   await page.screenshot({ path: path.join(SCREENSHOT_DIR, '06_tra_cuu_phieu_sua_chua.png') });
 
-  // 7. Multi-Warehouse GIS & IoT Telematics
+  // 7. Multi-Warehouse GIS & IoT Telematics (5 Hubs + Leaflet Map + IoT Containers)
   console.log('Capturing 07_ban_do_da_kho_iot.png ...');
   await page.evaluate(async () => {
     app.navigate('warehouses');
@@ -112,6 +203,9 @@ async function run() {
     }
   });
   await sleep(3200);
+  await page.evaluate(() => window.scrollTo(0, 440));
+  await sleep(500);
+  await clearToasts();
   await page.screenshot({ path: path.join(SCREENSHOT_DIR, '07_ban_do_da_kho_iot.png') });
 
   // 8. Cart & Checkout

@@ -5,45 +5,6 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="10" value="0.0&#10;HỆ THỐNG THƯƠNG MẠI ĐIỆN TỬ&#10;VÀ QUẢN LÝ ĐA KHO TECHSTORE" style="ellipse;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontSize=15;" parent="1" vertex="1">
-          <mxGeometry x="420" y="260" width="320" height="180" as="geometry" />
-        </mxCell>
-        <mxCell id="20" value="KHÁCH HÀNG&#10;(Cá nhân / Doanh nghiệp)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontSize=14;" parent="1" vertex="1">
-          <mxGeometry x="40" y="60" width="240" height="100" as="geometry" />
-        </mxCell>
-        <mxCell id="30" value="BAN QUẢN TRỊ &amp;&#10;THỦ KHO CHI NHÁNH" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontSize=14;" parent="1" vertex="1">
-          <mxGeometry x="40" y="500" width="240" height="100" as="geometry" />
-        </mxCell>
-        <mxCell id="40" value="THIẾT BỊ VIỄN THÔNG IoT&#10;(ESP32 Sensors Container)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontSize=14;" parent="1" vertex="1">
-          <mxGeometry x="880" y="60" width="240" height="100" as="geometry" />
-        </mxCell>
-        <mxCell id="50" value="ĐỐI TÁC DỊCH VỤ NGOÀI&#10;(VNPAY, MoMo, GHN, GHTK)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontSize=14;" parent="1" vertex="1">
-          <mxGeometry x="880" y="500" width="240" height="100" as="geometry" />
-        </mxCell>
-        <mxCell id="101" value="Đặt hàng, Build PC, Đánh giá" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;fontSize=13;" parent="1" edge="1" source="20" target="10">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="102" value="Hóa đơn VAT, Báo giá PC" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;fontSize=13;" parent="1" edge="1" source="10" target="20">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="103" value="Nhập xuất kho, Duyệt đơn" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;fontSize=13;" parent="1" edge="1" source="30" target="10">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="104" value="Báo cáo doanh thu &amp; Đồng bộ CSDL" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;fontSize=13;" parent="1" edge="1" source="10" target="30">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="105" value="Telemetry: Nhiệt, Ẩm, Va đập, GPS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;fontSize=13;" parent="1" edge="1" source="40" target="10">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="106" value="Xác nhận ACK &amp; Cập nhật ngưỡng" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;fontSize=13;" parent="1" edge="1" source="10" target="40">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="107" value="Khởi tạo thanh toán / Vận đơn" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;fontSize=13;" parent="1" edge="1" source="10" target="50">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="108" value="IPN xác nhận tiền / Hành trình ship" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;fontSize=13;" parent="1" edge="1" source="50" target="10">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

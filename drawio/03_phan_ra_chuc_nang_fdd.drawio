@@ -5,45 +5,6 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="1" value="HỆ THỐNG THƯƠNG MẠI ĐIỆN TỬ &amp; ĐA KHO TECHSTORE" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#000000;fontStyle=1;strokeWidth=2;fontSize=15;" parent="1" vertex="1">
-          <mxGeometry x="360" y="30" width="440" height="60" as="geometry" />
-        </mxCell>
-        <mxCell id="10" value="1. QUẢN LÝ TÀI KHOẢN &amp; RBAC&#10;• Đăng ký / Đăng nhập OAuth&#10;• Xác thực JWT Token&#10;• Phân quyền RBAC 4 vai trò&#10;• Quản lý hồ sơ cá nhân" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontStyle=1;fontSize=13;" parent="1" vertex="1">
-          <mxGeometry x="60" y="150" width="320" height="180" as="geometry" />
-        </mxCell>
-        <mxCell id="100" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;fontSize=13;" parent="1" edge="1" source="1" target="10">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="11" value="2. SẢN PHẨM &amp; TRA CỨU LỌC&#10;• Danh mục 79 sản phẩm&#10;• Bộ lọc đa chiều &amp; Gợi ý&#10;• So sánh 3 sản phẩm&#10;• Đánh giá 1 lần / sản phẩm" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontStyle=1;fontSize=13;" parent="1" vertex="1">
-          <mxGeometry x="420" y="150" width="320" height="180" as="geometry" />
-        </mxCell>
-        <mxCell id="101" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;fontSize=13;" parent="1" edge="1" source="1" target="11">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="12" value="3. ĐẶT HÀNG &amp; THANH TOÁN&#10;• Giỏ hàng &amp; Mã giảm giá&#10;• Tự động trừ/hoàn tồn kho&#10;• Cổng VNPAY-QR &amp; MoMo&#10;• Xuất hóa đơn điện tử VAT" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontStyle=1;fontSize=13;" parent="1" vertex="1">
-          <mxGeometry x="780" y="150" width="320" height="180" as="geometry" />
-        </mxCell>
-        <mxCell id="102" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;fontSize=13;" parent="1" edge="1" source="1" target="12">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="13" value="4. TỰ DỰNG CẤU HÌNH (BUILD PC)&#10;• Chọn 8 khe linh kiện chuẩn&#10;• Kiểm tra 7 quy tắc xung đột&#10;• Tính PSU &amp; Bottleneck&#10;• AI gợi ý &amp; Báo giá A4/PDF" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontStyle=1;fontSize=13;" parent="1" vertex="1">
-          <mxGeometry x="60" y="380" width="320" height="180" as="geometry" />
-        </mxCell>
-        <mxCell id="103" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;fontSize=13;" parent="1" edge="1" source="1" target="13">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="14" value="5. QUẢN TRỊ ĐA KHO HÀNG&#10;• Quản lý 5 kho Bắc-Trung-Nam&#10;• Định tuyến kho xuất theo vùng&#10;• Điều chuyển hàng liên kho&#10;• Đối soát đồng bộ 2 CSDL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontStyle=1;fontSize=13;" parent="1" vertex="1">
-          <mxGeometry x="420" y="380" width="320" height="180" as="geometry" />
-        </mxCell>
-        <mxCell id="104" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;fontSize=13;" parent="1" edge="1" source="1" target="14">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="15" value="6. GIÁM SÁT IoT &amp; DỊCH VỤ&#10;• Bản đồ WebGIS Leaflet 5 kho&#10;• Giám sát Container IoT GPS&#10;• Cảnh báo nhiệt độ &amp; va đập&#10;• Đặt lịch &amp; Tra cứu sửa chữa" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontStyle=1;fontSize=13;" parent="1" vertex="1">
-          <mxGeometry x="780" y="380" width="320" height="180" as="geometry" />
-        </mxCell>
-        <mxCell id="105" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;fontSize=13;" parent="1" edge="1" source="1" target="15">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <mxfile host="app.diagrams.net" version="24.0.0" type="device">
-  <diagram id="diag_Sơ_đồ_2.13:_Activity_Điều_phối_đa_kho_&amp;_Khóa_lạc_quan" name="Sơ đồ 2.13: Activity Điều phối đa kho &amp; Khóa lạc quan">
-    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" background="#ffffff">
+  <diagram id="diag_Activity_Điều_phối_Đa_kho_&amp;_Khóa_lạc_quan" name="Activity Điều phối Đa kho &amp; Khóa lạc quan">
+    <mxGraphModel dx="1200" dy="880" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="860" background="#ffffff">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />

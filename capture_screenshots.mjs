@@ -22,11 +22,16 @@ async function run() {
   const browser = await puppeteer.launch({
     executablePath: CHROME_PATH,
     headless: true,
-    defaultViewport: { width: 1440, height: 900, deviceScaleFactor: 1.25 },
+    defaultViewport: { width: 1280, height: 920, deviceScaleFactor: 1.5 },
     args: ['--no-sandbox', '--disable-setuid-sandbox']
   });
 
   const page = await browser.newPage();
+  const clearToasts = async () => {
+    await page.evaluate(() => {
+      document.querySelectorAll('#toastContainer, .toast-msg, [style*="z-index: 9999"]').forEach(el => el.remove());
+    });
+  };
   page.on('console', msg => console.log('PAGE LOG:', msg.text()));
   page.on('pageerror', err => console.log('PAGE ERROR:', err.message));
 
@@ -85,6 +90,7 @@ async function run() {
   console.log('Capturing 05_dich_vu_sua_chua.png ...');
   await page.evaluate(() => app.navigate('repair'));
   await sleep(1200);
+  await clearToasts();
   await page.screenshot({ path: path.join(SCREENSHOT_DIR, '05_dich_vu_sua_chua.png') });
 
   // 6. Repair Ticket Tracking
@@ -94,6 +100,7 @@ async function run() {
     await app.trackRepairTicket();
   });
   await sleep(1000);
+  await clearToasts();
   await page.screenshot({ path: path.join(SCREENSHOT_DIR, '06_tra_cuu_phieu_sua_chua.png') });
 
   // 7. Multi-Warehouse GIS & IoT Telematics
@@ -156,6 +163,7 @@ async function run() {
     await app.syncDatabases();
   });
   await sleep(2000);
+  await clearToasts();
   await page.screenshot({ path: path.join(SCREENSHOT_DIR, '10_admin_dashboard_sync.png') });
 
   // 11. User Profile & OAuth Modal
@@ -164,6 +172,7 @@ async function run() {
     app.openAuthModal();
   });
   await sleep(800);
+  await clearToasts();
   await page.screenshot({ path: path.join(SCREENSHOT_DIR, '11_ho_so_nguoi_dung_oauth.png') });
   await page.evaluate(() => app.closeModal('authModal'));
 
@@ -178,6 +187,7 @@ async function run() {
     app.openCompareModal();
   });
   await sleep(1000);
+  await clearToasts();
   await page.screenshot({ path: path.join(SCREENSHOT_DIR, '12_so_sanh_san_pham.png') });
   await page.evaluate(() => { app.closeModal('compareModal'); app.clearCompare(); });
 
@@ -188,17 +198,22 @@ async function run() {
     pcBuilder.openQuotationModal();
   });
   await sleep(1000);
+  await clearToasts();
   await page.screenshot({ path: path.join(SCREENSHOT_DIR, '13_bao_gia_pc_chuan_phong_vu.png') });
   await page.evaluate(() => app.closeModal('pcQuoteModal'));
 
   // 14. Electronic Warranty & Order Lookup Center
   console.log('Capturing 14_tra_cuu_bao_hanh_va_van_don.png ...');
-  await page.evaluate(async () => {
+  await page.evaluate(() => {
     app.openLookupModal();
+  });
+  await sleep(600);
+  await page.evaluate(async () => {
     document.getElementById('lookupCenterInput').value = 'SN-ASUS-20268899';
     await app.performLookupSearch();
   });
   await sleep(1000);
+  await clearToasts();
   await page.screenshot({ path: path.join(SCREENSHOT_DIR, '14_tra_cuu_bao_hanh_va_van_don.png') });
 
   await browser.close();

@@ -1,35 +1,35 @@
 <?xml version='1.0' encoding='utf-8'?>
 <mxfile host="app.diagrams.net" version="24.0.0" type="device">
-  <diagram id="diag_Sơ_đồ_1.1:_Kiến_trúc_Hệ_thống_TechStore" name="Sơ đồ 1.1: Kiến trúc Hệ thống TechStore">
-    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" background="#ffffff">
+  <diagram id="diag_Kiến_trúc_Hệ_thống_TechStore" name="Kiến trúc Hệ thống TechStore">
+    <mxGraphModel dx="1200" dy="880" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="860" background="#ffffff">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="10" value="CLIENT TIER&#10;(React 18 / Vite / Web Browser / ESP32)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8f9fa;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;" parent="1" vertex="1">
-          <mxGeometry x="60" y="60" width="240" height="100" as="geometry" />
+        <mxCell id="10" value="TẦNG GIAO DIỆN CLIENT&#10;(Web App / Mobile / ESP32 IoT)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8f9fa;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontSize=14;" parent="1" vertex="1">
+          <mxGeometry x="40" y="40" width="260" height="140" as="geometry" />
         </mxCell>
-        <mxCell id="20" value="API GATEWAY &amp; REVERSE PROXY&#10;(Nginx / Cloudflare HTTPS Tunnel / Rate Limit)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8f9fa;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;" parent="1" vertex="1">
-          <mxGeometry x="360" y="60" width="260" height="100" as="geometry" />
+        <mxCell id="20" value="CỔNG API GATEWAY &amp; PROXY&#10;(Nginx / Cloudflare SSL / CORS)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8f9fa;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontSize=14;" parent="1" vertex="1">
+          <mxGeometry x="360" y="40" width="260" height="140" as="geometry" />
         </mxCell>
-        <mxCell id="30" value="APPLICATION TIER (Spring Boot 3)&#10;- Spring Security 6 &amp; JWT&#10;- RESTful Controllers &amp; DTOs&#10;- Business Logic Services&#10;- Spring Data JPA &amp; Hibernate" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;align=left;spacingLeft=10;" parent="1" vertex="1">
-          <mxGeometry x="680" y="40" width="320" height="150" as="geometry" />
+        <mxCell id="30" value="TẦNG XỬ LÝ ỨNG DỤNG (Spring Boot 3 &amp; Java 17)&#10;- Spring Security &amp; JWT Filter&#10;- RESTful API Controllers&#10;- Service Layer: 7 Build PC Rules, Đa kho&#10;- Spring Data JPA &amp; Hibernate" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontSize=14;" parent="1" vertex="1">
+          <mxGeometry x="680" y="40" width="360" height="180" as="geometry" />
         </mxCell>
-        <mxCell id="40" value="DATABASE TIER (Dual-Database)&#10;- Microsoft SQL Server 2022 (OLTP ACID)&#10;- PostgreSQL 16 + PostGIS (Spatial &amp; IoT)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;" parent="1" vertex="1">
-          <mxGeometry x="680" y="240" width="320" height="120" as="geometry" />
+        <mxCell id="40" value="TẦNG DỮ LIỆU KÉP (DUAL-DATABASE)&#10;1. Microsoft SQL Server 2022 (OLTP ACID)&#10;2. PostgreSQL 16 + PostGIS (GIS &amp; IoT)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontSize=14;" parent="1" vertex="1">
+          <mxGeometry x="680" y="280" width="360" height="160" as="geometry" />
         </mxCell>
-        <mxCell id="50" value="EXTERNAL SERVICES TIER&#10;- VNPAY &amp; MoMo Gateways&#10;- Giao Hàng Nhanh (GHN API)&#10;- Google Gemini AI API" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;dashed=1;" parent="1" vertex="1">
-          <mxGeometry x="360" y="240" width="260" height="120" as="geometry" />
+        <mxCell id="50" value="DỊCH VỤ ĐỐI TÁC BÊN NGOÀI&#10;- VNPAY-QR &amp; MoMo Gateway&#10;- Giao Hàng Nhanh (GHN / GHTK API)&#10;- Google OAuth 2.0 &amp; AI Advisor" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;dashed=1;fontSize=14;" parent="1" vertex="1">
+          <mxGeometry x="180" y="280" width="420" height="160" as="geometry" />
         </mxCell>
-        <mxCell id="101" value="HTTPS / REST" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;" parent="1" edge="1" source="10" target="20">
+        <mxCell id="101" value="HTTPS / JSON" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;fontSize=13;" parent="1" edge="1" source="10" target="20">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="102" value="Reverse Proxy" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;" parent="1" edge="1" source="20" target="30">
+        <mxCell id="102" value="Reverse Proxy" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;fontSize=13;" parent="1" edge="1" source="20" target="30">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="103" value="JDBC / JPA" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;" parent="1" edge="1" source="30" target="40">
+        <mxCell id="103" value="JDBC Pool (HikariCP)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;fontSize=13;" parent="1" edge="1" source="30" target="40">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="104" value="REST API Callbacks" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;" parent="1" edge="1" source="30" target="50">
+        <mxCell id="104" value="Webhook / REST API" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;fontSize=13;" parent="1" edge="1" source="30" target="50">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>

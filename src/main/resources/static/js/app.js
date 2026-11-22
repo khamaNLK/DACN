@@ -787,15 +787,17 @@ const app = {
             this.selectedCarrierFee = subtotal >= 15000000 ? 0 : rates[0].totalFee;
           }
           carrierOptionsEl.innerHTML = rates.map((r, idx) => {
-            const feeDisplay = subtotal >= 15000000 ? 'Miễn phí (Đơn > 15Tr)' : this.formatMoney(r.totalFee);
-            const effFee = subtotal >= 15000000 ? 0 : r.totalFee;
+            const feeDisplay = subtotal >= 15000000 ? 'Miễn phí (Đơn > 15Tr)' : this.formatMoney(r.totalFee || r.fee || 35000);
+            const effFee = subtotal >= 15000000 ? 0 : (r.totalFee || r.fee || 35000);
+            const svc = r.serviceType || r.serviceName || 'Chuyển phát nhanh';
+            const eta = r.estimatedDelivery || r.estimatedTime || '1 - 2 ngày';
             return `
-              <label style="display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.25); padding: 6px 8px; border-radius: 5px; cursor: pointer; border: 1px solid rgba(255,255,255,0.06);">
+              <label style="display: flex; justify-content: space-between; align-items: center; background: #ffffff; padding: 7px 10px; border-radius: 6px; cursor: pointer; border: 1px solid #e2e8f0;">
                 <div>
                   <input type="radio" name="carrierRateRadio" ${idx === 0 ? 'checked' : ''} onchange="app.selectCarrierFee(${effFee})">
-                  <strong style="color: #0f172a;">${r.carrierName}</strong> - <span style="color: #94a3b8;">${r.serviceType} (${r.estimatedDelivery})</span>
+                  <strong style="color: #0f172a;">${r.carrierName}</strong> - <span style="color: #475569;">${svc} (${eta})</span>
                 </div>
-                <strong style="color: #10b981;">${feeDisplay}</strong>
+                <strong style="color: #059669;">${feeDisplay}</strong>
               </label>
             `;
           }).join('');
@@ -1674,16 +1676,16 @@ const app = {
         panel.style.display = 'block';
         panel.innerHTML = `
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-            <strong style="color: #f59e0b; font-size: 1rem;"><i class="fa-solid fa-arrows-rotate"></i> BÁO CÁO ĐỐI SOÁT & ĐỒNG BỘ CSDL SONG SONG</strong>
-            <span class="role-badge-pill" style="background: #10b981;">ĐỘ TOÀN VẸN: ${report.dataIntegrityScorePercent}%</span>
+            <strong style="color: #b45309; font-size: 1rem;"><i class="fa-solid fa-arrows-rotate"></i> BÁO CÁO ĐỐI SOÁT & ĐỒNG BỘ CSDL SONG SONG</strong>
+            <span class="role-badge-pill" style="background: #10b981; color: #ffffff;">ĐỘ TOÀN VẸN: ${report.dataIntegrityScorePercent}%</span>
           </div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; font-size: 0.82rem;">
-            <div><strong>Microsoft SQL Server:</strong> <span style="color: #10b981;">${report.sqlServerStatus}</span></div>
-            <div><strong>PostgreSQL PostGIS:</strong> <span style="color: #10b981;">${report.postgreSqlStatus}</span></div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; font-size: 0.82rem; color: #0f172a;">
+            <div><strong>Microsoft SQL Server:</strong> <span style="color: #059669; font-weight: 700;">${report.sqlServerStatus}</span></div>
+            <div><strong>PostgreSQL PostGIS:</strong> <span style="color: #059669; font-weight: 700;">${report.postgreSqlStatus}</span></div>
             <div><strong>Sản phẩm đã kiểm tra:</strong> ${report.totalProductsChecked} mặt hàng</div>
             <div><strong>Kho bãi đã đối soát:</strong> ${report.totalWarehousesAudited} Hubs (${report.synchronizedDiscrepancies} bản ghi đã cân bằng)</div>
           </div>
-          <div style="background: rgba(0,0,0,0.3); padding: 10px; border-radius: 6px; max-height: 140px; overflow-y: auto; font-family: monospace; font-size: 0.75rem; color: #cbd5e1;">
+          <div style="background: #ffffff; border: 1px solid #cbd5e1; padding: 10px 12px; border-radius: 6px; max-height: 140px; overflow-y: auto; font-family: monospace; font-size: 0.78rem; color: #1e293b; line-height: 1.5;">
             ${report.syncLogs.map(l => `<div>${l}</div>`).join('')}
           </div>
         `;
@@ -1891,16 +1893,16 @@ const app = {
     else if (ticket.status === 'SAN_SANG_TRA' || ticket.status === 'HOAN_THANH') currentIdx = 4;
 
     resultBox.innerHTML = `
-      <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid #38bdf8; border-radius: 10px; padding: 20px;">
+      <div style="background: #f8fafc; border: 1px solid #0284c7; border-radius: 10px; padding: 20px;">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 14px;">
           <div>
-            <span class="role-badge-pill" style="background: #0284c7; font-size: 0.82rem;">MÃ PHIẾU: ${ticket.id}</span>
+            <span class="role-badge-pill" style="background: #0284c7; color: #ffffff; font-size: 0.82rem;">MÃ PHIẾU: ${ticket.id}</span>
             <h3 style="color: #0f172a; font-size: 1.15rem; margin: 6px 0 2px 0;">${ticket.packageName}</h3>
-            <div style="font-size: 0.85rem; color: #94a3b8;">Thiết bị: <strong style="color: #0f172a;">${ticket.deviceBrandModel}</strong> (${ticket.deviceType})</div>
+            <div style="font-size: 0.85rem; color: #475569;">Thiết bị: <strong style="color: #0f172a;">${ticket.deviceBrandModel}</strong> (${ticket.deviceType})</div>
           </div>
           <div style="text-align: right;">
             <div style="font-size: 0.78rem; color: var(--text-muted);">Ước tính chi phí</div>
-            <div style="font-size: 1.3rem; font-weight: 800; color: #34d399;">${this.formatMoney(ticket.estimatedCost)}</div>
+            <div style="font-size: 1.3rem; font-weight: 800; color: #059669;">${this.formatMoney(ticket.estimatedCost)}</div>
           </div>
         </div>
 
@@ -1909,24 +1911,25 @@ const app = {
           ${stages.map((st, idx) => {
             const isCompleted = idx <= currentIdx;
             const isCurrent = idx === currentIdx;
-            const color = isCurrent ? '#38bdf8' : (isCompleted ? '#10b981' : '#64748b');
-            const bg = isCurrent ? 'rgba(56, 189, 248, 0.2)' : (isCompleted ? 'rgba(16, 185, 129, 0.15)' : 'rgba(255,255,255,0.05)');
+            const color = isCurrent ? '#0284c7' : (isCompleted ? '#059669' : '#94a3b8');
+            const bg = isCurrent ? '#e0f2fe' : (isCompleted ? '#ecfdf5' : '#ffffff');
+            const textColor = isCurrent ? '#0369a1' : (isCompleted ? '#065f46' : '#64748b');
             return `
-              <div style="text-align: center; background: ${bg}; border: 1px solid ${color}; border-radius: 8px; padding: 10px 6px;">
+              <div style="text-align: center; background: ${bg}; border: 1.5px solid ${color}; border-radius: 8px; padding: 10px 6px;">
                 <div style="font-size: 1.2rem; color: ${color}; margin-bottom: 4px;">
                   <i class="fa-solid ${st.icon}"></i>
                 </div>
-                <div style="font-size: 0.75rem; font-weight: 600; color: ${isCompleted ? 'white' : 'var(--text-muted)'}; line-height: 1.3;">
+                <div style="font-size: 0.76rem; font-weight: 700; color: ${textColor}; line-height: 1.3;">
                   ${st.label}
                 </div>
-                ${isCurrent ? '<span style="display: inline-block; font-size: 0.65rem; background: #38bdf8; color: black; font-weight: 800; padding: 1px 4px; border-radius: 3px; margin-top: 4px;">HIỆN TẠI</span>' : ''}
+                ${isCurrent ? '<span style="display: inline-block; font-size: 0.65rem; background: #0284c7; color: #ffffff; font-weight: 800; padding: 2px 6px; border-radius: 4px; margin-top: 4px;">HIỆN TẠI</span>' : ''}
               </div>
             `;
           }).join('')}
         </div>
 
         <!-- Ticket Details Breakdown -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; font-size: 0.85rem; background: var(--bg-card); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color);">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; font-size: 0.85rem; background: #ffffff; padding: 16px; border-radius: 8px; border: 1px solid var(--border-color);">
           <div>
             <div style="color: var(--text-muted); margin-bottom: 2px;">Khách hàng / Liên hệ:</div>
             <strong style="color: #0f172a;">${ticket.customerName}</strong> (${ticket.phoneNumber})
@@ -1934,26 +1937,26 @@ const app = {
           <div>
             <div style="color: var(--text-muted); margin-bottom: 2px;">Hình thức & Địa điểm:</div>
             <strong style="color: #0f172a;">${ticket.receiveMethod === 'TAN_NOI' ? 'Kỹ thuật viên đến tận nhà' : 'Tiếp nhận tại Showroom TechStore'}</strong>
-            <div style="color: #cbd5e1; font-size: 0.78rem;">${ticket.customerAddress}</div>
+            <div style="color: #475569; font-size: 0.78rem;">${ticket.customerAddress}</div>
           </div>
           <div>
             <div style="color: var(--text-muted); margin-bottom: 2px;">Kỹ thuật viên phụ trách:</div>
-            <strong style="color: #38bdf8;"><i class="fa-solid fa-user-gear"></i> ${ticket.technicianName}</strong>
+            <strong style="color: #0284c7;"><i class="fa-solid fa-user-gear"></i> ${ticket.technicianName}</strong>
           </div>
           <div>
             <div style="color: var(--text-muted); margin-bottom: 2px;">Thời gian tạo phiếu / Bàn giao:</div>
             <div style="color: #0f172a;">Tạo: ${ticket.createdAt}</div>
-            <div style="color: #f59e0b;">Dự kiến: ${ticket.estimatedCompletion}</div>
+            <div style="color: #b45309; font-weight: 600;">Dự kiến: ${ticket.estimatedCompletion}</div>
           </div>
         </div>
 
         <!-- Technician Live Status Notes -->
-        <div style="margin-top: 14px; background: rgba(56, 189, 248, 0.1); border-left: 3px solid #38bdf8; padding: 12px 16px; border-radius: 0 6px 6px 0; font-size: 0.85rem;">
-          <div style="font-weight: 700; color: #38bdf8; margin-bottom: 4px;">
+        <div style="margin-top: 14px; background: #f0f9ff; border-left: 3px solid #0284c7; padding: 12px 16px; border-radius: 0 6px 6px 0; font-size: 0.85rem;">
+          <div style="font-weight: 700; color: #0369a1; margin-bottom: 4px;">
             <i class="fa-solid fa-comment-dots"></i> Cập Nhật Tiến Độ & Ghi Chú Kỹ Thuật:
           </div>
           <p style="color: #0f172a; margin: 0 0 4px 0;">${ticket.statusMessage}</p>
-          ${ticket.technicianNotes ? `<p style="color: var(--text-muted); margin: 0; font-size: 0.8rem;">Ghi chú KTV: ${ticket.technicianNotes}</p>` : ''}
+          ${ticket.technicianNotes ? `<p style="color: #475569; margin: 0; font-size: 0.8rem;">Ghi chú KTV: ${ticket.technicianNotes}</p>` : ''}
         </div>
       </div>
     `;
@@ -2135,12 +2138,12 @@ const app = {
         resBox.innerHTML = `
           <div style="background: var(--bg-input); border: 1px solid #38bdf8; border-radius: 8px; padding: 16px; font-size: 0.85rem;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-              <strong style="color: #38bdf8; font-size: 1rem;"><i class="fa-solid fa-box-check"></i> ĐƠN HÀNG: ${ord.orderCode}</strong>
-              <span class="role-badge-pill" style="background: #10b981;">${ord.orderStatus}</span>
+              <strong style="color: #0284c7; font-size: 1rem;"><i class="fa-solid fa-box-check"></i> ĐƠN HÀNG: ${ord.orderCode}</strong>
+              <span class="role-badge-pill" style="background: #10b981; color: #ffffff;">${ord.orderStatus}</span>
             </div>
             <div>Khách hàng: <strong>${ord.customerName}</strong> (${ord.customerPhone})</div>
             <div>Địa chỉ nhận: <strong>${ord.shippingAddress}</strong></div>
-            <div>Thanh toán: <strong>${ord.paymentMethod} (${ord.paymentStatus})</strong> • Tổng tiền: <strong style="color: #38bdf8;">${this.formatMoney(ord.totalAmount)}</strong></div>
+            <div>Thanh toán: <strong>${ord.paymentMethod} (${ord.paymentStatus})</strong> • Tổng tiền: <strong style="color: #0284c7;">${this.formatMoney(ord.totalAmount)}</strong></div>
             <div style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
               <button class="btn btn-primary btn-sm" onclick="app.closeModal('lookupCenterModal'); app.trackOrder('${ord.orderCode}')">
                 <i class="fa-solid fa-truck-fast"></i> Xem Hành Trình Bưu Cục (GHTK/GHN)
@@ -2157,20 +2160,20 @@ const app = {
 
     // Electronic Warranty Certificate Lookup by Serial or Phone
     resBox.innerHTML = `
-      <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; border-radius: 8px; padding: 16px; font-size: 0.85rem;">
+      <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 16px; font-size: 0.85rem;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-          <strong style="color: #34d399; font-size: 0.98rem;"><i class="fa-solid fa-certificate"></i> CHỨNG NHẬN BẢO HÀNH ĐIỆN TỬ CHÍNH HÃNG TECHSTORE</strong>
-          <span class="role-badge-pill" style="background: #10b981;">ĐANG HIỆU LỰC (ACTIVE)</span>
+          <strong style="color: #047857; font-size: 0.98rem;"><i class="fa-solid fa-certificate"></i> CHỨNG NHẬN BẢO HÀNH ĐIỆN TỬ CHÍNH HÃNG TECHSTORE</strong>
+          <span class="role-badge-pill" style="background: #10b981; color: #ffffff;">ĐANG HIỆU LỰC (ACTIVE)</span>
         </div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; color: #e2e8f0;">
-          <div>Mã tra cứu / Serial: <strong style="color: #38bdf8;">${val}</strong></div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; color: #0f172a;">
+          <div>Mã tra cứu / Serial: <strong style="color: #0284c7;">${val}</strong></div>
           <div>Chủ sở hữu: <strong>Nguyễn Lữ Khâm (0909123456)</strong></div>
           <div>Sản phẩm bảo hành: <strong>Máy Bộ TechStore WorkPro & Linh Kiện Chính Hãng</strong></div>
           <div>Gói bảo hành: <strong>36 Tháng Chính Hãng (1 đổi 1 30 ngày đầu)</strong></div>
           <div>Ngày kích hoạt: <strong>12/10/2026</strong></div>
-          <div>Ngày hết hạn: <strong style="color: #fef08a;">12/10/2029 (Còn 1,060 ngày)</strong></div>
+          <div>Ngày hết hạn: <strong style="color: #b45309;">12/10/2029 (Còn 1,060 ngày)</strong></div>
         </div>
-        <div style="margin-top: 10px; font-size: 0.78rem; color: #a7f3d0;">
+        <div style="margin-top: 10px; font-size: 0.78rem; color: #065f46; font-weight: 500;">
           <i class="fa-solid fa-circle-check"></i> Thiết bị được tiếp nhận bảo hành miễn phí tại tất cả 5 Trung tâm Bảo hành & Kho tổng TechStore trên toàn quốc (Hà Nội, Hải Phòng, Đà Nẵng, TP.HCM, Cần Thơ).
         </div>
       </div>

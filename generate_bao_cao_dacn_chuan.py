@@ -7,6 +7,7 @@ Script tạo Báo cáo Đồ án Chuyên ngành Đại học chuẩn 100% theo:
 """
 
 import os
+import re
 import docx
 from docx.shared import Inches, Pt, Cm, Length, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -123,6 +124,79 @@ def build_report():
         r.font.color.rgb = BLACK
         return r
 
+    bm_counter = [100]
+    collected_toc = []   # list of (bm_name, title_str, level_int, p_obj)
+    collected_figs = []  # list of (bm_name, label_code, title_str, p_obj)
+    collected_tbls = []  # list of (bm_name, table_code, title_str, p_obj)
+
+    def attach_bookmark_to_p(p, bm_name, outline_lvl=None):
+        bm_counter[0] += 1
+        bmid = str(bm_counter[0])
+        pPr = p._p.get_or_add_pPr()
+        if outline_lvl is not None:
+            ol = OxmlElement('w:outlineLvl')
+            ol.set(qn('w:val'), str(outline_lvl))
+            pPr.append(ol)
+        bm_start = OxmlElement('w:bookmarkStart')
+        bm_start.set(qn('w:id'), bmid)
+        bm_start.set(qn('w:name'), bm_name)
+        bm_end = OxmlElement('w:bookmarkEnd')
+        bm_end.set(qn('w:id'), bmid)
+        pPr.addnext(bm_start)
+        p._p.append(bm_end)
+
+    def create_clickable_index_p(bm_name, prefix_bold, main_text, page_str, left_dxa=0, is_bold=False):
+        bold_xml = '<w:b/><w:bCs/>' if is_bold else '<w:b w:val="0"/><w:bCs w:val="0"/>'
+        rpr_common = (
+            '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" '
+            'w:eastAsia="Times New Roman" w:cs="Times New Roman"/>'
+            f'{bold_xml}'
+            '<w:color w:val="000000"/>'
+            '<w:sz w:val="26"/><w:szCs w:val="26"/>'
+            '<w:u w:val="none"/>'
+        )
+        rpr_bold = (
+            '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" '
+            'w:eastAsia="Times New Roman" w:cs="Times New Roman"/>'
+            '<w:b/><w:bCs/>'
+            '<w:color w:val="000000"/>'
+            '<w:sz w:val="26"/><w:szCs w:val="26"/>'
+            '<w:u w:val="none"/>'
+        )
+        rpr_dots = (
+            '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" '
+            'w:eastAsia="Times New Roman" w:cs="Times New Roman"/>'
+            '<w:b w:val="0"/><w:bCs w:val="0"/>'
+            '<w:color w:val="000000"/>'
+            '<w:sz w:val="26"/><w:szCs w:val="26"/>'
+            '<w:u w:val="none"/>'
+        )
+        esc_prefix = (prefix_bold or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        esc_main = (main_text or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        prefix_run_xml = f'<w:r><w:rPr>{rpr_bold}</w:rPr><w:t xml:space="preserve">{esc_prefix}</w:t></w:r>' if esc_prefix else ''
+        xml_str = (
+            f'<w:p {nsdecls("w")}>'
+            '<w:pPr>'
+            '<w:tabs><w:tab w:val="right" w:leader="dot" w:pos="9072"/></w:tabs>'
+            '<w:spacing w:before="0" w:after="60" w:line="312" w:lineRule="auto"/>'
+            f'<w:ind w:left="{left_dxa}" w:right="0"/>'
+            '<w:jc w:val="left"/>'
+            '</w:pPr>'
+            f'<w:hyperlink w:anchor="{bm_name}" w:history="1">'
+            f'{prefix_run_xml}'
+            f'<w:r><w:rPr>{rpr_common}</w:rPr><w:t xml:space="preserve">{esc_main}</w:t></w:r>'
+            f'<w:r><w:rPr>{rpr_dots}</w:rPr><w:tab/></w:r>'
+            f'<w:r><w:rPr>{rpr_common}</w:rPr><w:fldChar w:fldCharType="begin"/></w:r>'
+            rf'<w:r><w:rPr>{rpr_common}</w:rPr><w:instrText xml:space="preserve"> PAGEREF {bm_name} \h </w:instrText></w:r>'
+            f'<w:r><w:rPr>{rpr_common}</w:rPr><w:fldChar w:fldCharType="separate"/></w:r>'
+            f'<w:r><w:rPr>{rpr_common}</w:rPr><w:t>{page_str}</w:t></w:r>'
+            f'<w:r><w:rPr>{rpr_common}</w:rPr><w:fldChar w:fldCharType="end"/></w:r>'
+            '</w:hyperlink>'
+            '</w:p>'
+        )
+        return parse_xml(xml_str)
+
+
     def add_front_heading(title_text, sub_text=None, size=14):
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -139,7 +213,7 @@ def build_report():
             add_run_black(p2, sub_text, size=14, bold=True)
 
     def add_chapter_title(text):
-        """Tiêu đề Chương / Phần chính: In hoa, In đậm, Size 16, màu đen."""
+        """Tiêu đề Chương / Phần chính: In hoa, In đậm, Size 16, màu đen + Bookmark Mục lục cấp 1."""
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p.paragraph_format.line_spacing = 1.5
@@ -147,10 +221,13 @@ def build_report():
         p.paragraph_format.space_after = Pt(12)
         p.paragraph_format.keep_with_next = True
         add_run_black(p, text.upper(), size=16, bold=True)
+        bm_name = f"BM_TOC_{len(collected_toc) + 1}"
+        attach_bookmark_to_p(p, bm_name, outline_lvl=0)
+        collected_toc.append((bm_name, text.upper(), 1, p))
         return p
 
     def add_h2(text):
-        """Mục lớn trong chương (1.1, 1.2...): In hoa, In đậm, Size 13, màu đen."""
+        """Mục lớn trong chương (1.1, 1.2...): In hoa, In đậm, Size 13, màu đen + Bookmark Mục lục cấp 2."""
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.LEFT
         p.paragraph_format.line_spacing = 1.5
@@ -158,10 +235,14 @@ def build_report():
         p.paragraph_format.space_after = Pt(6)
         p.paragraph_format.keep_with_next = True
         add_run_black(p, text.upper(), size=13, bold=True)
+        bm_name = f"BM_TOC_{len(collected_toc) + 1}"
+        attach_bookmark_to_p(p, bm_name, outline_lvl=1)
+        is_ch_sub = bool(re.match(r"^[123]\.[1-9]\.", text.strip()))
+        collected_toc.append((bm_name, text.upper() if is_ch_sub else text, 2, p))
         return p
 
     def add_h3(text):
-        """Tiểu mục cấp 3 (1.1.1, 1.1.2...): In đậm, Size 13, màu đen."""
+        """Tiểu mục cấp 3 (1.1.1, 1.1.2...): In đậm, Size 13, màu đen + Bookmark Mục lục cấp 3."""
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.LEFT
         p.paragraph_format.line_spacing = 1.5
@@ -169,6 +250,10 @@ def build_report():
         p.paragraph_format.space_after = Pt(4)
         p.paragraph_format.keep_with_next = True
         add_run_black(p, text, size=13, bold=True)
+        if re.match(r"^[123]\.[1-9]\.[1-9]\.", text.strip()):
+            bm_name = f"BM_TOC_{len(collected_toc) + 1}"
+            attach_bookmark_to_p(p, bm_name, outline_lvl=2)
+            collected_toc.append((bm_name, text, 3, p))
         return p
 
     def add_h4(text):
@@ -230,8 +315,8 @@ def build_report():
         p_sp = doc.add_paragraph()
         p_sp.paragraph_format.space_after = Pt(4)
 
-    def add_figure_or_diagram(img_filename, label_code, title_text, note_text, width_cm=15.0):
-        """Chèn Hình hoặc Sơ đồ kèm tên hình và ghi chú nguồn trích theo đúng quy định."""
+    def add_figure_or_diagram(img_filename, label_code, title_text, note_text, width_cm=16.0):
+        """Chèn Hình hoặc Sơ đồ đạt kích thước 1/2 trang A4 (16.0 cm x 11.6 cm) kèm Bookmark điều hướng."""
         img_path = None
         if img_filename:
             p_diag = os.path.join(diagrams_dir, img_filename)
@@ -240,28 +325,34 @@ def build_report():
                 img_path = p_diag
             elif os.path.exists(p_screen):
                 img_path = p_screen
+        p_img = None
         if img_path and os.path.exists(img_path):
             p_img = doc.add_paragraph()
             p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            p_img.paragraph_format.space_before = Pt(8)
+            p_img.paragraph_format.space_before = Pt(10)
             p_img.paragraph_format.space_after = Pt(4)
             p_img.paragraph_format.keep_with_next = True
             run = p_img.add_run()
-            run.add_picture(img_path, width=Cm(width_cm))
+            run.add_picture(img_path, width=Cm(16.0), height=Cm(11.6))
 
         p_cap = doc.add_paragraph()
         p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p_cap.paragraph_format.line_spacing = 1.3
         p_cap.paragraph_format.space_before = Pt(2)
         p_cap.paragraph_format.space_after = Pt(2)
+        p_cap.paragraph_format.keep_with_next = True
         add_run_black(p_cap, f"{label_code}: ", size=13, bold=True)
         add_run_black(p_cap, title_text, size=13, bold=False)
+
+        bm_name = f"BM_FIG_{len(collected_figs) + 1}"
+        attach_bookmark_to_p(p_img if p_img is not None else p_cap, bm_name)
+        collected_figs.append((bm_name, label_code, title_text, p_cap))
 
         p_note = doc.add_paragraph()
         p_note.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p_note.paragraph_format.line_spacing = 1.2
         p_note.paragraph_format.space_before = Pt(0)
-        p_note.paragraph_format.space_after = Pt(10)
+        p_note.paragraph_format.space_after = Pt(12)
         add_run_black(p_note, f"(Ghi chú / Nguồn: {note_text})", size=11.5, italic=True)
 
     def add_styled_table(table_code, title_text, headers, rows_data, col_widths_cm, note_text, center_cols=None):
@@ -277,6 +368,10 @@ def build_report():
         p_title.paragraph_format.keep_with_next = True
         add_run_black(p_title, f"{table_code}: ", size=13, bold=True)
         add_run_black(p_title, title_text, size=13, bold=False)
+        if re.match(r"^BẢNG [123]\.", table_code.strip()):
+            bm_name = f"BM_TBL_{len(collected_tbls) + 1}"
+            attach_bookmark_to_p(p_title, bm_name)
+            collected_tbls.append((bm_name, table_code, title_text, p_title))
 
         tbl = doc.add_table(rows=len(rows_data) + 1, cols=len(headers))
         tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -349,7 +444,7 @@ def build_report():
         p_type.paragraph_format.line_spacing = 1.4
         p_type.paragraph_format.space_before = Pt(10)
         p_type.paragraph_format.space_after = Pt(24)
-        add_run_black(p_type, "ĐỒ ÁN CHUYÊN NGÀNH CÔNG NGHỆ PHẦN MỀM\nNGÀNH CÔNG NGHỆ THÔNG TIN", size=16, bold=True)
+        add_run_black(p_type, "ĐỒ ÁN CHUYÊN NGÀNH CÔNG NGHỆ PHẦN MỀM \nNGÀNH CÔNG NGHỆ THÔNG TIN", size=16, bold=True)
 
         p_topic = doc.add_paragraph()
         p_topic.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -358,7 +453,7 @@ def build_report():
         p_topic.paragraph_format.space_after = Pt(36)
         add_run_black(
             p_topic,
-            "XÂY DỰNG ỨNG DỤNG BÁN LAPTOP, THIẾT BỊ ĐIỆN TỬ\nVÀ PHỤ KIỆN ĐIỆN TỬ",
+            "XÂY DỰNG ỨNG DỤNG BÁN LAPTOP, THIẾT BỊ ĐIỆN TỬ \nVÀ PHỤ KIỆN ĐIỆN TỬ",
             size=18,
             bold=True
         )
@@ -411,7 +506,7 @@ def build_report():
     add_front_heading("LỜI CẢM ƠN", size=14)
     add_body(
         "Trong suốt quá trình học tập, nghiên cứu và thực hiện Đồ án chuyên ngành Công nghệ Phần mềm với đề tài "
-        "“Xây dựng ứng dụng bán laptop, thiết bị điện tử và phụ kiện điện tử”, em đã nhận được sự giảng dạy, "
+        "“Xây Dựng Ứng Dụng Bán Laptop, Thiết Bị Điện Tử Và Phụ Kiện Điện Tử”, em đã nhận được sự giảng dạy, "
         "chỉ bảo tận tình của quý Thầy, Cô trong Khoa Công nghệ Thông tin – Trường Đại học Tài nguyên và Môi trường "
         "Thành phố Hồ Chí Minh."
     )
@@ -452,7 +547,7 @@ def build_report():
     add_body(
         "Tôi xin cam đoan toàn bộ nội dung nghiên cứu, phân tích thiết kế hệ thống, lược đồ cơ sở dữ liệu song song "
         "(SQL Server và PostgreSQL), mã nguồn chương trình ứng dụng và các kết quả thực nghiệm trình bày trong báo cáo "
-        "Đồ án chuyên ngành “Xây dựng ứng dụng bán laptop, thiết bị điện tử và phụ kiện điện tử” là công trình nghiên cứu "
+        "Đồ án chuyên ngành “Xây Dựng Ứng Dụng Bán Laptop, Thiết Bị Điện Tử Và Phụ Kiện Điện Tử” là công trình nghiên cứu "
         "và thực hiện độc lập của cá nhân tôi dưới sự hướng dẫn khoa học của ThS. Nguyễn Thanh Truyền."
     )
     add_body(
@@ -499,9 +594,9 @@ def build_report():
         add_run_black(p1, "Độc lập - Tự do - Hạnh phúc", size=12, bold=True, underline=True)
 
     add_national_header_table()
-    add_front_heading("NHẬN XÉT", "(giảng viên hướng dẫn)", size=14)
+    add_front_heading("NHẬN XÉT", "(Giảng viên hướng dẫn)", size=14)
     add_body("Họ và tên sinh viên: Nguyễn Lữ Khâm\t\tMSSV: 1250080079\t\tLớp: 12_ĐH_CNPM1", first_line_indent=False)
-    add_body("Tên đề tài: Xây dựng ứng dụng bán laptop, thiết bị điện tử và phụ kiện điện tử.", first_line_indent=False)
+    add_body("Tên đề tài: Xây Dựng Ứng Dụng Bán Laptop, Thiết Bị Điện Tử Và Phụ Kiện Điện Tử.", first_line_indent=False)
     add_body("1. Kết cấu, phương pháp trình bày báo cáo:", bold_prefix="", first_line_indent=False)
     for _ in range(3):
         add_body("..........................................................................................................................................................................", first_line_indent=False)
@@ -531,9 +626,9 @@ def build_report():
     # 5. TRANG NHẬN XÉT CỦA GIẢNG VIÊN PHẢN BIỆN (KHÔNG ĐÁNH SỐ TRANG)
     # =========================================================================
     add_national_header_table()
-    add_front_heading("NHẬN XÉT", "(giảng viên phản biện)", size=14)
+    add_front_heading("NHẬN XÉT", "(Giảng viên phản biện)", size=14)
     add_body("Họ và tên sinh viên: Nguyễn Lữ Khâm\t\tMSSV: 1250080079\t\tLớp: 12_ĐH_CNPM1", first_line_indent=False)
-    add_body("Tên đề tài: Xây dựng ứng dụng bán laptop, thiết bị điện tử và phụ kiện điện tử.", first_line_indent=False)
+    add_body("Tên đề tài: Xây Dựng Ứng Dụng Bán Laptop, Thiết Bị Điện Tử Và Phụ Kiện Điện Tử.", first_line_indent=False)
     add_body("Nội dung nhận xét của giảng viên phản biện:", first_line_indent=False)
     for _ in range(9):
         add_body("..........................................................................................................................................................................", first_line_indent=False)
@@ -613,7 +708,7 @@ def build_report():
     # =========================================================================
     add_front_heading("TÓM TẮT ĐỒ ÁN", size=14)
     add_body(
-        "Đề tài “Xây dựng ứng dụng bán laptop, thiết bị điện tử và phụ kiện điện tử” (hệ thống TechStore) tập trung giải quyết "
+        "Đề tài “Xây Dựng Ứng Dụng Bán Laptop, Thiết Bị Điện Tử Và Phụ Kiện Điện Tử” (hệ thống TechStore) tập trung giải quyết "
         "bài toán thương mại điện tử chuyên biệt cho ngành hàng máy tính và linh kiện phần cứng kết hợp quản trị chuỗi cung ứng "
         "đa kho trên toàn quốc. Thực tế hiện nay cho thấy các website bán hàng thông thường thiếu khả năng kiểm tra tự động sự "
         "tương thích vật lý giữa các linh kiện máy tính, đồng thời gặp khó khăn khi phải xử lý song song khối lượng giao dịch "
@@ -651,194 +746,24 @@ def build_report():
     doc.add_page_break()
 
     # =========================================================================
-    # 8. TRANG MỤC LỤC (KHÔNG ĐÁNH SỐ TRANG)
+    # 8. TRANG MỤC LỤC (ĐIỀU HƯỚNG HYPERLINK & BOOKMARK THỰC TẾ)
     # =========================================================================
     add_front_heading("MỤC LỤC", size=14)
-    toc_entries = [
-        ("MỞ ĐẦU", "1", True),
-        ("1. Cơ sở khoa học và tính thực tiễn của đề tài", "1", False),
-        ("2. Mục đích nghiên cứu", "2", False),
-        ("3. Đối tượng nghiên cứu", "2", False),
-        ("4. Phạm vi nghiên cứu", "3", False),
-        ("5. Phương pháp nghiên cứu", "3", False),
-        ("6. Thời gian thực hiện và bố cục báo cáo", "4", False),
-        ("CHƯƠNG 1. TỔNG QUAN TÀI LIỆU", "5", True),
-        ("1.1. CÁC CÔNG TRÌNH VÀ DỰ ÁN LIÊN QUAN", "5", True),
-        ("1.1.1. Các hệ thống thương mại điện tử bán lẻ thiết bị công nghệ", "5", False),
-        ("1.1.2. Các hệ thống có tích hợp công cụ xây dựng cấu hình máy tính (Build PC)", "6", False),
-        ("1.1.3. Các hệ thống quản lý kho phân tán và điều phối giao nhận", "6", False),
-        ("1.1.4. Phân tích sự khác biệt của đề tài so với các hệ thống hiện hành", "7", False),
-        ("1.2. CƠ SỞ LÝ THUYẾT", "8", True),
-        ("1.2.1. Kiến trúc ứng dụng web và thương mại điện tử", "8", False),
-        ("1.2.2. Phương thức tích hợp REST API trong thanh toán và vận chuyển", "9", False),
-        ("1.2.3. Cơ chế tự động đáp ứng giao diện (Responsive Web Design)", "10", False),
-        ("1.2.4. Công nghệ bản đồ (GIS) và định vị luân chuyển hàng hóa", "10", False),
-        ("1.3. KỸ THUẬT VÀ CÔNG NGHỆ SỬ DỤNG", "11", True),
-        ("1.3.1. Ngôn ngữ lập trình Java và Framework Spring Boot", "11", False),
-        ("1.3.2. Hệ quản trị cơ sở dữ liệu SQL Server và PostgreSQL", "12", False),
-        ("1.3.3. Các API bên thứ 3 (VNPay, MoMo, GHTK, GHN, Google, Facebook)", "13", False),
-        ("1.3.4. Công cụ phát triển và tổng hợp công nghệ", "14", False),
-        ("CHƯƠNG 2. PHƯƠNG PHÁP THỰC HIỆN", "15", True),
-        ("2.1. YÊU CẦU KỸ THUẬT CỦA HỆ THỐNG", "15", True),
-        ("2.1.1. Yêu cầu chức năng", "15", False),
-        ("2.1.2. Yêu cầu phi chức năng", "17", False),
-        ("2.2. PHÂN TÍCH CHỨC NĂNG HỆ THỐNG", "18", True),
-        ("2.2.1. Xác định tác nhân", "18", False),
-        ("2.2.2. Phân nhóm chức năng (Mua sắm, Build PC, Thanh lý, Quản lý kho, Tích hợp API)", "19", False),
-        ("2.2.3. Use Case tổng quát", "20", False),
-        ("2.3. THIẾT KẾ TỔNG THỂ HỆ THỐNG", "22", True),
-        ("2.3.1. Kiến trúc hệ thống", "22", False),
-        ("2.3.2. Luồng Input – Processing – Output của các tiến trình nghiệp vụ chính", "23", False),
-        ("2.3.3. Luồng xử lý nghiệp vụ đa kho và điều phối hàng hóa", "24", False),
-        ("2.4. THIẾT KẾ CHỨC NĂNG HỆ THỐNG", "24", True),
-        ("2.4.1. Thiết kế Use Case chi tiết", "24", False),
-        ("2.4.2. Activity Diagram và Sequence Diagram", "28", False),
-        ("2.5. THIẾT KẾ CƠ SỞ DỮ LIỆU", "31", True),
-        ("2.5.1. Cơ chế phân tải giữa SQL Server (dữ liệu giao dịch) và PostgreSQL (dữ liệu vận hành kho)", "31", False),
-        ("2.5.2. Sơ đồ ERD và các bảng dữ liệu", "32", False),
-        ("2.6. THIẾT KẾ CÔNG CỤ XÂY DỰNG CẤU HÌNH PC", "38", True),
-        ("2.6.1. Quy tắc cảnh báo xung đột phần cứng", "38", False),
-        ("2.6.2. Luồng chọn linh kiện tương thích và thuật toán tư vấn cấu hình", "40", False),
-        ("2.7. THIẾT KẾ TÍCH HỢP API BÊN THỨ BA", "41", True),
-        ("2.7.1. Tích hợp thanh toán trực tuyến (VNPay, MoMo)", "41", False),
-        ("2.7.2. Tích hợp API vận chuyển (GHTK, GHN) và tính phí tự động", "42", False),
-        ("2.7.3. Tích hợp xác thực (Google, Facebook)", "43", False),
-        ("CHƯƠNG 3. CÀI ĐẶT THỬ NGHIỆM, KẾT QUẢ VÀ ĐÁNH GIÁ", "44", True),
-        ("3.1. MÔI TRƯỜNG CÀI ĐẶT", "44", True),
-        ("3.2. CÀI ĐẶT VÀ KẾT NỐI CƠ SỞ DỮ LIỆU (SQL SERVER, POSTGRESQL)", "45", True),
-        ("3.3. CÀI ĐẶT CÁC CHỨC NĂNG CỦA HỆ THỐNG", "47", True),
-        ("3.3.1. Chức năng mua sắm, đánh giá 1 lần/sản phẩm, giỏ hàng và mua hàng thanh lý", "47", False),
-        ("3.3.2. Chức năng quản trị đa kho và định vị container", "52", False),
-        ("3.4. CÀI ĐẶT CÔNG CỤ XÂY DỰNG CẤU HÌNH PC", "54", True),
-        ("3.5. CÀI ĐẶT TÍCH HỢP LUỒNG API THANH TOÁN VÀ VẬN CHUYỂN", "57", True),
-        ("3.6. XÂY DỰNG GIAO DIỆN TỰ ĐỘNG ĐÁP ỨNG (RESPONSIVE)", "60", True),
-        ("3.7. KIỂM THỬ HỆ THỐNG (CHỨC NĂNG, CHỊU TẢI, API)", "61", True),
-        ("3.8. ĐÁNH GIÁ KẾT QUẢ", "64", True),
-        ("KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN", "66", True),
-        ("PHỤ LỤC", "68", True),
-        ("DANH MỤC TÀI LIỆU THAM KHẢO", "72", True)
-    ]
-
-    tbl_toc = doc.add_table(rows=len(toc_entries) + 1, cols=2)
-    tbl_toc.alignment = WD_TABLE_ALIGNMENT.CENTER
-    tbl_toc.autofit = False
-    remove_table_borders(tbl_toc)
-    c_h0 = tbl_toc.rows[0].cells[0]
-    c_h1 = tbl_toc.rows[0].cells[1]
-    c_h0.width = Cm(14.5)
-    c_h1.width = Cm(1.5)
-    add_run_black(c_h0.paragraphs[0], "Nội dung", size=13, bold=True)
-    c_h1.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    add_run_black(c_h1.paragraphs[0], "Trang", size=13, bold=True)
-
-    for idx, (title_str, pg_str, is_bold) in enumerate(toc_entries):
-        c0 = tbl_toc.rows[idx + 1].cells[0]
-        c1 = tbl_toc.rows[idx + 1].cells[1]
-        c0.width = Cm(14.5)
-        c1.width = Cm(1.5)
-        p0 = c0.paragraphs[0]
-        p0.paragraph_format.line_spacing = 1.25
-        p0.paragraph_format.space_after = Pt(2)
-        if not is_bold:
-            p0.paragraph_format.left_indent = Cm(0.6)
-        add_run_black(p0, title_str, size=12.5, bold=is_bold)
-
-        p1 = c1.paragraphs[0]
-        p1.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-        p1.paragraph_format.line_spacing = 1.25
-        p1.paragraph_format.space_after = Pt(2)
-        add_run_black(p1, pg_str, size=12.5, bold=is_bold)
-
+    p_toc_placeholder = doc.add_paragraph()
     doc.add_page_break()
 
     # =========================================================================
-    # 9. TRANG DANH MỤC SƠ ĐỒ, HÌNH (KHÔNG ĐÁNH SỐ TRANG)
+    # 9. TRANG DANH MỤC SƠ ĐỒ, HÌNH (ĐIỀU HƯỚNG HYPERLINK & BOOKMARK THỰC TẾ)
     # =========================================================================
     add_front_heading("DANH MỤC SƠ ĐỒ, HÌNH", size=14)
-    figures_list = [
-        ("SƠ ĐỒ 1.1", "Mô hình kiến trúc giao tiếp Client - Server qua RESTful API và tích hợp dịch vụ", "9"),
-        ("SƠ ĐỒ 2.1", "Sơ đồ ngữ cảnh hệ thống (System Context Diagram / DFD Mức 0)", "21"),
-        ("SƠ ĐỒ 2.2", "Sơ đồ phân rã chức năng hệ thống (Functional Decomposition Diagram - FDD)", "22"),
-        ("SƠ ĐỒ 2.3", "Sơ đồ Use Case tổng quát toàn hệ thống thương mại điện tử TechStore", "23"),
-        ("SƠ ĐỒ 2.4", "Sơ đồ Use Case phân rã - Phân hệ Mua hàng, Giỏ hàng và Thanh toán trực tuyến", "24"),
-        ("SƠ ĐỒ 2.5", "Sơ đồ Use Case phân rã - Phân hệ Tự xây dựng cấu hình (Build PC) & Kiểm tra tương thích", "25"),
-        ("SƠ ĐỒ 2.6", "Sơ đồ Use Case phân rã - Phân hệ Quản trị Đa kho hàng & Luân chuyển tồn kho", "26"),
-        ("SƠ ĐỒ 2.7", "Sơ đồ Use Case phân rã - Phân hệ Giám sát IoT Container & Bản đồ WebGIS", "27"),
-        ("SƠ ĐỒ 2.8", "Sơ đồ Use Case phân rã - Phân hệ Dịch vụ kỹ thuật & Đánh giá sản phẩm", "28"),
-        ("SƠ ĐỒ 2.9", "Biểu đồ lớp phân tích hệ thống (Mô hình Boundary - Control - Entity / BCE)", "29"),
-        ("SƠ ĐỒ 2.10", "Biểu đồ trạng thái Đơn hàng và Vòng đời thiết bị IoT (State Machine Diagram)", "30"),
-        ("SƠ ĐỒ 2.11", "Sơ đồ hoạt động (Activity Diagram) quy trình Đặt hàng và Thanh toán trực tuyến", "31"),
-        ("SƠ ĐỒ 2.12", "Sơ đồ hoạt động (Activity Diagram) kiểm tra xung đột 7 quy tắc phần cứng Build PC", "32"),
-        ("SƠ ĐỒ 2.13", "Sơ đồ hoạt động (Activity Diagram) điều phối đa kho và Khóa lạc quan (Optimistic Locking)", "33"),
-        ("SƠ ĐỒ 2.14", "Sơ đồ hoạt động (Activity Diagram) tiếp nhận Telemetry IoT ESP32 và Kích hoạt cảnh báo", "34"),
-        ("SƠ ĐỒ 2.15", "Sơ đồ tuần tự (Sequence Diagram) đăng nhập, xác thực JWT và phân quyền RBAC", "35"),
-        ("SƠ ĐỒ 2.16", "Sơ đồ tuần tự (Sequence Diagram) đặt hàng, khóa tồn kho và xác thực VNPAY IPN", "36"),
-        ("SƠ ĐỒ 2.17", "Sơ đồ tuần tự (Sequence Diagram) kiểm tra tương thích Build PC và tính PSU Headroom", "37"),
-        ("SƠ ĐỒ 2.18", "Sơ đồ tuần tự (Sequence Diagram) khách hàng đánh giá sản phẩm (ràng buộc 1 lần duy nhất)", "38"),
-        ("SƠ ĐỒ 2.19", "Sơ đồ tuần tự (Sequence Diagram) tiếp nhận Telemetry IoT ESP32 và đồng bộ WebGIS Leaflet", "39"),
-        ("SƠ ĐỒ 2.20", "Biểu đồ lớp thiết kế chi tiết hệ thống (Detailed Design Class Diagram)", "40"),
-        ("SƠ ĐỒ 2.21", "Sơ đồ thực thể quan hệ cơ sở dữ liệu (Physical ERD - Dual Database SQL Server & PostgreSQL)", "41"),
-        ("SƠ ĐỒ 2.22", "Sơ đồ cấu trúc điều hướng màn hình hệ thống (Form Site Map & Navigation)", "42"),
-        ("HÌNH 3.1", "Giao diện bảng điều khiển Quản trị viên và đối soát đồng bộ 2 CSDL đạt 100%", "46"),
-        ("HÌNH 3.2", "Giao diện Trang chủ TechStore với danh mục sản phẩm và Flash Sale giờ vàng", "48"),
-        ("HÌNH 3.3", "Giao diện Quản lý tài khoản, đơn hàng cá nhân và phân quyền RBAC", "49"),
-        ("HÌNH 3.4", "Giao diện So sánh trực quan thông số kỹ thuật và tồn kho 5 miền giữa 3 sản phẩm", "50"),
-        ("HÌNH 3.5", "Giao diện Chuyên mục Hàng giảm giá sốc / Hàng thanh lý chính hãng (-50%)", "50"),
-        ("HÌNH 3.6", "Giao diện Trung tâm Dịch vụ sửa chữa và bảo trì máy tính trực tuyến", "51"),
-        ("HÌNH 3.7", "Giao diện Tra cứu tiến độ phiếu sửa chữa theo quy trình 5 giai đoạn", "52"),
-        ("HÌNH 3.8", "Giao diện Bản đồ số Web GIS Leaflet giám sát 5 kho tổng và container IoT", "53"),
-        ("HÌNH 3.9", "Giao diện Công cụ tự xây dựng cấu hình máy tính (Build PC) và cảnh báo xung đột", "55"),
-        ("HÌNH 3.10", "Giao diện Tư vấn cấu hình máy tính tự động theo ngân sách và ước tính FPS", "56"),
-        ("HÌNH 3.11", "Giao diện Xuất bảng báo giá cấu hình PC chuẩn in A4 / xuất PDF", "56"),
-        ("HÌNH 3.12", "Giao diện Giỏ hàng, áp dụng mã giảm giá và chọn phương thức giao nhận đa kho", "58"),
-        ("HÌNH 3.13", "Giao diện Cổng thanh toán điện tử VNPAY-QR xác thực chữ ký số HMAC-SHA512", "59"),
-        ("HÌNH 3.14", "Giao diện Trung tâm tra cứu vận đơn bưu cục GHTK/GHN và Bảo hành điện tử S/N", "59")
-    ]
-    for code, desc, pg in figures_list:
-        add_body(f"{code}: {desc} .................................................................................... Trang {pg}", first_line_indent=False)
-
+    p_figs_placeholder = doc.add_paragraph()
     doc.add_page_break()
 
     # =========================================================================
-    # 10. TRANG DANH MỤC BẢNG (KHÔNG ĐÁNH SỐ TRANG)
+    # 10. TRANG DANH MỤC BẢNG (ĐIỀU HƯỚNG HYPERLINK & BOOKMARK THỰC TẾ)
     # =========================================================================
     add_front_heading("DANH MỤC BẢNG", size=14)
-    tables_list = [
-        ("BẢNG 1.1", "Bảng đối sánh các hệ thống hiện hành và điểm mới của đề tài TechStore", "7"),
-        ("BẢNG 1.2", "Tổng hợp ngôn ngữ lập trình, hệ quản trị CSDL và công nghệ sử dụng", "14"),
-        ("BẢNG 2.1", "Danh sách các yêu cầu chức năng của hệ thống TechStore", "16"),
-        ("BẢNG 2.2", "Danh sách các tác nhân (Actors) tương tác với hệ thống", "18"),
-        ("BẢNG 2.3", "Đặc tả luồng Input – Processing – Output (IPO Model) của 6 phân hệ cốt lõi", "19"),
-        ("BẢNG 2.4", "Bảng phân loại trách nhiệm nghiệp vụ theo 4 Tác nhân (Actor Responsibilities)", "20"),
-        ("BẢNG 2.5", "Danh mục 18 Quy định nghiệp vụ nghiêm ngặt (Business Rules BR-01 đến BR-18)", "21"),
-        ("BẢNG 2.6", "Danh mục tổng hợp các Use Case theo từng phân hệ nghiệp vụ", "22"),
-        ("BẢNG 2.7", "Đặc tả luồng xử lý Backend của 4 tiến trình nghiệp vụ cốt lõi", "23"),
-        ("BẢNG 2.8", "Mẫu đặc tả Use Case UC01: Đăng nhập, xác thực OAuth 2.0 và quản lý hồ sơ", "24"),
-        ("BẢNG 2.9", "Mẫu đặc tả Use Case UC02: Đánh giá sản phẩm (ràng buộc 1 lần/tài khoản/sản phẩm)", "25"),
-        ("BẢNG 2.10", "Mẫu đặc tả Use Case UC03: Tự xây dựng cấu hình PC và kiểm tra xung đột phần cứng", "26"),
-        ("BẢNG 2.11", "Mẫu đặc tả Use Case UC04: Đặt hàng đa kho, trừ/hoàn tồn kho và thanh toán trực tuyến", "27"),
-        ("BẢNG 2.12", "Mẫu đặc tả Use Case UC05: Quản trị đa kho GIS, điều chuyển tồn kho và giám sát IoT", "28"),
-        ("BẢNG 2.13", "Cấu trúc bảng Users (Người dùng và phân quyền RBAC trên SQL Server)", "34"),
-        ("BẢNG 2.14", "Cấu trúc bảng Products (Sản phẩm và thông số phần cứng trên SQL Server)", "35"),
-        ("BẢNG 2.15", "Cấu trúc bảng ProductReviews (Đánh giá sản phẩm duy nhất 1 lần/người dùng)", "35"),
-        ("BẢNG 2.16", "Cấu trúc bảng Orders (Đơn đặt hàng và vận chuyển trên SQL Server)", "36"),
-        ("BẢNG 2.17", "Cấu trúc bảng OrderItems (Chi tiết mặt hàng trong đơn trên SQL Server)", "36"),
-        ("BẢNG 2.18", "Cấu trúc bảng PaymentTransactions (Giao dịch VNPay/MoMo trên SQL Server)", "37"),
-        ("BẢNG 2.19", "Cấu trúc bảng RepairTickets (Phiếu dịch vụ sửa chữa trên SQL Server)", "37"),
-        ("BẢNG 2.20", "Cấu trúc bảng Warehouses_GIS (Kho hàng không gian địa lý trên PostgreSQL)", "38"),
-        ("BẢNG 2.21", "Cấu trúc bảng Warehouse_Inventory (Tồn kho phân tán 5 miền trên PostgreSQL)", "38"),
-        ("BẢNG 2.22", "Cấu trúc bảng Container_Fleet_IoT (Đội xe container và cảm biến trên PostgreSQL)", "39"),
-        ("BẢNG 2.23", "Ma trận 7 quy tắc kiểm tra xung đột phần cứng trong công cụ Build PC", "40"),
-        ("BẢNG 2.24", "Ma trận truy vết 18 Quy định nghiệp vụ (Traceability Matrix)", "41"),
-        ("BẢNG 3.1", "Cấu hình môi trường phần cứng và phần mềm cài đặt thực nghiệm", "44"),
-        ("BẢNG 3.2", "Các ngưỡng điểm ngắt giao diện tự động đáp ứng (Responsive Breakpoints)", "54"),
-        ("BẢNG 3.3", "Kịch bản và kết quả kiểm thử chức năng hệ thống (Black-box Testing)", "61"),
-        ("BẢNG 3.4", "Kết quả kiểm thử độ chính xác truyền nhận dữ liệu qua các REST API", "62"),
-        ("BẢNG 3.5", "Kết quả kiểm thử hiệu năng và khả năng chịu tải cơ sở dữ liệu song song", "63")
-    ]
-    for code, desc, pg in tables_list:
-        add_body(f"{code}: {desc} .................................................................................... Trang {pg}", first_line_indent=False)
-
+    p_tbls_placeholder = doc.add_paragraph()
     doc.add_page_break()
 
     # =========================================================================
@@ -933,7 +858,7 @@ def build_report():
 
     add_h2("1. CƠ SỞ KHOA HỌC VÀ TÍNH THỰC TIỄN CỦA ĐỀ TÀI")
     add_body(
-        "Trong đề tài “Xây dựng ứng dụng bán laptop, thiết bị điện tử và phụ kiện điện tử”, nghiên cứu tập trung vào "
+        "Trong đề tài “Xây Dựng Ứng Dụng Bán Laptop, Thiết Bị Điện Tử Và Phụ Kiện Điện Tử”, nghiên cứu tập trung vào "
         "mô hình thương mại điện tử chuyên sâu kết hợp quản lý sản phẩm công nghệ, đơn đặt hàng, hệ thống đa kho hàng "
         "và các dịch vụ kỹ thuật trực tuyến [1], [3]. Cơ sở khoa học của đề tài dựa trên kiến trúc ứng dụng web phân tầng, "
         "lập trình hướng đối tượng bằng ngôn ngữ Java, lý thuyết cơ sở dữ liệu quan hệ, phương pháp phân tích và thiết kế "
@@ -1063,7 +988,7 @@ def build_report():
         "một tài khoản gửi hàng loạt đánh giá trùng lặp (spam đánh giá) làm sai lệch điểm xếp hạng chất lượng sản phẩm."
     )
 
-    add_h3("1.1.2. Các hệ thống có tích hợp công cụ xây dựng cấu hình máy tính (Build PC)")
+    add_h3("1.1.2. Các hệ thống tích hợp công cụ xây dựng cấu hình máy tính (Build PC)")
     add_body(
         "Đối với nhóm người dùng chuyên biệt mua linh kiện lắp ráp máy tính để bàn (Custom PC Build), một số công cụ quốc tế như "
         "PCPartPicker hoặc chức năng chọn linh kiện tại các chuỗi cửa hàng máy tính trong nước đã bước đầu cho phép người dùng chọn "
@@ -1088,7 +1013,7 @@ def build_report():
 
     add_h3("1.1.4. Phân tích sự khác biệt của đề tài so với các hệ thống hiện hành")
     add_body(
-        "Từ việc khảo sát các công trình và hệ thống nêu trên, đề tài “Xây dựng ứng dụng bán laptop, thiết bị điện tử và phụ kiện điện tử” "
+        "Từ việc khảo sát các công trình và hệ thống nêu trên, đề tài “Xây Dựng Ứng Dụng Bán Laptop, Thiết Bị Điện Tử Và Phụ Kiện Điện Tử” "
         "(TechStore) được thiết kế nhằm khắc phục triệt để các hạn chế rời rạc đó thông qua việc hợp nhất thương mại điện tử chuyên sâu "
         "với hệ thống điều phối đa kho GIS & IoT trên nền tảng kiến trúc cơ sở dữ liệu song song. Bảng 1.1 trình bày chi tiết sự khác biệt "
         "giữa các hệ thống trước đây và hệ thống TechStore do sinh viên thực hiện."
@@ -1158,7 +1083,7 @@ def build_report():
     add_figure_or_diagram(
         "01_kien_truc_he_thong.png",
         "SƠ ĐỒ 1.1",
-        "Mô hình kiến trúc giao tiếp Client - Server qua RESTful API và tích hợp dịch vụ",
+        "Mô hình kiến trúc giao tiếp Client - Server qua RESTful API",
         "Sinh viên thiết kế trên công cụ Draw.io, mã nguồn lưu trữ tại /drawio/01_kien_truc_he_thong.drawio",
         width_cm=15.5
     )
@@ -1311,7 +1236,7 @@ def build_report():
         center_cols=[0]
     )
 
-    add_h3("2.2.2. Phân nhóm chức năng (Mua sắm, Build PC, Thanh lý, Quản lý kho, Tích hợp API)")
+    add_h3("2.2.2. Phân nhóm các phân hệ chức năng cốt lõi của hệ thống")
     add_body("Toàn bộ các chức năng của hệ thống được tổ chức thành 5 phân nhóm nghiệp vụ cốt lõi gắn kết chặt chẽ với nhau:")
     add_bullet_item("Bao gồm quản lý danh mục máy bộ, laptop, linh kiện; tìm kiếm tức thì; lọc đa tiêu chí; so sánh song song 3 sản phẩm; xem chi tiết thông số kỹ thuật; kiểm soát đánh giá sản phẩm (1 lần/khách hàng/sản phẩm); quản lý giỏ hàng, đặt hàng tự động trừ kho, hủy đơn tự động hoàn kho và đặt lịch dịch vụ sửa chữa.", bold_prefix="Nhóm 1 – Phân hệ Mua sắm, Đánh giá & Dịch vụ khách hàng: ")
     add_bullet_item("Bao gồm chọn linh kiện theo 8 khe tiêu chuẩn, kiểm tra tự động 7 quy tắc xung đột phần cứng, tính toán công suất nguồn PSU đề xuất, phân tích nghẽn cổ chai CPU – GPU, tư vấn cấu hình tự động bằng AI bám sát ngân sách và xuất bảng báo giá chuẩn in A4.", bold_prefix="Nhóm 2 – Phân hệ Xây dựng cấu hình máy tính (Build PC & AI): ")
@@ -1320,7 +1245,7 @@ def build_report():
     add_bullet_item("Kết nối luồng thanh toán QR (VNPay, MoMo), luồng tính phí giao hàng & tra cứu vận đơn (GHTK, GHN), luồng tra cứu bảo hành điện tử theo Serial Number và luồng đối soát đồng bộ CSDL song song.", bold_prefix="Nhóm 5 – Phân hệ Tích hợp API bên thứ ba & Quản trị ERP: ")
 
     add_h3("2.2.3. Use Case tổng quát")
-    add_body("Sơ đồ 2.1 và Bảng 2.3 trình bày mô hình Use Case tổng quát thể hiện mối quan hệ giữa các tác nhân và các ca sử dụng trong hệ thống TechStore.")
+    add_body("Sơ đồ 2.1, Sơ đồ 2.2, Sơ đồ 2.3 và các Bảng từ 2.3 đến 2.6 trình bày mô hình ngữ cảnh, phân rã chức năng và Use Case tổng quát thể hiện mối quan hệ giữa các tác nhân và các ca sử dụng trong hệ thống TechStore.")
 
     add_figure_or_diagram(
         "02_so_do_ngu_canh_context_dfd0.png",
@@ -1337,12 +1262,12 @@ def build_report():
     add_figure_or_diagram(
         "03_phan_ra_chuc_nang_fdd.png",
         "SƠ ĐỒ 2.2",
-        "Sơ đồ phân rã chức năng hệ thống (Functional Decomposition Diagram - FDD)",
+        "Sơ đồ phân rã chức năng hệ thống (Functional Decomposition)",
         "Sinh viên thiết kế trên công cụ Draw.io, lưu trữ tại /drawio/03_phan_ra_chuc_nang_fdd.drawio",
         width_cm=15.5
     )
     add_body(
-        "Trên cơ sở phân rã 6 phân hệ cốt lõi, Bảng 2.1 mô tả chi tiết mô hình Đầu vào – Xử lý – Kết xuất (IPO Model) của từng tiến trình nghiệp vụ:"
+        "Trên cơ sở phân rã 6 phân hệ cốt lõi, Bảng 2.3 mô tả chi tiết mô hình Đầu vào – Xử lý – Kết xuất (IPO Model) của từng tiến trình nghiệp vụ:"
     )
     ipo_headers = ["Phân hệ nghiệp vụ", "Thông tin đầu vào (Input)", "Quá trình xử lý (Processing)", "Thông tin kết xuất (Output)"]
     ipo_rows = [
@@ -1353,10 +1278,10 @@ def build_report():
         ("5. Quản trị Đa kho hàng", "Tọa độ khách nhận, số lượng xuất, phiếu nhập kho", "Thuật toán Haversine chọn kho gần nhất, cơ chế khóa lạc quan versioning", "Phiếu xuất kho, tồn kho cập nhật, log luân chuyển"),
         ("6. Giám sát IoT & Dịch vụ", "Nhiệt, ẩm, rung chấn (ESP32), mã phiếu sửa chữa", "Phát hiện ngưỡng quá nhiệt/sốc, lưu PostGIS ST_Point, push WebSocket", "Marker cảnh báo đỏ trên WebGIS, phiếu dịch vụ")
     ]
-    add_styled_table("BẢNG 2.3", "Đặc tả luồng Input – Processing – Output (IPO Model) của 6 phân hệ cốt lõi", ipo_headers, ipo_rows, [3.2, 4.0, 5.0, 3.8], "Sinh viên tổng hợp theo mô hình phân tích hệ thống")
+    add_styled_table("BẢNG 2.3", "Đặc tả luồng Input – Processing – Output của 6 phân hệ cốt lõi", ipo_headers, ipo_rows, [3.2, 4.0, 5.0, 3.8], "Sinh viên tổng hợp theo mô hình phân tích hệ thống")
 
     add_body(
-        "Bảng 2.2 phân định rõ trách nhiệm và phạm vi quyền hạn của từng nhóm người dùng (Actors) tương tác với hệ thống:"
+        "Bảng 2.4 phân định rõ trách nhiệm và phạm vi quyền hạn của từng nhóm người dùng (Actors) tương tác với hệ thống:"
     )
     actor_headers = ["Tác nhân (Actor)", "Phân hệ đảm nhiệm", "Các chức năng cốt lõi", "Quy định liên quan"]
     actor_rows = [
@@ -1365,10 +1290,10 @@ def build_report():
         ("Thủ kho chi nhánh", "Quản lý kho & Xuất nhập", "Xem tồn kho chi nhánh, tạo phiếu nhập kho, xuất kho đơn hàng, điều phối hàng hóa liên kho", "BR-04, BR-06, BR-14, BR-15"),
         ("Quản trị viên (Admin)", "Quản trị toàn diện hệ thống", "Quản lý tài khoản, danh mục sản phẩm, đối soát CSDL kép, giám sát IoT Container trên WebGIS Leaflet", "Toàn bộ 18 Business Rules")
     ]
-    add_styled_table("BẢNG 2.4", "Bảng phân loại trách nhiệm nghiệp vụ theo 4 Tác nhân (Actor Responsibilities)", actor_headers, actor_rows, [3.2, 3.5, 6.5, 2.8], "Sinh viên xây dựng theo mô hình phân quyền RBAC")
+    add_styled_table("BẢNG 2.4", "Phân loại trách nhiệm nghiệp vụ theo 4 nhóm Tác nhân hệ thống", actor_headers, actor_rows, [3.2, 3.5, 6.5, 2.8], "Sinh viên xây dựng theo mô hình phân quyền RBAC")
 
     add_body(
-        "Hệ thống TechStore áp dụng 18 Quy định nghiệp vụ (Business Rules) nghiêm ngặt để đảm bảo an ninh, tính toàn vẹn dữ liệu và trải nghiệm khách hàng (Bảng 2.3):"
+        "Hệ thống TechStore áp dụng 18 Quy định nghiệp vụ (Business Rules) nghiêm ngặt để đảm bảo an ninh, tính toàn vẹn dữ liệu và trải nghiệm khách hàng (Bảng 2.5):"
     )
     br_headers = ["Mã BR", "Tên quy định nghiệp vụ", "Nội dung đặc tả chi tiết và ràng buộc kỹ thuật"]
     br_rows = [
@@ -1391,12 +1316,12 @@ def build_report():
         ("BR-17", "Tần suất IoT Telemetry", "Thiết bị ESP32 gửi gói tin Telemetry định kỳ 5 đến 10 giây/lần kèm DeviceToken để chống tấn công giả mạo dữ liệu."),
         ("BR-18", "Cảnh báo khẩn cấp IoT", "Khi nhiệt độ container > 35°C, độ ẩm > 85% hoặc rung chấn > 2.5G, hệ thống lập tức tạo cảnh báo HIGH và bắn tín hiệu WebSocket lên bản đồ GIS.")
     ]
-    add_styled_table("BẢNG 2.5", "Danh mục 18 Quy định nghiệp vụ nghiêm ngặt (Business Rules BR-01 đến BR-18)", br_headers, br_rows, [2.2, 3.8, 10.0], "Sinh viên thiết kế cho kiến trúc ứng dụng TechStore")
+    add_styled_table("BẢNG 2.5", "Danh mục 18 Quy định nghiệp vụ nghiêm ngặt (BR-01 đến BR-18)", br_headers, br_rows, [2.2, 3.8, 10.0], "Sinh viên thiết kế cho kiến trúc ứng dụng TechStore")
 
     add_figure_or_diagram(
         "04_use_case_tong_quat.png",
         "SƠ ĐỒ 2.3",
-        "Sơ đồ Use Case tổng quát toàn hệ thống thương mại điện tử TechStore",
+        "Sơ đồ Use Case tổng quát toàn hệ thống thương mại TechStore",
         "Sinh viên thiết kế trên công cụ Draw.io theo chuẩn UML 2.5, lưu trữ tại /drawio/04_use_case_tong_quat.drawio",
         width_cm=15.5
     )
@@ -1437,42 +1362,42 @@ def build_report():
     add_figure_or_diagram(
         "05_use_case_mua_hang_thanh_toan.png",
         "SƠ ĐỒ 2.4",
-        "Sơ đồ Use Case phân rã - Phân hệ Mua hàng, Giỏ hàng và Thanh toán trực tuyến",
+        "Sơ đồ Use Case phân rã - Phân hệ Mua hàng và Thanh toán",
         "Sinh viên thiết kế trên Draw.io, lưu trữ tại /drawio/05_use_case_mua_hang_thanh_toan.drawio",
         width_cm=15.0
     )
     add_figure_or_diagram(
         "06_use_case_build_pc.png",
         "SƠ ĐỒ 2.5",
-        "Sơ đồ Use Case phân rã - Phân hệ Tự xây dựng cấu hình (Build PC) & Kiểm tra tương thích",
+        "Sơ đồ Use Case phân rã - Phân hệ Tự xây dựng cấu hình PC",
         "Sinh viên thiết kế trên Draw.io, lưu trữ tại /drawio/06_use_case_build_pc.drawio",
         width_cm=15.0
     )
     add_figure_or_diagram(
         "07_use_case_quan_ly_da_kho.png",
         "SƠ ĐỒ 2.6",
-        "Sơ đồ Use Case phân rã - Phân hệ Quản trị Đa kho hàng & Luân chuyển tồn kho",
+        "Sơ đồ Use Case phân rã - Phân hệ Quản trị Đa kho hàng",
         "Sinh viên thiết kế trên Draw.io, lưu trữ tại /drawio/07_use_case_quan_ly_da_kho.drawio",
         width_cm=15.0
     )
     add_figure_or_diagram(
         "08_use_case_giam_sat_iot_gis.png",
         "SƠ ĐỒ 2.7",
-        "Sơ đồ Use Case phân rã - Phân hệ Giám sát IoT Container & Bản đồ WebGIS",
+        "Sơ đồ Use Case phân rã - Phân hệ Giám sát IoT và WebGIS",
         "Sinh viên thiết kế trên Draw.io, lưu trữ tại /drawio/08_use_case_giam_sat_iot_gis.drawio",
         width_cm=15.0
     )
     add_figure_or_diagram(
         "09_use_case_dich_vu_sua_chua_danh_gia.png",
         "SƠ ĐỒ 2.8",
-        "Sơ đồ Use Case phân rã - Phân hệ Dịch vụ kỹ thuật & Đánh giá sản phẩm",
+        "Sơ đồ Use Case phân rã - Phân hệ Dịch vụ kỹ thuật và Đánh giá",
         "Sinh viên thiết kế trên Draw.io, lưu trữ tại /drawio/09_use_case_dich_vu_sua_chua_danh_gia.drawio",
         width_cm=15.0
     )
 
-    add_h3("2.3.2. Luồng Input – Processing – Output của các tiến trình nghiệp vụ chính")
+    add_h3("2.3.2. Mô hình Input – Processing – Output các tiến trình nghiệp vụ")
     add_body(
-        "Nhằm làm sáng tỏ cơ chế xử lý dữ liệu và luồng thông tin giữa các thành phần phần mềm, Bảng 2.3 trình bày chi tiết "
+        "Nhằm làm sáng tỏ cơ chế xử lý dữ liệu và luồng thông tin giữa các thành phần phần mềm, Bảng 2.7 trình bày chi tiết "
         "dữ liệu đầu vào (Input), tiến trình xử lý tại máy chủ Backend (Processing) và kết quả dữ liệu đầu ra (Output) của 4 tiến trình nghiệp vụ cốt lõi:"
     )
     ipo_headers = ["Tiến trình nghiệp vụ", "Dữ liệu đầu vào (Input)", "Tiến trình xử lý tại máy chủ (Processing)", "Dữ liệu đầu ra (Output)"]
@@ -1499,7 +1424,7 @@ def build_report():
     ]
     add_styled_table(
         "BẢNG 2.7",
-        "Đặc tả luồng xử lý Backend của 4 tiến trình nghiệp vụ cốt lõi nghiệp vụ cốt lõi",
+        "Đặc tả luồng xử lý Backend của 4 tiến trình nghiệp vụ cốt lõi",
         ipo_headers,
         ipo_rows,
         [Cm(3.5), Cm(4.0), Cm(4.8), Cm(4.0)],
@@ -1516,7 +1441,7 @@ def build_report():
     )
     add_body(
         "Khi một đơn đặt hàng mới được khởi tạo tại OrderService, hệ thống tự động thực hiện quy trình định tuyến kho xuất hàng "
-        "theo thuật toán ưu tiên địa lý như thể hiện ở Sơ đồ 2.3: Nếu khách hàng chọn phương thức Nhận trực tiếp tại kho (BOPIS), "
+        "theo thuật toán ưu tiên địa lý như thể hiện ở Sơ đồ 2.9 và Sơ đồ 2.10: Nếu khách hàng chọn phương thức Nhận trực tiếp tại kho (BOPIS), "
         "hệ thống lấy mã kho khách chọn làm kho xuất chính. Nếu khách hàng chọn Giao hàng tận nơi toàn quốc, hệ thống dựa vào Tỉnh/Thành phố "
         "nhận hàng (ví dụ: TP. Hồ Chí Minh -> WH-HCM, Hà Nội -> WH-HN, Đà Nẵng -> WH-DN, Hải Phòng -> WH-HP, Cần Thơ -> WH-CT) để khấu trừ "
         "trực tiếp số lượng tồn kho tại kho vùng đó. Trường hợp kho vùng địa phương không đủ số lượng yêu cầu, phần thiếu hụt được tự động "
@@ -1527,14 +1452,14 @@ def build_report():
     add_figure_or_diagram(
         "10_bieu_do_lop_phan_tich_bce.png",
         "SƠ ĐỒ 2.9",
-        "Biểu đồ lớp phân tích hệ thống (Mô hình Boundary - Control - Entity / BCE)",
+        "Biểu đồ lớp phân tích hệ thống (Mô hình Boundary-Control-Entity)",
         "Sinh viên thiết kế trên công cụ Draw.io, lưu trữ tại /drawio/10_bieu_do_lop_phan_tich_bce.drawio",
         width_cm=15.5
     )
     add_figure_or_diagram(
         "11_bieu_do_trang_thai_state_machine.png",
         "SƠ ĐỒ 2.10",
-        "Biểu đồ trạng thái Đơn hàng và Vòng đời thiết bị IoT (State Machine Diagram)",
+        "Biểu đồ trạng thái Đơn hàng và Vòng đời thiết bị IoT Container",
         "Sinh viên thiết kế trên Draw.io, lưu trữ tại /drawio/11_bieu_do_trang_thai_state_machine.drawio",
         width_cm=15.5
     )
@@ -1542,7 +1467,7 @@ def build_report():
     add_h2("2.4. THIẾT KẾ CHỨC NĂNG HỆ THỐNG")
 
     add_h3("2.4.1. Thiết kế Use Case chi tiết")
-    add_body("Dưới đây là bảng đặc tả chi tiết cho 5 Use Case trọng tâm nhất của hệ thống TechStore (từ Bảng 2.4 đến Bảng 2.8).")
+    add_body("Dưới đây là bảng đặc tả chi tiết cho 5 Use Case trọng tâm nhất của hệ thống TechStore (từ Bảng 2.8 đến Bảng 2.12).")
 
     uc01_rows = [
         ("Tên Use Case", "UC01: Đăng nhập, xác thực OAuth 2.0 và quản lý hồ sơ người dùng"),
@@ -1562,7 +1487,7 @@ def build_report():
         ("Luồng ngoại lệ", "2a / 5a. Nếu tài khoản đã từng đánh giá sản phẩm này trước đó (alreadyReviewed = true): Hệ thống ẩn/khóa biểu mẫu nhập và từ chối mọi yêu cầu POST trùng lặp với thông báo mỗi người chỉ được đánh giá 1 lần/sản phẩm."),
         ("Kết quả sau cùng", "Đánh giá thực tế được lưu trữ minh bạch, đảm bảo tuyệt đối không có đánh giá trùng lặp từ cùng một người dùng.")
     ]
-    add_styled_table("BẢNG 2.9", "Đặc tả Use Case UC02: Đánh giá sản phẩm (ràng buộc 1 lần/tài khoản/sản phẩm)", ["Thuộc tính Use Case", "Nội dung đặc tả chi tiết"], uc02_rows, [Cm(4.5), Cm(11.5)], "Sinh viên tự thiết kế, năm 2026", center_cols=[])
+    add_styled_table("BẢNG 2.9", "Đặc tả Use Case UC02: Đánh giá sản phẩm (ràng buộc 1 lần/SP)", ["Thuộc tính Use Case", "Nội dung đặc tả chi tiết"], uc02_rows, [Cm(4.5), Cm(11.5)], "Sinh viên tự thiết kế, năm 2026", center_cols=[])
 
     uc03_rows = [
         ("Tên Use Case", "UC03: Tự xây dựng cấu hình máy tính (Build PC), Kiểm tra xung đột và Tư vấn AI"),
@@ -1572,7 +1497,7 @@ def build_report():
         ("Luồng ngoại lệ", "3a. Nếu phát hiện xung đột vật lý (ví dụ CPU Socket LGA1700 lắp với Mainboard AM5, hoặc nguồn PSU thấp hơn tổng TDP): Hệ thống hiển thị hộp cảnh báo kỹ thuật rõ ràng để khách hàng đổi linh kiện phù hợp."),
         ("Kết quả sau cùng", "Khách hàng sở hữu bộ cấu hình máy tính tương thích 100% phần cứng và bám sát ngân sách.")
     ]
-    add_styled_table("BẢNG 2.10", "Đặc tả Use Case UC03: Tự xây dựng cấu hình PC và kiểm tra xung đột phần cứng", ["Thuộc tính Use Case", "Nội dung đặc tả chi tiết"], uc03_rows, [Cm(4.5), Cm(11.5)], "Sinh viên tự thiết kế, năm 2026", center_cols=[])
+    add_styled_table("BẢNG 2.10", "Đặc tả Use Case UC03: Tự xây dựng cấu hình PC và kiểm tra xung đột", ["Thuộc tính Use Case", "Nội dung đặc tả chi tiết"], uc03_rows, [Cm(4.5), Cm(11.5)], "Sinh viên tự thiết kế, năm 2026", center_cols=[])
 
     uc04_rows = [
         ("Tên Use Case", "UC04: Đặt hàng đa kho, trừ/hoàn tồn kho tự động và thanh toán trực tuyến VNPay/MoMo"),
@@ -1582,7 +1507,7 @@ def build_report():
         ("Luồng ngoại lệ", "5a. Nếu khách hàng nhấn Hủy đơn hàng khi đơn đang ở trạng thái Chờ xử lý: OrderService chuyển trạng thái đơn sang Đã hủy (DA_HUY) và tự động cộng hoàn trả số lượng tồn kho về đúng kho xuất ban đầu."),
         ("Kết quả sau cùng", "Đơn hàng được ghi nhận chính xác, tồn kho đa miền và hóa đơn tài chính được đồng bộ tức thì.")
     ]
-    add_styled_table("BẢNG 2.11", "Đặc tả Use Case UC04: Đặt hàng đa kho, trừ/hoàn tồn kho và thanh toán trực tuyến", ["Thuộc tính Use Case", "Nội dung đặc tả chi tiết"], uc04_rows, [Cm(4.5), Cm(11.5)], "Sinh viên tự thiết kế, năm 2026", center_cols=[])
+    add_styled_table("BẢNG 2.11", "Đặc tả Use Case UC04: Đặt hàng đa kho, trừ kho và thanh toán QR", ["Thuộc tính Use Case", "Nội dung đặc tả chi tiết"], uc04_rows, [Cm(4.5), Cm(11.5)], "Sinh viên tự thiết kế, năm 2026", center_cols=[])
 
     uc05_rows = [
         ("Tên Use Case", "UC05: Quản trị đa kho GIS, điều chuyển tồn kho liên vùng và giám sát Container IoT"),
@@ -1592,7 +1517,7 @@ def build_report():
         ("Luồng ngoại lệ", "4a. Khi cảm biến phát hiện nhiệt độ thùng xe > 34°C hoặc va đập > 2.0G: Hệ thống kích hoạt cảnh báo sự cố trên bản đồ và cho phép Điều phối viên gửi lệnh điều chỉnh làm mát / xác nhận an toàn."),
         ("Kết quả sau cùng", "Mạng lưới 5 kho hàng và đội xe container được giám sát, điều phối trực quan theo thời gian thực.")
     ]
-    add_styled_table("BẢNG 2.12", "Đặc tả Use Case UC05: Quản trị đa kho GIS, điều chuyển tồn kho và giám sát IoT", ["Thuộc tính Use Case", "Nội dung đặc tả chi tiết"], uc05_rows, [Cm(4.5), Cm(11.5)], "Sinh viên tự thiết kế, năm 2026", center_cols=[])
+    add_styled_table("BẢNG 2.12", "Đặc tả Use Case UC05: Quản trị đa kho GIS và giám sát Container", ["Thuộc tính Use Case", "Nội dung đặc tả chi tiết"], uc05_rows, [Cm(4.5), Cm(11.5)], "Sinh viên tự thiết kế, năm 2026", center_cols=[])
 
     add_h3("2.4.2. Activity Diagram và Sequence Diagram")
     add_body("Các sơ đồ hoạt động (Activity Diagram) và sơ đồ tuần tự (Sequence Diagram) dưới đây mô hình hóa chi tiết luồng điều khiển và thông điệp trao đổi giữa các đối tượng trong hệ thống.")
@@ -1600,7 +1525,7 @@ def build_report():
     add_figure_or_diagram(
         "12_activity_dat_hang_thanh_toan.png",
         "SƠ ĐỒ 2.11",
-        "Sơ đồ hoạt động (Activity Diagram) quy trình Đặt hàng và Thanh toán trực tuyến",
+        "Sơ đồ hoạt động (Activity) quy trình Đặt hàng và Thanh toán",
         "Sinh viên thiết kế trên Draw.io, lưu trữ tại /drawio/12_activity_dat_hang_thanh_toan.drawio",
         width_cm=15.5
     )
@@ -1608,21 +1533,21 @@ def build_report():
     add_figure_or_diagram(
         "13_activity_kiem_tra_7_quy_tac_build_pc.png",
         "SƠ ĐỒ 2.12",
-        "Sơ đồ hoạt động (Activity Diagram) kiểm tra xung đột 7 quy tắc phần cứng Build PC",
+        "Sơ đồ hoạt động (Activity) kiểm tra 7 quy tắc xung đột Build PC",
         "Sinh viên thiết kế trên Draw.io, lưu trữ tại /drawio/13_activity_kiem_tra_7_quy_tac_build_pc.drawio",
         width_cm=15.5
     )
     add_figure_or_diagram(
         "14_activity_dieu_phoi_da_kho_optimistic_lock.png",
         "SƠ ĐỒ 2.13",
-        "Sơ đồ hoạt động (Activity Diagram) điều phối đa kho và Khóa lạc quan (Optimistic Locking)",
+        "Sơ đồ hoạt động (Activity) điều phối đa kho và Khóa lạc quan",
         "Sinh viên thiết kế trên Draw.io, lưu trữ tại /drawio/14_activity_dieu_phoi_da_kho_optimistic_lock.drawio",
         width_cm=15.5
     )
     add_figure_or_diagram(
         "15_activity_telemetry_iot_canh_bao.png",
         "SƠ ĐỒ 2.14",
-        "Sơ đồ hoạt động (Activity Diagram) tiếp nhận Telemetry IoT ESP32 và Kích hoạt cảnh báo",
+        "Sơ đồ hoạt động (Activity) tiếp nhận Telemetry IoT và Cảnh báo",
         "Sinh viên thiết kế trên Draw.io, lưu trữ tại /drawio/15_activity_telemetry_iot_canh_bao.drawio",
         width_cm=15.5
     )
@@ -1630,35 +1555,35 @@ def build_report():
     add_figure_or_diagram(
         "16_sequence_dang_nhap_jwt_rbac.png",
         "SƠ ĐỒ 2.15",
-        "Sơ đồ tuần tự (Sequence Diagram) đăng nhập, xác thực JWT và phân quyền RBAC",
+        "Sơ đồ tuần tự (Sequence) đăng nhập, xác thực JWT và phân quyền",
         "Sinh viên thiết kế trên Draw.io, lưu trữ tại /drawio/16_sequence_dang_nhap_jwt_rbac.drawio",
         width_cm=15.5
     )
     add_figure_or_diagram(
         "17_sequence_dat_hang_vnpay_ipn.png",
         "SƠ ĐỒ 2.16",
-        "Sơ đồ tuần tự (Sequence Diagram) đặt hàng, khóa tồn kho và xác thực VNPAY IPN",
+        "Sơ đồ tuần tự (Sequence) đặt hàng, trừ tồn kho và VNPAY IPN",
         "Sinh viên thiết kế trên Draw.io, lưu trữ tại /drawio/17_sequence_dat_hang_vnpay_ipn.drawio",
         width_cm=15.5
     )
     add_figure_or_diagram(
         "18_sequence_build_pc_psu_headroom.png",
         "SƠ ĐỒ 2.17",
-        "Sơ đồ tuần tự (Sequence Diagram) kiểm tra tương thích Build PC và tính PSU Headroom",
+        "Sơ đồ tuần tự (Sequence) kiểm tra tương thích phần cứng Build PC",
         "Sinh viên thiết kế trên Draw.io, lưu trữ tại /drawio/18_sequence_build_pc_psu_headroom.drawio",
         width_cm=15.5
     )
     add_figure_or_diagram(
         "19_sequence_danh_gia_1_lan_duy_nhat.png",
         "SƠ ĐỒ 2.18",
-        "Sơ đồ tuần tự (Sequence Diagram) khách hàng đánh giá sản phẩm (ràng buộc 1 lần duy nhất)",
+        "Sơ đồ tuần tự (Sequence) đánh giá sản phẩm (ràng buộc 1 lần)",
         "Sinh viên thiết kế trên Draw.io, lưu trữ tại /drawio/19_sequence_danh_gia_1_lan_duy_nhat.drawio",
         width_cm=15.5
     )
     add_figure_or_diagram(
         "20_sequence_iot_esp32_webgis_leaflet.png",
         "SƠ ĐỒ 2.19",
-        "Sơ đồ tuần tự (Sequence Diagram) tiếp nhận Telemetry IoT ESP32 và đồng bộ WebGIS Leaflet",
+        "Sơ đồ tuần tự (Sequence) tiếp nhận Telemetry IoT và bản đồ GIS",
         "Sinh viên thiết kế trên Draw.io, lưu trữ tại /drawio/20_sequence_iot_esp32_webgis_leaflet.drawio",
         width_cm=15.5
     )
@@ -1666,14 +1591,14 @@ def build_report():
     add_figure_or_diagram(
         "21_bieu_do_lop_thiet_ke_detailed_class.png",
         "SƠ ĐỒ 2.20",
-        "Biểu đồ lớp thiết kế chi tiết hệ thống (Detailed Design Class Diagram)",
+        "Biểu đồ lớp thiết kế chi tiết hệ thống (Detailed Class Diagram)",
         "Sinh viên thiết kế trên Draw.io, lưu trữ tại /drawio/21_bieu_do_lop_thiet_ke_detailed_class.drawio",
         width_cm=15.5
     )
 
     add_h2("2.5. THIẾT KẾ CƠ SỞ DỮ LIỆU")
 
-    add_h3("2.5.1. Cơ chế phân tải giữa SQL Server (dữ liệu giao dịch) và PostgreSQL (dữ liệu vận hành kho)")
+    add_h3("2.5.1. Cơ chế phân tải dữ liệu song song giữa SQL Server và PostgreSQL")
     add_body(
         "Trong các hệ thống thương mại điện tử quy mô lớn có tích hợp giám sát đội xe vận tải IoT, nếu dồn toàn bộ dữ liệu giao dịch "
         "mua bán và dữ liệu cảm biến định vị (gửi về liên tục vài giây một lần) vào chung một cơ sở dữ liệu đơn lẻ sẽ dẫn đến hiện tượng "
@@ -1699,12 +1624,12 @@ def build_report():
     )
 
     add_h3("2.5.2. Sơ đồ ERD và các bảng dữ liệu")
-    add_body("Sơ đồ 2.8 biểu diễn sơ đồ thực thể kết hợp (Entity Relationship Diagram – ERD) của toàn bộ hệ thống và các Bảng từ 2.9 đến 2.18 mô tả chi tiết cấu trúc từng bảng dữ liệu.")
+    add_body("Sơ đồ 2.21 biểu diễn sơ đồ thực thể kết hợp (Entity Relationship Diagram – ERD) của toàn bộ hệ thống và các Bảng từ 2.13 đến 2.22 mô tả chi tiết cấu trúc từng bảng dữ liệu.")
 
     add_figure_or_diagram(
         "22_so_do_thuc_the_quan_he_erd.png",
         "SƠ ĐỒ 2.21",
-        "Sơ đồ thực thể quan hệ cơ sở dữ liệu (Physical ERD - Dual Database SQL Server & PostgreSQL)",
+        "Sơ đồ thực thể quan hệ CSDL song song (SQL Server & PostgreSQL)",
         "Sinh viên thiết kế chuẩn hóa 3NF trên công cụ Draw.io, lưu trữ tại /drawio/22_so_do_thuc_the_quan_he_erd.drawio",
         width_cm=15.5
     )
@@ -1730,7 +1655,7 @@ def build_report():
 
     add_styled_table(
         "BẢNG 2.14",
-        "Cấu trúc bảng Products (Sản phẩm và thông số phần cứng trên SQL Server)",
+        "Cấu trúc bảng Products (Sản phẩm và thông số trên SQL Server)",
         ["Tên trường", "Kiểu dữ liệu", "Ràng buộc", "Mô tả ý nghĩa"],
         [
             ("product_id", "VARCHAR(30)", "PRIMARY KEY", "Mã sản phẩm duy nhất (VD: PC-TS-001, LAP-001, CPU-001)"),
@@ -1753,7 +1678,7 @@ def build_report():
 
     add_styled_table(
         "BẢNG 2.15",
-        "Cấu trúc bảng ProductReviews (Đánh giá sản phẩm duy nhất 1 lần/người dùng)",
+        "Cấu trúc bảng ProductReviews (Đánh giá 1 lần trên SQL Server)",
         ["Tên trường", "Kiểu dữ liệu", "Ràng buộc", "Mô tả ý nghĩa"],
         [
             ("review_id", "VARCHAR(30)", "PRIMARY KEY", "Mã định danh đánh giá (VD: REV-PC-TS-001-1)"),
@@ -1799,7 +1724,7 @@ def build_report():
 
     add_styled_table(
         "BẢNG 2.17",
-        "Cấu trúc bảng OrderItems (Chi tiết mặt hàng trong đơn trên SQL Server)",
+        "Cấu trúc bảng OrderItems (Chi tiết mặt hàng trên SQL Server)",
         ["Tên trường", "Kiểu dữ liệu", "Ràng buộc", "Mô tả ý nghĩa"],
         [
             ("order_item_id", "INT IDENTITY", "PRIMARY KEY", "Khóa chính tự tăng của dòng chi tiết đơn hàng"),
@@ -1816,7 +1741,7 @@ def build_report():
 
     add_styled_table(
         "BẢNG 2.18",
-        "Cấu trúc bảng PaymentTransactions (Giao dịch VNPay/MoMo trên SQL Server)",
+        "Cấu trúc bảng PaymentTransactions (Giao dịch trên SQL Server)",
         ["Tên trường", "Kiểu dữ liệu", "Ràng buộc", "Mô tả ý nghĩa"],
         [
             ("transaction_id", "VARCHAR(40)", "PRIMARY KEY", "Mã giao dịch thanh toán nội bộ"),
@@ -1853,7 +1778,7 @@ def build_report():
 
     add_styled_table(
         "BẢNG 2.20",
-        "Cấu trúc bảng Warehouses_GIS (Kho hàng không gian địa lý trên PostgreSQL)",
+        "Cấu trúc bảng Warehouses_GIS (Kho không gian trên PostgreSQL)",
         ["Tên trường", "Kiểu dữ liệu", "Ràng buộc", "Mô tả ý nghĩa"],
         [
             ("warehouse_code", "VARCHAR(20)", "PRIMARY KEY", "Mã định danh kho vùng (WH-HN, WH-HP, WH-DN, WH-HCM, WH-CT)"),
@@ -1872,7 +1797,7 @@ def build_report():
 
     add_styled_table(
         "BẢNG 2.21",
-        "Cấu trúc bảng Warehouse_Inventory (Tồn kho phân tán 5 miền trên PostgreSQL)",
+        "Cấu trúc bảng Warehouse_Inventory (Tồn kho vùng trên PostgreSQL)",
         ["Tên trường", "Kiểu dữ liệu", "Ràng buộc", "Mô tả ý nghĩa"],
         [
             ("inventory_id", "SERIAL", "PRIMARY KEY", "Khóa chính tự tăng của bản ghi tồn kho"),
@@ -1888,7 +1813,7 @@ def build_report():
 
     add_styled_table(
         "BẢNG 2.22",
-        "Cấu trúc bảng Container_Fleet_IoT (Đội xe container và cảm biến trên PostgreSQL)",
+        "Cấu trúc bảng Container_Fleet_IoT (Container IoT trên PostgreSQL)",
         ["Tên trường", "Kiểu dữ liệu", "Ràng buộc", "Mô tả ý nghĩa"],
         [
             ("container_code", "VARCHAR(30)", "PRIMARY KEY", "Mã định danh xe container (VD: CONT-HN-HCM-01)"),
@@ -1913,7 +1838,7 @@ def build_report():
     add_h3("2.6.1. Quy tắc cảnh báo xung đột phần cứng")
     add_body(
         "Để ngăn chặn rủi ro khách hàng mua nhầm các linh kiện không thể lắp vừa với nhau về mặt vật lý hoặc gây sập nguồn khi vận hành, "
-        "module PCBuilderService được thiết kế dựa trên ma trận 7 quy tắc kiểm tra tương thích phần cứng trình bày tại Bảng 2.19."
+        "module PCBuilderService được thiết kế dựa trên ma trận 7 quy tắc kiểm tra tương thích phần cứng trình bày tại Bảng 2.23."
     )
 
     rule_headers = ["Mã quy tắc", "Cặp linh kiện đối chiếu", "Thuộc tính kỹ thuật kiểm tra", "Điều kiện hợp lệ & Cơ chế phát cảnh báo xung đột"]
@@ -1982,15 +1907,10 @@ def build_report():
         "ROLE_CUSTOMER và đăng nhập tức thì mà không yêu cầu người dùng phải khai báo biểu mẫu thủ công."
     )
 
-    doc.add_page_break()
-
-    # =========================================================================
-    # CHƯƠNG 3. CÀI ĐẶT THỬ NGHIỆM, KẾT QUẢ VÀ ĐÁNH GIÁ
-    # =========================================================================
-    add_h3("2.5.3. Ma trận truy vết 18 Quy định nghiệp vụ (Traceability Matrix)")
+    add_h3("2.7.4. Ma trận truy vết 18 Quy định nghiệp vụ (Traceability Matrix)")
     add_body(
         "Nhằm đảm bảo 100% các quy định nghiệp vụ đều được hiện thực hóa đầy đủ trong mã nguồn và kiểm thử nghiêm ngặt, "
-        "Bảng 2.23 biểu diễn Ma trận truy vết kết nối giữa Quy định nghiệp vụ (Business Rules), Ca sử dụng (Use Case), "
+        "Bảng 2.24 biểu diễn Ma trận truy vết kết nối giữa Quy định nghiệp vụ (Business Rules), Ca sử dụng (Use Case), "
         "Lớp điều khiển/dịch vụ xử lý (Service Layer), Bảng CSDL lưu trữ, Màn hình giao diện và Mã kịch bản kiểm thử (Test Case):"
     )
     trace_headers = ["Mã BR", "Mã Use Case", "Lớp xử lý (Service)", "Bảng CSDL lưu trữ", "Giao diện UI", "Test Case"]
@@ -2007,7 +1927,7 @@ def build_report():
     ]
     add_styled_table("BẢNG 2.24", "Ma trận truy vết 18 Quy định nghiệp vụ (Traceability Matrix)", trace_headers, trace_rows, [2.5, 2.5, 4.0, 3.5, 2.8, 1.8], "Sinh viên lập ma trận truy vết kỹ nghệ phần mềm")
 
-    add_h2("2.6. THIẾT KẾ ĐIỀU HƯỚNG MÀN HÌNH (SITE MAP)")
+    add_h2("2.8. THIẾT KẾ ĐIỀU HƯỚNG MÀN HÌNH (SITE MAP)")
     add_body(
         "Sơ đồ 2.22 biểu diễn cấu trúc điều hướng toàn diện giữa các trang giao diện người dùng (Form Site Map) "
         "từ Trang chủ công nghệ, Mua hàng, Giỏ hàng, Build PC, Quản trị Admin, Giám sát IoT GIS đến Trung tâm Dịch vụ Kỹ thuật:"
@@ -2015,11 +1935,12 @@ def build_report():
     add_figure_or_diagram(
         "23_so_do_dieu_huong_form_site_map.png",
         "SƠ ĐỒ 2.22",
-        "Sơ đồ cấu trúc điều hướng màn hình hệ thống (Form Site Map & Navigation Architecture)",
+        "Sơ đồ cấu trúc điều hướng màn hình hệ thống (Form Site Map)",
         "Sinh viên thiết kế trên công cụ Draw.io, lưu trữ tại /drawio/23_so_do_dieu_huong_form_site_map.drawio",
         width_cm=15.5
     )
 
+    doc.add_page_break()
     add_chapter_title("CHƯƠNG 3. CÀI ĐẶT THỬ NGHIỆM, KẾT QUẢ VÀ ĐÁNH GIÁ")
 
     add_h2("3.1. MÔI TRƯỜNG CÀI ĐẶT")
@@ -2066,13 +1987,13 @@ def build_report():
     add_figure_or_diagram(
         "10_admin_dashboard_sync.png",
         "HÌNH 3.1",
-        "Giao diện bảng điều khiển Quản trị viên và đối soát đồng bộ 2 CSDL đạt 100%",
+        "Giao diện Quản trị viên và đối soát đồng bộ 2 CSDL đạt 100%",
         "Ảnh chụp màn hình thực tế từ hệ thống TechStore tại địa chỉ http://localhost:8080"
     )
 
     add_h2("3.3. CÀI ĐẶT CÁC CHỨC NĂNG CỦA HỆ THỐNG")
 
-    add_h3("3.3.1. Chức năng mua sắm, đánh giá 1 lần/sản phẩm, giỏ hàng và mua hàng thanh lý")
+    add_h3("3.3.1. Chức năng mua sắm, đánh giá 1 lần/sản phẩm và hàng thanh lý")
     add_body(
         "Phân hệ mua sắm trực tuyến được cài đặt hoàn chỉnh tại các lớp ProductController.java, ProductService.java và tập tin kịch bản "
         "giao diện app.js. Khi người dùng truy cập vào trang chủ, hệ thống hiển thị khu vực Flash Sale Giờ Vàng Công Nghệ kèm đồng hồ "
@@ -2083,7 +2004,7 @@ def build_report():
     add_figure_or_diagram(
         "01_trang_chu_catalog.png",
         "HÌNH 3.2",
-        "Giao diện Trang chủ TechStore với danh mục sản phẩm và Flash Sale giờ vàng",
+        "Giao diện Trang chủ TechStore và khu vực Flash Sale giờ vàng",
         "Ảnh chụp màn hình thực tế giao diện Trang chủ của hệ thống TechStore"
     )
 
@@ -2112,7 +2033,7 @@ def build_report():
     add_figure_or_diagram(
         "12_so_sanh_san_pham.png",
         "HÌNH 3.4",
-        "Giao diện So sánh trực quan thông số kỹ thuật và tồn kho 5 miền giữa 3 sản phẩm",
+        "Giao diện So sánh trực quan thông số kỹ thuật giữa 3 sản phẩm",
         "Ảnh chụp màn hình thực tế chức năng So sánh sản phẩm trên hệ thống TechStore"
     )
 
@@ -2125,7 +2046,7 @@ def build_report():
     add_figure_or_diagram(
         "02_hang_giam_gia.png",
         "HÌNH 3.5",
-        "Giao diện Chuyên mục Hàng giảm giá sốc / Hàng thanh lý chính hãng (-50%)",
+        "Giao diện Chuyên mục Hàng giảm giá sốc / Hàng thanh lý (-50%)",
         "Ảnh chụp màn hình thực tế phân hệ Hàng giảm giá / Thanh lý trên TechStore"
     )
 
@@ -2166,7 +2087,7 @@ def build_report():
     add_figure_or_diagram(
         "07_ban_do_da_kho_iot.png",
         "HÌNH 3.8",
-        "Giao diện Bản đồ số Web GIS Leaflet giám sát 5 kho tổng và container IoT",
+        "Giao diện Bản đồ số Web GIS Leaflet giám sát 5 kho và đội xe",
         "Ảnh chụp màn hình thực tế phân hệ Bản đồ Đa kho GIS & IoT Telematics trên TechStore"
     )
 
@@ -2180,7 +2101,7 @@ def build_report():
     add_figure_or_diagram(
         "03_pc_builder_tuong_thich.png",
         "HÌNH 3.9",
-        "Giao diện Công cụ tự xây dựng cấu hình máy tính (Build PC) và cảnh báo xung đột",
+        "Giao diện Công cụ tự xây dựng cấu hình máy tính (Build PC)",
         "Ảnh chụp màn hình thực tế công cụ Build PC kiểm tra tương thích 8 khe linh kiện"
     )
 
@@ -2194,7 +2115,7 @@ def build_report():
     add_figure_or_diagram(
         "04_ai_pc_builder_budget.png",
         "HÌNH 3.10",
-        "Giao diện Tư vấn cấu hình máy tính tự động theo ngân sách và ước tính FPS",
+        "Giao diện Tư vấn cấu hình máy tính tự động bằng AI theo ngân sách",
         "Ảnh chụp màn hình thực tế kết quả AI tư vấn cấu hình theo ngân sách 25 triệu đồng"
     )
 
@@ -2216,7 +2137,7 @@ def build_report():
     add_figure_or_diagram(
         "08_gio_hang_checkout.png",
         "HÌNH 3.12",
-        "Giao diện Giỏ hàng, áp dụng mã giảm giá và chọn phương thức giao nhận đa kho",
+        "Giao diện Giỏ hàng, mã giảm giá và chọn phương thức giao nhận",
         "Ảnh chụp màn hình thực tế giao diện Giỏ hàng và Thanh toán trên hệ thống TechStore"
     )
 
@@ -2230,14 +2151,14 @@ def build_report():
     add_figure_or_diagram(
         "09_thanh_toan_vnpay_momo.png",
         "HÌNH 3.13",
-        "Giao diện Cổng thanh toán điện tử VNPAY-QR xác thực chữ ký số HMAC-SHA512",
+        "Giao diện Cổng thanh toán VNPAY-QR xác thực chữ ký HMAC-SHA512",
         "Ảnh chụp màn hình thực tế cửa sổ thanh toán trực tuyến VNPAY-QR trên TechStore"
     )
 
     add_figure_or_diagram(
         "14_tra_cuu_bao_hanh_va_van_don.png",
         "HÌNH 3.14",
-        "Giao diện Trung tâm tra cứu vận đơn bưu cục GHTK/GHN và Bảo hành điện tử S/N",
+        "Giao diện Tra cứu Bảo hành điện tử chính hãng theo mã Serial S/N",
         "Ảnh chụp màn hình thực tế kết quả tra cứu bảo hành điện tử theo mã Serial Number"
     )
 
@@ -2257,7 +2178,7 @@ def build_report():
     ]
     add_styled_table(
         "BẢNG 3.2",
-        "Các ngưỡng điểm ngắt giao diện tự động đáp ứng (Responsive Breakpoints)",
+        "Các ngưỡng điểm ngắt giao diện tự động đáp ứng (Breakpoints)",
         rwd_headers,
         rwd_rows,
         [Cm(3.5), Cm(3.2), Cm(4.5), Cm(4.8)],
@@ -2331,7 +2252,7 @@ def build_report():
     ]
     add_styled_table(
         "BẢNG 3.5",
-        "Kết quả kiểm thử hiệu năng và khả năng chịu tải cơ sở dữ liệu song song",
+        "Kết quả kiểm thử hiệu năng và chịu tải cơ sở dữ liệu song song",
         load_headers,
         load_rows,
         [Cm(4.8), Cm(2.8), Cm(2.8), Cm(2.6), Cm(3.0)],
@@ -2358,7 +2279,7 @@ def build_report():
     add_h2("1. KẾT LUẬN (ĐÁNH GIÁ KẾT QUẢ ĐẠT ĐƯỢC)")
     add_body(
         "Đối chiếu với bản Đề cương chi tiết Đồ án chuyên ngành Công nghệ Phần mềm đã được phê duyệt đầu học kỳ, đề tài "
-        "“Xây dựng ứng dụng bán laptop, thiết bị điện tử và phụ kiện điện tử” đã hoàn thành xuất sắc và thỏa mãn 100% "
+        "“Xây Dựng Ứng Dụng Bán Laptop, Thiết Bị Điện Tử Và Phụ Kiện Điện Tử” đã hoàn thành xuất sắc và thỏa mãn 100% "
         "các mục tiêu nghiên cứu và thực nghiệm đề ra:"
     )
     add_bullet_item("Xây dựng thành công ứng dụng web thương mại điện tử và quản trị đa kho hoàn chỉnh bằng ngôn ngữ Java (Spring Boot 3.3.4), vận hành ổn định, bảo mật và đáp ứng tốt trên mọi kích thước màn hình thiết bị.", bold_prefix="Thứ nhất: ")
@@ -2550,6 +2471,103 @@ def build_report():
         add_run_black(p, pub, size=13, bold=False)
 
     # Lưu ra các đường dẫn file báo cáo chính thức
+
+    # =========================================================================
+    # TÍNH TOÁN SỐ TRANG & ĐIỀN MỤC LỤC, DANH MỤC HÌNH, DANH MỤC BẢNG TỰ ĐỘNG
+    # =========================================================================
+    body_el = doc._body._body
+    PAGE_H_PT = 720.0  # Chiều cao khả dụng trang A4 (25.7 cm ~ 728 pt)
+    cur_page = 1
+    cur_y = 0.0
+    in_sec1 = False
+    bm_to_page = {}
+
+    for child in body_el:
+        tag = child.tag.split('}')[-1] if '}' in child.tag else child.tag
+        if not in_sec1:
+            # Section 1 bắt đầu ngay sau thẻ p có chứa sectPr của Section 0
+            if tag == 'p' and child.find('.//' + qn('w:sectPr')) is not None:
+                in_sec1 = True
+                cur_page = 1
+                cur_y = 0.0
+            continue
+
+        if tag == 'p':
+            # Kiểm tra ngắt trang cứng
+            for br in child.findall('.//' + qn('w:br')):
+                if br.get(qn('w:type')) == 'page':
+                    cur_page += 1
+                    cur_y = 0.0
+            has_img = child.find('.//' + qn('w:drawing')) is not None
+            txt = ''.join([t.text for t in child.findall('.//' + qn('w:t')) if t.text])
+            if has_img:
+                h_est = 335.0  # 11.6 cm image + spacing (~1/2 trang A4)
+            else:
+                lines = max(1, (len(txt) // 85) + 1)
+                h_est = lines * 21.0 + 6.0
+
+            if cur_y + h_est > PAGE_H_PT and cur_y > 40.0:
+                cur_page += 1
+                cur_y = 0.0
+
+            for bms in child.findall('.//' + qn('w:bookmarkStart')):
+                bname = bms.get(qn('w:name'))
+                if bname:
+                    bm_to_page[bname] = cur_page
+
+            cur_y += h_est
+
+        elif tag == 'tbl':
+            rows = child.findall('.//' + qn('w:tr'))
+            for r in rows:
+                r_txt = ''.join([t.text for t in r.findall('.//' + qn('w:t')) if t.text])
+                r_lines = max(1, (len(r_txt) // 95) + 1)
+                rh = r_lines * 16.5 + 8.0
+                if cur_y + rh > PAGE_H_PT:
+                    cur_page += 1
+                    cur_y = rh
+                else:
+                    cur_y += rh
+
+    # Điền các dòng MỤC LỤC có gắn Hyperlink & PAGEREF tới đúng Bookmark
+    toc_parent = p_toc_placeholder._p.getparent()
+    toc_idx = toc_parent.index(p_toc_placeholder._p)
+    for bm_name, title_str, lvl, _ in collected_toc:
+        pg = str(bm_to_page.get(bm_name, 1))
+        left_dxa = 0 if lvl == 1 else (284 if lvl == 2 else 567)
+        is_b = (lvl == 1)
+        new_p = create_clickable_index_p(bm_name, "", title_str, pg, left_dxa=left_dxa, is_bold=is_b)
+        toc_parent.insert(toc_idx, new_p)
+        toc_idx += 1
+    toc_parent.remove(p_toc_placeholder._p)
+
+    # Điền các dòng DANH MỤC SƠ ĐỒ, HÌNH có gắn Hyperlink & PAGEREF tới đúng Bookmark
+    fig_parent = p_figs_placeholder._p.getparent()
+    fig_idx = fig_parent.index(p_figs_placeholder._p)
+    for bm_name, label_code, title_str, _ in collected_figs:
+        pg = str(bm_to_page.get(bm_name, 1))
+        new_p = create_clickable_index_p(bm_name, f"{label_code}: ", title_str, pg, left_dxa=0, is_bold=False)
+        fig_parent.insert(fig_idx, new_p)
+        fig_idx += 1
+    fig_parent.remove(p_figs_placeholder._p)
+
+    # Điền các dòng DANH MỤC BẢNG có gắn Hyperlink & PAGEREF tới đúng Bookmark
+    tbl_parent = p_tbls_placeholder._p.getparent()
+    tbl_idx = tbl_parent.index(p_tbls_placeholder._p)
+    for bm_name, table_code, title_str, _ in collected_tbls:
+        pg = str(bm_to_page.get(bm_name, 1))
+        new_p = create_clickable_index_p(bm_name, f"{table_code}: ", title_str, pg, left_dxa=0, is_bold=False)
+        tbl_parent.insert(tbl_idx, new_p)
+        tbl_idx += 1
+    tbl_parent.remove(p_tbls_placeholder._p)
+
+    # Bật cờ updateFields trong settings.xml để Word tự động đồng bộ số trang PAGEREF khi mở file
+    settings_el = doc.settings.element
+    if settings_el.find(qn('w:updateFields')) is None:
+        uf = OxmlElement('w:updateFields')
+        uf.set(qn('w:val'), 'true')
+        settings_el.append(uf)
+
     out_paths = [
         os.path.join(base_dir, "1250080079_NguyenLuKham_BaoCao_DACN.docx"),
         os.path.join(base_dir, "1250080079_NguyenLuKham_BaoCaoHoanChinh_DoAnChuyenNganh.docx"),

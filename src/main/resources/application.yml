@@ -1,0 +1,37 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: techstore-app
+  main:
+    banner-mode: console
+
+app:
+  datasource:
+    mode: ${APP_DATASOURCE_MODE:standalone-hybrid}
+    sqlserver:
+      url: ${APP_DATASOURCE_SQLSERVER_URL:jdbc:sqlserver://localhost:1433;databaseName=TechStore_Transactions;encrypt=false;trustServerCertificate=true}
+      username: ${APP_DATASOURCE_SQLSERVER_USERNAME:sa}
+      password: ${APP_DATASOURCE_SQLSERVER_PASSWORD:Khampro321!}
+      driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+    postgresql:
+      url: ${APP_DATASOURCE_POSTGRESQL_URL:jdbc:postgresql://localhost:5432/techstore_logistics_gis}
+      username: ${APP_DATASOURCE_POSTGRESQL_USERNAME:bloodflow_admin}
+      password: ${APP_DATASOURCE_POSTGRESQL_PASSWORD:BloodFlow2026!SecureKey}
+      driver-class-name: org.postgresql.Driver
+
+  payment:
+    vnpay:
+      tmn-code: TECHSTORE_SANDBOX
+      hash-secret: RAKDAEGSFGAWSGSGSHSRGSRG2026VN
+      pay-url: https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
+    momo:
+      partner-code: MOMO_TECHSTORE_2026
+      secret-key: at67q2w8asdeffwefewf2026momo
+      pay-url: https://test-payment.momo.vn/v2/gateway/pay
+
+logging:
+  level:
+    root: INFO
+    com.dacn.techstore: DEBUG

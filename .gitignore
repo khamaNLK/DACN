@@ -1,0 +1,8 @@
+target/
+node_modules/
+cloudflared
+*.log
+.DS_Store
+.idea/
+*.iml
+test_hf.docx

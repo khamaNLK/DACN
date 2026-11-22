@@ -1,0 +1,456 @@
+{
+  "info": {
+    "_postman_id": "techstore-ecommerce-api-collection-2026",
+    "name": "TechStore E-Commerce & Logistics API Suite (Complete)",
+    "description": "Bộ sưu tập kiểm thử RESTful API hoàn chỉnh của Đồ án Chuyên ngành Công nghệ phần mềm: Bán Laptop, Linh kiện, AI PC Builder, IoT Container Telemetry & Dual-Database Reconciliation Audit. Sinh viên: Nguyễn Lữ Khâm (MSSV: 1250080079), GVHD: ThS. Nguyễn Thanh Truyền.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "authToken",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication & RBAC",
+      "item": [
+        {
+          "name": "Login (Customer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer@techstore.vn\",\n  \"password\": \"Customer@123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Login (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@techstore.vn\",\n  \"password\": \"Admin@123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Switch Demo Role",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"SUPER_ADMIN\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/switch-role",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "switch-role"]
+            }
+          }
+        },
+        {
+          "name": "Get Current User Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "me"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Products & Catalogs",
+      "item": [
+        {
+          "name": "Get All Products",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products"]
+            }
+          }
+        },
+        {
+          "name": "Get Clearance Outlet Products",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/clearance",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "clearance"]
+            }
+          }
+        },
+        {
+          "name": "Get Product Detail by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/prod_laptop_01",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "prod_laptop_01"]
+            }
+          }
+        },
+        {
+          "name": "Filter Products",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/filter?category=LAPTOP&minPrice=10000000&maxPrice=35000000",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "filter"],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "LAPTOP"
+                },
+                {
+                  "key": "minPrice",
+                  "value": "10000000"
+                },
+                {
+                  "key": "maxPrice",
+                  "value": "35000000"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. PC Builder & AI Advisor",
+      "item": [
+        {
+          "name": "Get PC Builder Slots",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pc-builder/slots",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "pc-builder", "slots"]
+            }
+          }
+        },
+        {
+          "name": "Get Components for Slot (CPU)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pc-builder/components/cpu",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "pc-builder", "components", "cpu"]
+            }
+          }
+        },
+        {
+          "name": "Validate PC Build Compatibility (8-Tier)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cpuId\": \"comp_cpu_01\",\n  \"mainboardId\": \"comp_mb_01\",\n  \"ramId\": \"comp_ram_01\",\n  \"gpuId\": \"comp_gpu_01\",\n  \"storageId\": \"comp_ssd_01\",\n  \"psuId\": \"comp_psu_01\",\n  \"caseId\": \"comp_case_01\",\n  \"coolerId\": \"comp_cooler_01\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pc-builder/validate",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "pc-builder", "validate"]
+            }
+          }
+        },
+        {
+          "name": "AI Recommendation by Budget",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"budget\": 25000000,\n  \"purpose\": \"GAMING_AAA\",\n  \"preferredBrand\": \"Intel\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/advisor/recommend",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "ai", "advisor", "recommend"]
+            }
+          }
+        },
+        {
+          "name": "AI Tech Chatbot Consultation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Tôi muốn nâng cấp RAM DDR5 cho bo mạch chủ B760 thì nên chọn bus bao nhiêu?\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/chat/query",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "ai", "chat", "query"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Multi-Warehouse GIS & IoT Telemetry",
+      "item": [
+        {
+          "name": "Get 5 National Warehouses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/warehouses",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "warehouses"]
+            }
+          }
+        },
+        {
+          "name": "Get Inventory of Warehouse (Hanoi)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/warehouses/wh_hn/inventory",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "warehouses", "wh_hn", "inventory"]
+            }
+          }
+        },
+        {
+          "name": "Inter-Warehouse Stock Transfer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fromWarehouseId\": \"wh_hcm\",\n  \"toWarehouseId\": \"wh_ct\",\n  \"productId\": \"prod_laptop_01\",\n  \"quantity\": 5\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/warehouses/transfer",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "warehouses", "transfer"]
+            }
+          }
+        },
+        {
+          "name": "Get All Transit Containers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/containers",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "containers"]
+            }
+          }
+        },
+        {
+          "name": "Get IoT Telemetry for Container",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/containers/cont_01/telemetry",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "containers", "cont_01", "telemetry"]
+            }
+          }
+        },
+        {
+          "name": "Trigger IoT Anomaly (Demo)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"anomalyType\": \"HIGH_TEMPERATURE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/iot/containers/cont_01/anomaly-trigger",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "iot", "containers", "cont_01", "anomaly-trigger"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Orders, Payments & E-Invoicing",
+      "item": [
+        {
+          "name": "Create Order & Checkout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Nguyễn Lữ Khâm\",\n  \"phone\": \"0987654321\",\n  \"shippingAddress\": \"236 Lê Trọng Tấn, Tân Phú, TP. Hồ Chí Minh\",\n  \"paymentMethod\": \"VNPAY\",\n  \"voucherCode\": \"CHAOMUNG2026\",\n  \"items\": [\n    {\n      \"productId\": \"prod_laptop_01\",\n      \"quantity\": 1\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/checkout",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "orders", "checkout"]
+            }
+          }
+        },
+        {
+          "name": "Confirm Payment (VNPay / MoMo)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": \"ORD_20261012_001\",\n  \"transactionRef\": \"VNPAY_TXN_987654\",\n  \"amount\": 33290000,\n  \"status\": \"SUCCESS\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/payment/confirm",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "payment", "confirm"]
+            }
+          }
+        },
+        {
+          "name": "Track Shipment (GHTK / GHN)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/shipping/track/GHTK_VN_8923712",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "shipping", "track", "GHTK_VN_8923712"]
+            }
+          }
+        },
+        {
+          "name": "Get Electronic VAT Invoice",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/invoices/INV_2026_001",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "invoices", "INV_2026_001"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Admin & Dual-Database Sync",
+      "item": [
+        {
+          "name": "Admin Dashboard Summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/stats",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "dashboard", "stats"]
+            }
+          }
+        },
+        {
+          "name": "Reconciliation Audit (SQL Server <-> PostgreSQL)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/db-sync/reconciliation-audit",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "db-sync", "reconciliation-audit"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

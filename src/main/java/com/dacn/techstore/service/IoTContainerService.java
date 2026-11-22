@@ -1,0 +1,116 @@
+package com.dacn.techstore.service;
+
+import com.dacn.techstore.dto.IoTTrackingDTO;
+import com.dacn.techstore.model.Container;
+import com.dacn.techstore.model.Warehouse;
+import com.dacn.techstore.repository.DataStore;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
+
+@Service
+public class IoTContainerService {
+
+    @Autowired
+    private DataStore dataStore;
+
+    @Autowired
+    private DatabasePersistenceService dbPersistenceService;
+
+    private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("HH:mm:ss dd/MM/yyyy");
+
+    public IoTTrackingDTO.IoTNetworkOverview getNetworkOverview() {
+        IoTTrackingDTO.IoTNetworkOverview overview = new IoTTrackingDTO.IoTNetworkOverview();
+        List<Warehouse> whList = new ArrayList<>(dataStore.getWarehouses().values());
+        List<Container> ctList = new ArrayList<>(dataStore.getContainers().values());
+
+        overview.setTotalWarehouses(whList.size());
+        overview.setTotalContainers(ctList.size());
+        overview.setWarehouses(whList);
+        overview.setContainers(ctList);
+
+        int active = 0;
+        int alerts = 0;
+        for (Container c : ctList) {
+            if ("IN_TRANSIT".equals(c.getStatus())) active++;
+            if (c.isAlertTriggered()) alerts++;
+        }
+        overview.setActiveInTransit(active);
+        overview.setTotalAlerts(alerts);
+
+        return overview;
+    }
+
+    public List<Container> getAllContainers() {
+        return new ArrayList<>(dataStore.getContainers().values());
+    }
+
+    public Container getContainerByCode(String code) {
+        return dataStore.getContainers().get(code);
+    }
+
+    public Container stepSimulation(String containerCode) {
+        Container c = dataStore.getContainers().get(containerCode);
+        if (c == null) return null;
+
+        List<double[]> route = dataStore.getRouteForContainer(containerCode);
+        int progress = (c.getProgressPercent() + 8) % 100;
+        c.setProgressPercent(progress);
+
+        // Smooth interpolation between waypoints along the container's dedicated route
+        double exactPos = ((double) progress / 100.0) * (route.size() - 1);
+        int idx1 = (int) Math.floor(exactPos);
+        int idx2 = Math.min(idx1 + 1, route.size() - 1);
+        double frac = exactPos - idx1;
+
+        double lat = route.get(idx1)[0] + (route.get(idx2)[0] - route.get(idx1)[0]) * frac;
+        double lng = route.get(idx1)[1] + (route.get(idx2)[1] - route.get(idx1)[1]) * frac;
+
+        c.setCurrentLat(Math.round(lat * 10000.0) / 10000.0);
+        c.setCurrentLng(Math.round(lng * 10000.0) / 10000.0);
+        c.setSpeedKmH(Math.round((60.0 + Math.random() * 22.0) * 10.0) / 10.0);
+        c.setLastUpdated(LocalDateTime.now().format(FORMATTER));
+
+        // Slightly vary sensors if no critical alert is active
+        if (!c.isAlertTriggered()) {
+            double temp = 22.0 + Math.random() * 4.0;
+            double hum = 50.0 + Math.random() * 10.0;
+            double shock = 0.2 + Math.random() * 0.3;
+            c.setTemperatureCelsius(Math.round(temp * 10.0) / 10.0);
+            c.setHumidityPercent(Math.round(hum * 10.0) / 10.0);
+            c.setShockGForce(Math.round(shock * 100.0) / 100.0);
+        }
+
+        c.checkSensors();
+        dbPersistenceService.syncContainerTelemetry(c);
+        return c;
+    }
+
+    public Container triggerAnomaly(String containerCode, String anomalyType) {
+        Container c = dataStore.getContainers().get(containerCode);
+        if (c == null) return null;
+
+        c.setLastUpdated(LocalDateTime.now().format(FORMATTER));
+        if ("OVERHEAT".equalsIgnoreCase(anomalyType)) {
+            c.setTemperatureCelsius(38.5); // Dangerous temp for silicon chips
+        } else if ("SHOCK_IMPACT".equalsIgnoreCase(anomalyType)) {
+            c.setShockGForce(3.2); // Severe shock
+        } else if ("DOOR_OPEN".equalsIgnoreCase(anomalyType)) {
+            c.setDoorLocked(false);
+            c.setStatus("IN_TRANSIT");
+        } else if ("RESOLVE".equalsIgnoreCase(anomalyType)) {
+            c.setTemperatureCelsius(23.5);
+            c.setShockGForce(0.3);
+            c.setDoorLocked(true);
+            c.setAlertTriggered(false);
+            c.setAlertMessage("Trạng thái an toàn. Đã giải quyết cảnh báo.");
+        }
+
+        c.checkSensors();
+        dbPersistenceService.syncContainerTelemetry(c);
+        return c;
+    }
+}

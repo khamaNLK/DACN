@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo Cáo Bảo Vệ Đồ Án Chuyên Ngành - Nguyễn Lữ Khâm - 1250080079</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Rajdhani:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-dark: #0a0e17;
+            --bg-card: rgba(18, 24, 38, 0.85);
+            --bg-card-hover: rgba(26, 35, 56, 0.95);
+            --primary-cyan: #00f0ff;
+            --primary-purple: #7000ff;
+            --accent-green: #00e676;
+            --accent-orange: #ff9100;
+            --accent-red: #ff1744;
+            --text-main: #f0f4fc;
+            --text-muted: #8e9bb0;
+            --border-glow: rgba(0, 240, 255, 0.25);
+            --font-heading: 'Rajdhani', sans-serif;
+            --font-body: 'Inter', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            user-select: none;
+        }
+
+        /* Top Progress Bar */
+        .progress-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            z-index: 1000;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary-purple), var(--primary-cyan));
+            box-shadow: 0 0 10px var(--primary-cyan);
+            transition: width 0.3s ease;
+        }
+
+        /* Slide Viewport */
+        .slides-viewport {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 80px 80px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(60px);
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            background: radial-gradient(circle at 50% 30%, rgba(112, 0, 255, 0.08) 0%, transparent 70%);
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0);
+        }
+
+        /* Slide Header */
+        .slide-header {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 30px;
+            border-bottom: 1px solid rgba(0, 240, 255, 0.2);
+            padding-bottom: 12px;
+        }
+
+        .slide-category {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--primary-cyan);
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .slide-title {
+            font-family: var(--font-heading);
+            font-size: 2.4rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #ffffff, var(--primary-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .slide-badge {
+            background: rgba(0, 240, 255, 0.1);
+            border: 1px solid var(--primary-cyan);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--primary-cyan);
+            font-weight: 600;
+        }
+
+        /* Slide Content Container */
+        .slide-content {
+            width: 100%;
+            max-width: 1200px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* Grid Layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+
+        /* Feature Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .card:hover {
+            border-color: var(--primary-cyan);
+            transform: translateY(-4px);
+        }
+
+        .card-icon {
+            font-size: 2rem;
+            color: var(--primary-cyan);
+            margin-bottom: 14px;
+        }
+
+        .card-title {
+            font-family: var(--font-heading);
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .card-desc {
+            font-size: 0.92rem;
+            line-height: 1.5;
+            color: var(--text-muted);
+        }
+
+        .highlight-text {
+            color: var(--primary-cyan);
+            font-weight: 600;
+        }
+
+        /* Key Metrics */
+        .metric-card {
+            background: rgba(18, 24, 38, 0.9);
+            border-radius: 12px;
+            border: 1px solid rgba(0, 240, 255, 0.2);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-family: var(--font-heading);
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: var(--primary-cyan);
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .metric-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Title Slide Custom */
+        .title-slide {
+            text-align: center;
+            background: radial-gradient(circle at 50% 50%, rgba(112, 0, 255, 0.15) 0%, rgba(10, 14, 23, 0.9) 75%);
+        }
+
+        .univ-header {
+            text-transform: uppercase;
+            font-size: 1.05rem;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .dept-header {
+            text-transform: uppercase;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary-cyan);
+            letter-spacing: 3px;
+            margin-bottom: 25px;
+        }
+
+        .main-project-title {
+            font-family: var(--font-heading);
+            font-size: 2.8rem;
+            font-weight: 800;
+            line-height: 1.25;
+            max-width: 1050px;
+            margin: 0 auto 30px;
+            background: linear-gradient(135deg, #ffffff 20%, var(--primary-cyan) 60%, var(--primary-purple) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+        }
+
+        .defense-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            max-width: 850px;
+            width: 100%;
+            margin: 0 auto;
+            text-align: left;
+            background: rgba(18, 24, 38, 0.8);
+            border: 1px solid var(--border-glow);
+            border-radius: 14px;
+            padding: 24px 35px;
+        }
+
+        .info-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .info-value {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #fff;
+            margin-top: 2px;
+        }
+
+        /* Timeline Table */
+        .timeline-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+
+        .timeline-table th {
+            background: rgba(0, 240, 255, 0.1);
+            color: var(--primary-cyan);
+            font-family: var(--font-heading);
+            font-size: 1.05rem;
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--primary-cyan);
+        }
+
+        .timeline-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            color: var(--text-muted);
+        }
+
+        .timeline-table tr:hover td {
+            background: rgba(255, 255, 255, 0.03);
+            color: #fff;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .badge-passed {
+            background: rgba(0, 230, 118, 0.15);
+            color: var(--accent-green);
+            border: 1px solid var(--accent-green);
+        }
+
+        /* Bottom Controls Bar */
+        .controls-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 40px;
+            background: rgba(10, 14, 23, 0.95);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 1000;
+        }
+
+        .controls-left, .controls-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .btn-ctrl {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: var(--text-main);
+            padding: 7px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-ctrl:hover {
+            background: var(--primary-cyan);
+            color: #000;
+            border-color: var(--primary-cyan);
+        }
+
+        .slide-counter {
+            font-family: var(--font-heading);
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--primary-cyan);
+            letter-spacing: 1px;
+        }
+
+        .keyboard-hint {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        kbd {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-size: 0.75rem;
+            color: #fff;
+        }
+
+        /* Speaker Notes Panel (Toggleable) */
+        .speaker-notes-panel {
+            position: fixed;
+            bottom: 60px;
+            right: 20px;
+            width: 380px;
+            max-height: 250px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid var(--primary-cyan);
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            display: none;
+            overflow-y: auto;
+            z-index: 999;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: #cbd5e1;
+        }
+
+        .speaker-notes-panel.active {
+            display: block;
+        }
+
+        .speaker-notes-title {
+            color: var(--primary-cyan);
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Progress Bar -->
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- Slides Viewport -->
+    <div class="slides-viewport">
+
+        <!-- SLIDE 1: TRANG BÌA BẢO VỆ -->
+        <div class="slide title-slide active" data-notes="Giới thiệu trang trọng thông tin cá nhân, giáo viên hướng dẫn, tên đề tài khoa học và khẳng định đồ án được thực hiện nghiêm túc từ Tuần 1 đến Tuần 15.">
+            <div class="univ-header">Bộ Tài Nguyên và Môi Trường • Trường ĐH Tài Nguyên và Môi Trường TP.HCM</div>
+            <div class="dept-header"><i class="fa-solid fa-graduation-cap"></i> KHOA CÔNG NGHỆ THÔNG TIN • ĐỒ ÁN CHUYÊN NGÀNH CNPM</div>
+            
+            <h1 class="main-project-title">
+                HỆ THỐNG E-COMMERCE THIẾT BỊ CÔNG NGHỆ TÍCH HỢP AI PC BUILDER, IOT CONTAINER LOGISTICS & QUẢN TRỊ ĐA KHO
+            </h1>
+
+            <div class="defense-info-grid">
+                <div>
+                    <div class="info-label"><i class="fa-solid fa-user-graduate"></i> Sinh viên thực hiện:</div>
+                    <div class="info-value">NGUYỄN LỮ KHÂM</div>
+                    <div class="info-label" style="margin-top: 10px;"><i class="fa-solid fa-id-card"></i> Mã số sinh viên:</div>
+                    <div class="info-value">1250080079</div>
+                    <div class="info-label" style="margin-top: 10px;"><i class="fa-solid fa-users"></i> Lớp chuyên ngành:</div>
+                    <div class="info-value">12_ĐH_CNPM1</div>
+                </div>
+                <div>
+                    <div class="info-label"><i class="fa-solid fa-chalkboard-user"></i> Giảng viên hướng dẫn:</div>
+                    <div class="info-value">ThS. NGUYỄN THANH TRUYỀN</div>
+                    <div class="info-label" style="margin-top: 10px;"><i class="fa-solid fa-laptop-code"></i> Nền tảng công nghệ:</div>
+                    <div class="info-value">Java Spring Boot 3.3 • Dual-DB</div>
+                    <div class="info-label" style="margin-top: 10px;"><i class="fa-solid fa-calendar-check"></i> Niên khóa nghiệm thu:</div>
+                    <div class="info-value">2025 - 2026 (Tuần 1 - Tuần 15)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 2: ĐẶT VẤN ĐỀ & BÀI TOÁN THỰC TIỄN -->
+        <div class="slide" data-notes="Trình bày 4 nút thắt lớn của ngành bán lẻ phần cứng máy tính: Lỗi không tương thích khi tự ráp PC, thiếu công cụ tư vấn theo ngân sách, khó khăn quản lý tồn kho đa kho và rủi ro hư hỏng cơ học/nhiệt độ trong container đường dài.">
+            <div class="slide-header">
+                <div>
+                    <div class="slide-category">Chương 1 • Đặt vấn đề</div>
+                    <div class="slide-title">4 NÚT THẮT LỚN CỦA E-COMMERCE CÔNG NGHỆ</div>
+                </div>
+                <div class="slide-badge">Tính Cấp Thiết</div>
+            </div>
+            <div class="slide-content">
+                <div class="grid-4">
+                    <div class="card">
+                        <div class="card-icon"><i class="fa-solid fa-triangle-exclamation" style="color: var(--accent-red);"></i></div>
+                        <div class="card-title">Rủi Ro Lắp Nhầm PC</div>
+                        <div class="card-desc">Người dùng thiếu kiến thức phần cứng dễ mua sai <span class="highlight-text">Socket CPU, chuẩn RAM DDR4/DDR5</span> hoặc nguồn thiếu công suất dẫn đến chập cháy.</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fa-solid fa-comments-dollar" style="color: var(--accent-orange);"></i></div>
+                        <div class="card-title">Thiếu Tư Vấn Chuẩn AI</div>
+                        <div class="card-desc">Khách hàng khó tối ưu cấu hình theo ngân sách (16M, 25M, 45M) và không biết trước máy sẽ đạt bao nhiêu <span class="highlight-text">FPS khi chơi game</span>.</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fa-solid fa-boxes-stacked" style="color: var(--primary-cyan);"></i></div>
+                        <div class="card-title">Điều Phối Đa Kho Phân Tán</div>
+                        <div class="card-desc">5 trung tâm phân phối toàn quốc (Hà Nội, TP.HCM, Cần Thơ...) thiếu bản đồ số GIS trực quan để cân đối và <span class="highlight-text">điều chuyển tồn kho</span>.</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fa-solid fa-temperature-arrow-up" style="color: var(--primary-purple);"></i></div>
+                        <div class="card-title">Rủi Ro Vận Chuyển Container</div>
+                        <div class="card-desc">Linh kiện cao cấp dễ hỏng do ẩm ướt, nhiệt độ &gt;28°C hoặc chấn động va đập sốc &gt;2.0G mà <span class="highlight-text">không có cảm biến IoT giám sát</span>.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 3: MỤC TIÊU & GIẢI PHÁP ĐỀ XUẤT -->
+        <div class="slide" data-notes="Mục tiêu xây dựng một nền tảng chuẩn công nghiệp hoàn chỉnh khép kín: Java Spring Boot 3.3.4, Dual Database Architecture, AI Engine, IoT Telemetry, VNPay/MoMo và Hóa đơn điện tử.">
+            <div class="slide-header">
+                <div>
+                    <div class="slide-category">Chương 1 • Mục tiêu nghiên cứu</div>
+                    <div class="slide-title">MỤC TIÊU VÀ GIẢI PHÁP ĐỀ XUẤT TỔNG THỂ</div>
+                </div>
+                <div class="slide-badge">Kỹ Thuật Cốt Lõi</div>
+            </div>
+            <div class="slide-content">
+                <div class="grid-3">
+                    <div class="card">
+                        <div class="card-icon"><i class="fa-solid fa-microchip"></i></div>
+                        <div class="card-title">PC Builder & AI Engine</div>
+                        <div class="card-desc">
+                            • Kiểm tra tương thích 8 bậc tự động.<br>
+                            • Bộ tính điện năng tiêu thụ TDP thời gian thực.<br>
+                            • AI Hardware Advisor tối ưu theo ngân sách.<br>
+                            • Dự báo hiệu năng FPS và Chatbot 24/7.
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fa-solid fa-satellite-dish"></i></div>
+                        <div class="card-title">GIS Map & IoT Telemetry</div>
+                        <div class="card-desc">
+                            • Bản đồ Leaflet GIS giám sát 5 kho quốc gia.<br>
+                            • Theo dõi lộ trình container di chuyển thực tế.<br>
+                            • Đo Nhiệt độ, Độ ẩm, G-Force, Trạng thái cửa.<br>
+                            • Kích hoạt chuông cảnh báo bất thường tự động.
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fa-solid fa-database"></i></div>
+                        <div class="card-title">Dual-DB & E-Commerce Flow</div>
+                        <div class="card-desc">
+                            • SQL Server (Giao dịch ACID, Đơn hàng).<br>
+                            • PostgreSQL + PostGIS (Dữ liệu không gian).<br>
+                            • Thanh toán VNPay (SHA512) & MoMo (SHA256).<br>
+                            • Xuất Hóa đơn điện tử VAT 10% có chữ ký số.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: KIẾN TRÚC TỔNG THỂ HỆ THỐNG -->
+        <div class="slide" data-notes="Phân tích kiến trúc 4 tầng chuẩn Enterprise: Client Web SPA đa thiết bị, API Gateway Controller, Business Service Layer và Dual-Database Persistence Layer.">
+            <div class="slide-header">
+                <div>
+                    <div class="slide-category">Chương 2 • Thiết kế hệ thống</div>
+                    <div class="slide-title">KIẾN TRÚC PHẦN MỀM 4 TẦNG (TIÊU CHUẨN ENTERPRISE)</div>
+                </div>
+                <div class="slide-badge">Software Architecture</div>
+            </div>
+            <div class="slide-content">
+                <div class="grid-4">
+                    <div class="card">
+                        <div class="card-title" style="color: var(--primary-cyan);"><i class="fa-solid fa-mobile-screen"></i> Tầng Trình Diễn (UI/UX)</div>
+                        <div class="card-desc">
+                            • Single Page Application (SPA).<br>
+                            • Cyber Tech Dark Theme.<br>
+                            • Mobile-First Responsive.<br>
+                            • Leaflet GIS Engine.<br>
+                            • Dynamic QR Generator.
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title" style="color: var(--primary-purple);"><i class="fa-solid fa-server"></i> Tầng Điều Khiển (REST API)</div>
+                        <div class="card-desc">
+                            • Spring Boot 3.3.4 Controllers.<br>
+                            • Spring Security Filter Chain.<br>
+                            • JWT Authentication & RBAC.<br>
+                            • Global Exception Handler.<br>
+                            • DTO Model Validation.
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title" style="color: var(--accent-green);"><i class="fa-solid fa-gears"></i> Tầng Nghiệp Vụ (Services)</div>
+                        <div class="card-desc">
+                            • PCBuilderService (8-tier rule).<br>
+                            • AIPCConsultantService.<br>
+                            • IoTContainerService & Alerts.<br>
+                            • MultiWarehouseService.<br>
+                            • Payment & Invoicing Services.
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title" style="color: var(--accent-orange);"><i class="fa-solid fa-database"></i> Tầng Dữ Liệu (Dual-DB)</div>
+                        <div class="card-desc">
+                            • <b>MS SQL Server:</b> Giao dịch ACID, Sản phẩm, Đơn hàng, Hóa đơn VAT.<br>
+                            • <b>PostgreSQL + PostGIS:</b> Tọa độ 5 kho, Container GPS, Nhật ký cảm biến IoT.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 5: KIẾN TRÚC ĐA CƠ SỞ DỮ LIỆU DUAL-DATABASE -->
+        <div class="slide" data-notes="Nhấn mạnh sự kết hợp sáng tạo giữa SQL Server (độ tin cậy giao dịch ACID) và PostgreSQL PostGIS (tính toán khoảng cách địa lý và cảm biến), cùng cơ chế đối soát dữ liệu Reconciliation Audit.">
+            <div class="slide-header">
+                <div>
+                    <div class="slide-category">Chương 2 • Phân vùng dữ liệu</div>
+                    <div class="slide-title">MÔ HÌNH KIẾN TRÚC DUAL-DATABASE VÀ ĐỐI SOÁT</div>
+                </div>
+                <div class="slide-badge">Polyglot Persistence</div>
+            </div>
+            <div class="slide-content">
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-icon"><i class="fa-brands fa-microsoft" style="color: #00a4ef;"></i></div>
+                        <div class="card-title">Microsoft SQL Server (TechStore_Transactions)</div>
+                        <div class="card-desc">
+                            <b>Mục đích:</b> Xử lý giao dịch thương mại với độ tin cậy tuyệt đối chuẩn ACID.<br><br>
+                            • <code>tbl_users</code>: Tài khoản, mật khẩu băm, quyền RBAC.<br>
+                            • <code>tbl_products</code>: Danh mục laptop, linh kiện, thông số tương thích.<br>
+                            • <code>tbl_orders & tbl_order_items</code>: Đơn hàng và chi tiết.<br>
+                            • <code>tbl_invoices</code>: Hóa đơn điện tử VAT có chữ ký số.<br>
+                            • <code>tbl_promotions & tbl_technews</code>: Khuyến mãi và tin tức.
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fa-solid fa-map-location-dot" style="color: #336791;"></i></div>
+                        <div class="card-title">PostgreSQL + PostGIS (techstore_logistics_gis)</div>
+                        <div class="card-desc">
+                            <b>Mục đích:</b> Xử lý dữ liệu không gian, định vị logistics và cảm biến IoT.<br><br>
+                            • <code>gis_warehouses</code>: Tọa độ 5 kho hàng quốc gia <code>Point(lat, lng)</code>.<br>
+                            • <code>gis_warehouse_inventory</code>: Tồn kho phân tán tại từng điểm kho.<br>
+                            • <code>gis_containers</code>: Tọa độ di chuyển thực tế của các xe vận chuyển.<br>
+                            • <code>gis_iot_telemetry_logs</code>: Dữ liệu nhiệt độ, độ ẩm, chấn động G-force.<br>
+                            • <b>Reconciliation Audit:</b> Tự động kiểm toán đối soát tồn kho hai chiều.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 6: TÍNH NĂNG 1 - SMART PC BUILDER ENGINE -->
+        <div class="slide" data-notes="Giải thích chi tiết thuật toán kiểm tra tính tương thích 8 bậc: Socket, RAM DDR4/DDR5, Form factor bo mạch chủ và case, chiều dài GPU clearance và đo công suất tiêu thụ TDP + 30% khoảng đệm an toàn.">
+            <div class="slide-header">
+                <div>
+                    <div class="slide-category">Chương 3 • Hiện thực tính năng</div>
+                    <div class="slide-title">PC BUILDER ENGINE: KIỂM TRA TƯƠNG THÍCH 8 BẬC</div>
+                </div>
+                <div class="slide-badge">Hardware Rules</div>
+            </div>
+            <div class="slide-content">
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-title" style="color: var(--primary-cyan);"><i class="fa-solid fa-list-check"></i> Bộ Quy Tắc Tương Thích Tự Động</div>
+                        <div class="card-desc" style="line-height: 1.8;">
+                            1. <b>Socket CPU ↔ Bo mạch chủ:</b> Bắt buộc khớp chuẩn (LGA1700 vs AM5).<br>
+                            2. <b>Chuẩn RAM ↔ Bo mạch chủ:</b> Khớp DDR4 hoặc DDR5.<br>
+                            3. <b>Form Factor ↔ Thùng máy:</b> ATX / Micro-ATX vừa khoang lắp.<br>
+                            4. <b>Chiều dài GPU ↔ Vỏ Case:</b> Đảm bảo khe hở (GPU Clearance).<br>
+                            5. <b>Bộ tản nhiệt ↔ Socket CPU:</b> Chân ngàm tương thích.<br>
+                            6. <b>Bộ nguồn PSU ↔ Tổng TDP:</b> Headroom tối thiểu <b>+30%</b>.<br>
+                            7. <b>Chỉ báo xanh an toàn:</b> Mở khóa nút thêm trọn bộ cấu hình vào giỏ hàng!
+                        </div>
+                    </div>
+                    <div class="metric-card" style="display: flex; flex-direction: column; justify-content: center;">
+                        <div class="metric-value">100%</div>
+                        <div class="metric-label" style="margin-bottom: 25px;">Loại Trừ Nguy Cơ Lắp Sai Linh Kiện</div>
+                        <div style="background: rgba(0,0,0,0.4); padding: 15px; border-radius: 10px; text-align: left; font-size: 0.88rem;">
+                            <div style="color: var(--primary-cyan); font-weight: 700; margin-bottom: 5px;">Công thức tính công suất nguồn an toàn:</div>
+                            <div style="font-family: monospace; color: #fff;">P_PSU >= (P_CPU + P_GPU + 80W) * 1.30</div>
+                            <div style="color: var(--accent-green); margin-top: 8px;"><i class="fa-solid fa-circle-check"></i> Cảnh báo bằng âm thanh và màu sắc khi thiếu nguồn</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 7: TÍNH NĂNG 2 - AI HARDWARE ADVISOR & CHATBOT -->
+        <div class="slide" data-notes="Trình bày giải thuật tối ưu hóa ngân sách của AI theo 5 mức tiền và mục đích; dự báo FPS cho 4 game lớn và Trợ lý ảo AI Chatbot tương tác tự nhiên 24/7.">
+            <div class="slide-header">
+                <div>
+                    <div class="slide-category">Chương 3 • Hiện thực tính năng</div>
+                    <div class="slide-title">AI HARDWARE ADVISOR & CHATBOT 24/7</div>
+                </div>
+                <div class="slide-badge">Artificial Intelligence</div>
+            </div>
+            <div class="slide-content">
+                <div class="grid-3">
+                    <div class="card">
+                        <div class="card-icon"><i class="fa-solid fa-brain" style="color: var(--primary-cyan);"></i></div>
+                        <div class="card-title">Tối Ưu Ngân Sách Thông Minh</div>
+                        <div class="card-desc">
+                            Tự động phân bổ ngân sách theo tỷ lệ vàng phần cứng:<br>
+                            • <b>16 Triệu:</b> Esports & Học tập (i5-12400F + RTX 3060).<br>
+                            • <b>25 Triệu:</b> Gaming AAA 2K (Ryzen 5 7600 + RTX 4060 Ti).<br>
+                            • <b>45 Triệu:</b> 3D Render & AI (i7-14700K + RTX 4070 Ti Super).
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fa-solid fa-gamepad" style="color: var(--accent-orange);"></i></div>
+                        <div class="card-title">Dự Báo Chỉ Số FPS</div>
+                        <div class="card-desc">
+                            Mô hình ước lượng chỉ số khung hình thời gian thực:<br>
+                            • <b>CS2 / Valorant:</b> 280 - 450+ FPS<br>
+                            • <b>Cyberpunk 2077 (Ray Tracing):</b> 75 - 110 FPS<br>
+                            • <b>Black Myth: Wukong:</b> 68 - 95 FPS<br>
+                            • <b>Blender Render Time:</b> Giảm 65% thời gian render.
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fa-solid fa-robot" style="color: var(--primary-purple);"></i></div>
+                        <div class="card-title">AI Tech Chatbot 24/7</div>
+                        <div class="card-desc">
+                            Trợ lý ảo phần cứng thông minh được tích hợp trực tiếp góc phải màn hình:<br>
+                            • Hỗ trợ giải đáp thắc mắc thông số kỹ thuật.<br>
+                            • Hướng dẫn nâng cấp linh kiện tối ưu chi phí.<br>
+                            • Tư vấn chính sách bảo hành và đổi trả 1-đổi-1.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 8: TÍNH NĂNG 3 - BẢN ĐỒ SỐ GIS VÀ QUẢN TRỊ 5 KHO -->
+        <div class="slide" data-notes="Trực quan hóa hệ thống logistics quốc gia trên bản đồ số tương tác Leaflet: 5 kho tổng trung tâm, số lượng tồn kho từng điểm và tính năng điều chuyển tồn kho linh hoạt.">
+            <div class="slide-header">
+                <div>
+                    <div class="slide-category">Chương 3 • Quản trị chuỗi cung ứng</div>
+                    <div class="slide-title">BẢN ĐỒ SỐ LEAFLET GIS & QUẢN TRỊ 5 KHO TOÀN QUỐC</div>
+                </div>
+                <div class="slide-badge">Geographic Information</div>
+            </div>
+            <div class="slide-content">
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-title" style="color: var(--primary-cyan);"><i class="fa-solid fa-warehouse"></i> Mạng Lưới 5 Hub Quốc Gia</div>
+                        <div class="card-desc" style="line-height: 1.8;">
+                            • <b>Kho Hà Nội:</b> Trung tâm phân phối miền Bắc (Sức chứa 5.000 kiện).<br>
+                            • <b>Kho Hải Phòng:</b> Cảng nhập khẩu linh kiện điện tử quốc tế.<br>
+                            • <b>Kho Đà Nẵng:</b> Trung tâm trung chuyển kết nối Bắc - Nam.<br>
+                            • <b>Kho TP. Hồ Chí Minh:</b> Tổng kho công nghệ miền Nam (Sức chứa 8.000 kiện).<br>
+                            • <b>Kho Cần Thơ:</b> Trung tâm phân phối Tây Nam Bộ.<br>
+                            • <b>Điều chuyển liên kho:</b> API <code>/api/warehouses/transfer</code> cập nhật số lượng tồn tức thì.
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title" style="color: var(--accent-green);"><i class="fa-solid fa-map"></i> Bản Đồ Số Tương Tác Trực Quan</div>
+                        <div class="card-desc" style="line-height: 1.8;">
+                            • Ứng dụng thư viện <b>Leaflet JS & OpenStreetMap Tiles miễn phí</b>.<br>
+                            • Ghim định vị chính xác tọa độ địa lý của từng chi nhánh kho.<br>
+                            • Hiển thị các xe container đang di chuyển trên các trục đường quốc lộ.<br>
+                            • Khi nhấp vào xe container: Mở thẻ trạng thái chi tiết gồm biển số, lộ trình, nhiệt độ, độ ẩm và tình trạng khóa cửa an ninh.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 9: TÍNH NĂNG 4 - IOT TELEMETRY CONTAINER MONITORING -->
+        <div class="slide" data-notes="Giải pháp giám sát cảm biến vi khí hậu thông minh: Đo nhiệt độ, độ ẩm, lực va đập cơ học G-force và cảm biến mở cửa, tự động gửi cảnh báo khẩn cấp khi vượt ngưỡng an toàn.">
+            <div class="slide-header">
+                <div>
+                    <div class="slide-category">Chương 3 • Internet vạn vật</div>
+                    <div class="slide-title">GIÁM SÁT VI KHÍ HẬU IOT TELEMETRY TRONG CONTAINER</div>
+                </div>
+                <div class="slide-badge">IoT Edge Sensors</div>
+            </div>
+            <div class="slide-content">
+                <div class="grid-4">
+                    <div class="metric-card">
+                        <div class="card-icon"><i class="fa-solid fa-temperature-half" style="color: var(--accent-orange);"></i></div>
+                        <div class="metric-value">&le; 28&deg;C</div>
+                        <div class="metric-label">Cảm biến Nhiệt Độ</div>
+                        <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 8px;">Cảnh báo đỏ khi khoang quá nhiệt gây hỏng vi mạch</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="card-icon"><i class="fa-solid fa-droplet" style="color: var(--primary-cyan);"></i></div>
+                        <div class="metric-value">&le; 65%</div>
+                        <div class="metric-label">Cảm biến Độ Ẩm</div>
+                        <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 8px;">Cảnh báo vàng khi độ ẩm ngưng tụ rỉ sét chân tiếp xúc</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="card-icon"><i class="fa-solid fa-gauge-high" style="color: var(--accent-red);"></i></div>
+                        <div class="metric-value">&le; 2.0 G</div>
+                        <div class="metric-label">Cảm biến Va Đập G-Force</div>
+                        <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 8px;">Phát hiện sự cố rung lắc mạnh, ổ gà hoặc va quẹt</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="card-icon"><i class="fa-solid fa-lock" style="color: var(--accent-green);"></i></div>
+                        <div class="metric-value">LOCKED</div>
+                        <div class="metric-label">Khóa Cửa Điện Tử</div>
+                        <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 8px;">Báo động khi cửa container bị mở trái phép trên đường</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 10: TÍNH NĂNG 5 - THANH TOÁN SỐ & HÓA ĐƠN VAT -->
+        <div class="slide" data-notes="Trình bày quy trình bảo mật giao dịch số: Chữ ký HMAC-SHA512 trên VNPay, HMAC-SHA256 trên MoMo, theo dõi vận đơn bưu kiện 3 nhà xe và tự động xuất hóa đơn giá trị gia tăng điện tử.">
+            <div class="slide-header">
+                <div>
+                    <div class="slide-category">Chương 3 • Thanh toán & Pháp lý tài chính</div>
+                    <div class="slide-title">CỔNG THANH TOÁN SỐ, VẬN ĐƠN & HÓA ĐƠN ĐIỆN TỬ VAT</div>
+                </div>
+                <div class="slide-badge">FinTech Security</div>
+            </div>
+            <div class="slide-content">
+                <div class="grid-3">
+                    <div class="card">
+                        <div class="card-icon"><i class="fa-solid fa-shield-halved" style="color: var(--primary-cyan);"></i></div>
+                        <div class="card-title">VNPay & MoMo Gateways</div>
+                        <div class="card-desc">
+                            • Tạo chữ ký băm <b>HMAC-SHA512</b> cho giao dịch VNPay.<br>
+                            • Tạo chữ ký bảo mật <b>HMAC-SHA256</b> cho MoMo.<br>
+                            • Tạo mã thanh toán QR Code động tiện lợi.<br>
+                            • Tự động đối soát và cập nhật đơn hàng tức thì.
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fa-solid fa-truck-fast" style="color: var(--accent-orange);"></i></div>
+                        <div class="card-title">Theo Dõi Vận Đơn Bưu Kiện</div>
+                        <div class="card-desc">
+                            • Tích hợp theo dõi hành trình 3 đơn vị vận chuyển hàng đầu: <b>GHTK, GHN, Viettel Post</b>.<br>
+                            • Hiển thị tiến trình từng chặng: Đã lấy hàng → Đang luân chuyển → Giao thành công.
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fa-solid fa-file-invoice-dollar" style="color: var(--accent-green);"></i></div>
+                        <div class="card-title">Hóa Đơn Điện Tử VAT 10%</div>
+                        <div class="card-desc">
+                            • Tự động sinh hóa đơn hợp lệ theo quy định tài chính.<br>
+                            • Bóc tách rõ tiền hàng và <b>10% Thuế GTGT</b>.<br>
+                            • Mã tra cứu điện tử độc nhất và chữ ký số xác thực.<br>
+                            • Hỗ trợ xem trực tiếp và in ra định dạng PDF/Máy in.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 11: THIẾT KẾ RESPONSIVE ĐA THIẾT BỊ -->
+        <div class="slide" data-notes="Khẳng định hệ thống đạt chuẩn thiết kế Mobile-First, tương thích hoàn hảo trên mọi kích thước màn hình từ 375px đến 1920px+, hỗ trợ 5 vai trò người dùng RBAC.">
+            <div class="slide-header">
+                <div>
+                    <div class="slide-category">Chương 3 • Giao diện người dùng</div>
+                    <div class="slide-title">THIẾT KẾ RESPONSIVE ĐA THIẾT BỊ & PHÂN QUYỀN RBAC</div>
+                </div>
+                <div class="slide-badge">Cross-Device UX</div>
+            </div>
+            <div class="slide-content">
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-title" style="color: var(--primary-cyan);"><i class="fa-solid fa-laptop"></i> Mobile-First Cyber Tech Design</div>
+                        <div class="card-desc" style="line-height: 1.8;">
+                            • <b>Điện thoại di động (375px - 640px):</b> Menu dạng Drawer vuốt chạm, thẻ sản phẩm xếp 1-2 cột trực quan, giỏ hàng rút gọn tối ưu trải nghiệm ngón tay cái.<br>
+                            • <b>Máy tính bảng (768px - 1024px):</b> Bố cục 3 cột mượt mà, bản đồ Leaflet hỗ trợ cử chỉ zoom cảm ứng đa điểm.<br>
+                            • <b>Máy tính để bàn (1200px - 1920px+):</b> Bảng điều khiển Quản trị viên đa cửa sổ, Rack 8 linh kiện PC Builder hiển thị toàn cảnh.
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title" style="color: var(--primary-purple);"><i class="fa-solid fa-users-gear"></i> Ma Trận Phân Quyền 5 Nhóm Tác Nhân</div>
+                        <div class="card-desc" style="line-height: 1.8;">
+                            1. <code>GUEST</code>: Tìm kiếm sản phẩm, tin công nghệ, dùng thử PC Builder.<br>
+                            2. <code>CUSTOMER</code>: Quản lý giỏ hàng, thanh toán VNPay/MoMo, in hóa đơn VAT.<br>
+                            3. <code>WAREHOUSE_STAFF</code>: Quản lý tồn kho 5 trạm, theo dõi cảm biến IoT.<br>
+                            4. <code>TECH_SUPPORT</code>: Cấu hình quy tắc phần cứng, hỗ trợ kỹ thuật khách hàng.<br>
+                            5. <code>SUPER_ADMIN</code>: Bảng thống kê toàn diện, đối soát CSDL song song.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 12: KẾT QUẢ KIỂM THỬ THỰC NGHIỆM -->
+        <div class="slide" data-notes="Trình bày kết quả kiểm thử phần mềm nghiêm ngặt với 25 Formal Test Cases bao quát toàn bộ hệ thống, đạt tỷ lệ thành công tuyệt đối 100%.">
+            <div class="slide-header">
+                <div>
+                    <div class="slide-category">Chương 3 • Đánh giá chất lượng</div>
+                    <div class="slide-title">KẾT QUẢ KIỂM THỬ HỆ THỐNG (25 FORMAL TEST CASES)</div>
+                </div>
+                <div class="slide-badge">Testing Matrix</div>
+            </div>
+            <div class="slide-content">
+                <div class="grid-4" style="margin-bottom: 20px;">
+                    <div class="metric-card">
+                        <div class="metric-value">25/25</div>
+                        <div class="metric-label">Kịch Bản Kiểm Thử</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value" style="color: var(--accent-green);">100%</div>
+                        <div class="metric-label">Tỷ Lệ Đạt (Passed)</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">0</div>
+                        <div class="metric-label">Lỗi Nghiêm Trọng (Blocker)</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value" style="color: var(--primary-purple);">&lt; 150ms</div>
+                        <div class="metric-label">Thời Gian Phản Hồi API</div>
+                    </div>
+                </div>
+                <div style="background: var(--bg-card); border-radius: 12px; border: 1px solid var(--border-glow); padding: 15px; overflow-x: auto;">
+                    <table class="timeline-table">
+                        <thead>
+                            <tr>
+                                <th>Nhóm chức năng</th>
+                                <th>Mã kịch bản</th>
+                                <th>Nội dung kiểm thử chính</th>
+                                <th>Kết quả</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Xác thực & Phân quyền</td>
+                                <td>TC-AUTH-01 → 03</td>
+                                <td>Đăng nhập JWT, Chuyển vai trò Demo, Phân quyền API</td>
+                                <td><span class="status-badge badge-passed"><i class="fa-solid fa-check"></i> PASSED</span></td>
+                            </tr>
+                            <tr>
+                                <td>PC Builder Engine</td>
+                                <td>TC-HW-01 → 05</td>
+                                <td>Socket CPU, Chuẩn RAM, Form factor, GPU clearance, TDP Headroom</td>
+                                <td><span class="status-badge badge-passed"><i class="fa-solid fa-check"></i> PASSED</span></td>
+                            </tr>
+                            <tr>
+                                <td>AI Consultant & Chatbot</td>
+                                <td>TC-AI-01 → 03</td>
+                                <td>Cấu hình theo 5 mức tiền, Dự báo FPS, Trợ lý ảo AI</td>
+                                <td><span class="status-badge badge-passed"><i class="fa-solid fa-check"></i> PASSED</span></td>
+                            </tr>
+                            <tr>
+                                <td>Logistics Đa kho & IoT</td>
+                                <td>TC-LOG / TC-IOT</td>
+                                <td>Bản đồ GIS 5 kho, Điều chuyển hàng, Cảm biến Nhiệt độ/Sốc</td>
+                                <td><span class="status-badge badge-passed"><i class="fa-solid fa-check"></i> PASSED</span></td>
+                            </tr>
+                            <tr>
+                                <td>Thanh toán & Hóa đơn</td>
+                                <td>TC-PAY-01 → 03</td>
+                                <td>Cổng VNPay SHA512, MoMo SHA256, Hóa đơn VAT 10%</td>
+                                <td><span class="status-badge badge-passed"><i class="fa-solid fa-check"></i> PASSED</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 13: TIẾN ĐỘ THỰC HIỆN 15 TUẦN -->
+        <div class="slide" data-notes="Tổng kết tiến độ thực hiện đề tài từ Tuần 1 đến Tuần 15 đúng kế hoạch học tập, hoàn thiện toàn bộ các cam kết.">
+            <div class="slide-header">
+                <div>
+                    <div class="slide-category">Chương 3 • Quản lý dự án</div>
+                    <div class="slide-title">TIẾN ĐỘ THỰC HIỆN ĐỀ TÀI (TUẦN 1 ĐẾN TUẦN 15)</div>
+                </div>
+                <div class="slide-badge">Gantt Progress</div>
+            </div>
+            <div class="slide-content">
+                <div style="background: var(--bg-card); border-radius: 12px; border: 1px solid var(--border-glow); padding: 18px;">
+                    <table class="timeline-table">
+                        <thead>
+                            <tr>
+                                <th>Giai đoạn</th>
+                                <th>Thời gian</th>
+                                <th>Công việc then chốt đã hoàn thành</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><b>Giai đoạn 1</b></td>
+                                <td>Tuần 1 - 3</td>
+                                <td>Khảo sát yêu cầu, thiết kế kiến trúc Dual-DB (SQL Server & PostGIS), dựng khung Spring Boot.</td>
+                                <td><span class="status-badge badge-passed">Hoàn thành</span></td>
+                            </tr>
+                            <tr>
+                                <td><b>Giai đoạn 2</b></td>
+                                <td>Tuần 4 - 7</td>
+                                <td>Xây dựng REST API Danh mục sản phẩm, Hàng thanh lý, Cổng VNPay/MoMo, Hóa đơn VAT 10%.</td>
+                                <td><span class="status-badge badge-passed">Hoàn thành</span></td>
+                            </tr>
+                            <tr>
+                                <td><b>Giai đoạn 3</b></td>
+                                <td>Tuần 8 - 10</td>
+                                <td>Hiện thực PC Builder 8 bậc tương thích, AI Hardware Advisor, Bản đồ Leaflet GIS & Cảm biến IoT.</td>
+                                <td><span class="status-badge badge-passed">Hoàn thành</span></td>
+                            </tr>
+                            <tr>
+                                <td><b>Giai đoạn 4</b></td>
+                                <td>Tuần 11 - 13</td>
+                                <td>Quản trị 5 kho quốc gia, Điều chuyển tồn kho, Giao diện Mobile-First, Đối soát CSDL song song.</td>
+                                <td><span class="status-badge badge-passed">Hoàn thành</span></td>
+                            </tr>
+                            <tr>
+                                <td><b>Giai đoạn 5</b></td>
+                                <td>Tuần 14 - 15</td>
+                                <td>Kiểm thử toàn diện 25 Test Cases, Tinh chỉnh hiệu năng, Đóng gói toàn văn báo cáo & Slide bảo vệ.</td>
+                                <td><span class="status-badge badge-passed">Hoàn thành</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 14: KẾT LUẬN & HƯỚNG PHÁT TRIỂN -->
+        <div class="slide" data-notes="Khái quát những giá trị thực tiễn sinh viên đã gặt hái được, thẳng thắn nhìn nhận hạn chế và vạch ra định hướng nâng cấp trong tương lai.">
+            <div class="slide-header">
+                <div>
+                    <div class="slide-category">Chương 4 • Tổng kết đề tài</div>
+                    <div class="slide-title">KẾT LUẬN VÀ ĐỊNH HƯỚNG PHÁT TRIỂN</div>
+                </div>
+                <div class="slide-badge">Future Horizons</div>
+            </div>
+            <div class="slide-content">
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-title" style="color: var(--accent-green);"><i class="fa-solid fa-trophy"></i> Kết Quả Đạt Được</div>
+                        <div class="card-desc" style="line-height: 1.8;">
+                            • Xây dựng thành công hệ sinh thái E-Commerce toàn diện trên nền tảng <b>Java Spring Boot 3.3.4</b>.<br>
+                            • Vận hành trơn tru kiến trúc <b>Dual-Database Polyglot</b> kết hợp SQL Server và PostgreSQL.<br>
+                            • Giải quyết bài toán thực tế của người dùng qua công cụ <b>PC Builder tự động kiểm tra tương thích</b>.<br>
+                            • Tiên phong ứng dụng <b>AI tư vấn phần cứng</b> và <b>IoT giám sát vi khí hậu container</b>.<br>
+                            • Giao diện Cyber Tech Responsive mượt mà, đạt 100% tỷ lệ kiểm thử thành công.
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title" style="color: var(--primary-cyan);"><i class="fa-solid fa-rocket"></i> Hướng Phát Triển Tương Lai</div>
+                        <div class="card-desc" style="line-height: 1.8;">
+                            • <b>Microservices & Kubernetes:</b> Phân rã độc lập các dịch vụ để mở rộng quy mô lớn.<br>
+                            • <b>Phần cứng IoT thực tế:</b> Lắp đặt vi điều khiển ESP32 tích hợp GPS 4G và cảm biến va đập thực địa.<br>
+                            • <b>Nâng cấp Local LLM:</b> Tích hợp mô hình ngôn ngữ lớn (Llama 3 / Mistral) để phân tích thị trường linh kiện tự động.<br>
+                            • <b>Mô hình 3D PC Builder:</b> Sử dụng WebGL/Three.js cho phép trải nghiệm lắp ráp PC tương tác 3 chiều.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 15: LỜI CẢM ƠN VÀ HỎI ĐÁP BẢO VỆ -->
+        <div class="slide title-slide" data-notes="Trân trọng cảm ơn Thầy Nguyễn Thanh Truyền và Quý Thầy/Cô trong Hội đồng chấm đề tài đã lắng nghe phần thuyết trình. Sẵn sàng trả lời các câu hỏi phản biện.">
+            <div class="dept-header" style="letter-spacing: 4px;">KHOA CÔNG NGHỆ THÔNG TIN • ĐỒ ÁN CHUYÊN NGÀNH</div>
+            <h1 class="main-project-title" style="font-size: 3.2rem; margin-bottom: 20px;">
+                TRÂN TRỌNG CẢM ƠN QUÝ THẦY CÔ VÀ HỘI ĐỒNG!
+            </h1>
+            <p style="color: var(--text-muted); font-size: 1.15rem; max-width: 750px; margin: 0 auto 30px;">
+                Kính chúc Quý Thầy/Cô dồi dào sức khỏe và công tác tốt.<br>
+                Em xin sẵn sàng lắng nghe các ý kiến đóng góp và trả lời các câu hỏi phản biện từ Hội đồng!
+            </p>
+
+            <div style="display: inline-flex; gap: 20px; align-items: center; background: rgba(18, 24, 38, 0.8); border: 1px solid var(--primary-cyan); padding: 15px 30px; border-radius: 30px;">
+                <div><i class="fa-solid fa-envelope" style="color: var(--primary-cyan);"></i> khamnguyen.dev@gmail.com</div>
+                <div style="color: rgba(255,255,255,0.2);">|</div>
+                <div><i class="fa-solid fa-code-branch" style="color: var(--accent-green);"></i> MSSV: 1250080079</div>
+                <div style="color: rgba(255,255,255,0.2);">|</div>
+                <div><i class="fa-solid fa-school" style="color: var(--primary-purple);"></i> Lớp: 12_ĐH_CNPM1</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Speaker Notes Popup -->
+    <div class="speaker-notes-panel" id="speakerNotesPanel">
+        <div class="speaker-notes-title"><i class="fa-solid fa-comment-dots"></i> Ghi Chú Thuyết Trình (Speaker Notes)</div>
+        <div id="speakerNotesContent">Nội dung ghi chú...</div>
+    </div>
+
+    <!-- Bottom Controls Bar -->
+    <div class="controls-bar">
+        <div class="controls-left">
+            <button class="btn-ctrl" id="prevBtn"><i class="fa-solid fa-chevron-left"></i> Trước</button>
+            <button class="btn-ctrl" id="nextBtn">Tiếp <i class="fa-solid fa-chevron-right"></i></button>
+            <div class="slide-counter" id="slideCounter">1 / 15</div>
+        </div>
+
+        <div class="keyboard-hint">
+            Dùng phím <kbd>&larr;</kbd> <kbd>&rarr;</kbd> hoặc <kbd>Space</kbd> để chuyển slide • Nhấn <kbd>F</kbd> Toàn màn hình • Nhấn <kbd>N</kbd> Xem ghi chú
+        </div>
+
+        <div class="controls-right">
+            <button class="btn-ctrl" id="notesToggleBtn"><i class="fa-solid fa-note-sticky"></i> Ghi chú</button>
+            <button class="btn-ctrl" id="fullscreenBtn"><i class="fa-solid fa-expand"></i> Toàn màn hình</button>
+        </div>
+    </div>
+
+    <!-- Interactive Script -->
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progressBar');
+        const slideCounter = document.getElementById('slideCounter');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        const notesToggleBtn = document.getElementById('notesToggleBtn');
+        const speakerNotesPanel = document.getElementById('speakerNotesPanel');
+        const speakerNotesContent = document.getElementById('speakerNotesContent');
+
+        let currentSlide = 0;
+        const totalSlides = slides.length;
+
+        function updateSlide(index) {
+            if (index < 0) index = 0;
+            if (index >= totalSlides) index = totalSlides - 1;
+
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                if (i === index) {
+                    slide.classList.add('active');
+                }
+            });
+
+            currentSlide = index;
+
+            // Update Progress Bar
+            const progress = ((currentSlide + 1) / totalSlides) * 100;
+            progressBar.style.width = progress + '%';
+
+            // Update Counter
+            slideCounter.textContent = `${currentSlide + 1} / ${totalSlides}`;
+
+            // Update Notes
+            const currentNotes = slides[currentSlide].getAttribute('data-notes') || 'Không có ghi chú cho trang này.';
+            speakerNotesContent.textContent = currentNotes;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                updateSlide(currentSlide + 1);
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                updateSlide(currentSlide - 1);
+            }
+        }
+
+        // Event Listeners
+        nextBtn.addEventListener('click', nextSlide);
+        prevBtn.addEventListener('click', prevSlide);
+
+        // Keyboard Controls
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                e.preventDefault();
+                prevSlide();
+            } else if (e.key === 'f' || e.key === 'F') {
+                toggleFullscreen();
+            } else if (e.key === 'n' || e.key === 'N') {
+                toggleNotes();
+            }
+        });
+
+        // Fullscreen Toggle
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => console.log(err));
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+        fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+        // Notes Toggle
+        function toggleNotes() {
+            speakerNotesPanel.classList.toggle('active');
+        }
+        notesToggleBtn.addEventListener('click', toggleNotes);
+
+        // Initialize First Slide
+        updateSlide(0);
+    </script>
+</body>
+</html>

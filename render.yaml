@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: techstore-app
+    env: docker
+    plan: free
+    region: singapore
+    dockerfilePath: Dockerfile
+    envVars:
+      - key: PORT
+        value: 8080
+      - key: APP_DATASOURCE_MODE
+        value: standalone-hybrid
+      - key: APP_DATASOURCE_POSTGRESQL_URL
+        fromDatabase:
+          name: techstore-postgres-db
+          property: connectionString
+
+databases:
+  - name: techstore-postgres-db
+    plan: free
+    region: singapore
+    databaseName: techstore_logistics_gis
+    user: bloodflow_admin

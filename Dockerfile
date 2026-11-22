@@ -11,20 +11,19 @@ COPY pom.xml .
 COPY src ./src
 RUN mvn clean package -DskipTests
 
-# Stage 2: Runtime image siêu nhẹ
-FROM eclipse-temurin:17-jre-alpine
+# Stage 2: Runtime image
+FROM eclipse-temurin:17-jre
 WORKDIR /app
 
-# Tạo user không có đặc quyền root để tăng tính bảo mật
-RUN addgroup -S techstore && adduser -S techstore -G techstore
+# Tạo non-root user để tăng tính bảo mật
+RUN useradd -ms /bin/bash techstore
 USER techstore
 
 # Copy JAR từ builder stage
 COPY --from=builder /app/target/techstore-app-1.0.0.jar app.jar
 
-# Biến môi trường cổng mặc định cho Cloud (Render, Railway gán qua PORT)
+# Cổng mặc định của Cloud (Render, Railway, Koyeb)
 ENV PORT=8080
 EXPOSE 8080
 
-# Chạy ứng dụng
 ENTRYPOINT ["sh", "-c", "java -Dserver.port=${PORT:-8080} -Djava.security.egd=file:/dev/./urandom -jar app.jar"]

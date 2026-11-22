@@ -1,0 +1,56 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" version="24.0.0" type="device">
+  <diagram id="diag_Sơ_đồ_2.3:_Sơ_đồ_Use_Case_Tổng_quát_TechStore" name="Sơ đồ 2.3: Sơ đồ Use Case Tổng quát TechStore">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="10" value="Khách vãng lai" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;" parent="1" vertex="1">
+          <mxGeometry x="60" y="100" width="40" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="20" value="Khách hàng thành viên" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;" parent="1" vertex="1">
+          <mxGeometry x="60" y="320" width="40" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="30" value="Thủ kho" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;" parent="1" vertex="1">
+          <mxGeometry x="980" y="140" width="40" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="40" value="Quản trị viên (Admin)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;" parent="1" vertex="1">
+          <mxGeometry x="980" y="400" width="40" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="2" value="Hệ thống TechStore" style="shape=swimlane;whiteSpace=wrap;html=1;startSize=23;" parent="1" vertex="1">
+          <mxGeometry x="180" y="40" width="740" height="560" as="geometry" />
+        </mxCell>
+        <mxCell id="101" value="Tra cứu &amp; Lọc sản phẩm" style="ellipse;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+          <mxGeometry x="260" y="80" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="102" value="Tự dựng cấu hình Build PC" style="ellipse;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+          <mxGeometry x="460" y="80" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="103" value="Đăng ký &amp; Đăng nhập JWT" style="ellipse;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+          <mxGeometry x="260" y="180" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="104" value="Quản lý Giỏ hàng &amp; Voucher" style="ellipse;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+          <mxGeometry x="460" y="180" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="105" value="Đặt hàng &amp; Thanh toán (VNPAY/MoMo)" style="ellipse;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+          <mxGeometry x="260" y="280" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="106" value="Đánh giá sản phẩm đã mua" style="ellipse;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+          <mxGeometry x="460" y="280" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="107" value="Đặt lịch hẹn Dịch vụ sửa chữa" style="ellipse;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+          <mxGeometry x="260" y="380" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="108" value="Quản lý Tồn kho &amp; Xuất nhập" style="ellipse;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+          <mxGeometry x="520" y="380" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="109" value="Giám sát Container IoT &amp; WebGIS" style="ellipse;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+          <mxGeometry x="460" y="480" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="110" value="Quản trị Hệ thống &amp; Doanh thu" style="ellipse;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+          <mxGeometry x="660" y="480" width="180" height="50" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

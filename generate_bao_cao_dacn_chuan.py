@@ -92,6 +92,8 @@ def build_report():
     base_dir = os.path.dirname(os.path.abspath(__file__))
     logo_path = os.path.join(base_dir, 'docs', 'logo_hunre.png')
     screenshots_dir = os.path.join(base_dir, 'docs', 'screenshots')
+    diagrams_dir = os.path.join(base_dir, 'docs', 'diagrams')
+    drawio_dir = os.path.join(base_dir, 'drawio')
 
     doc = docx.Document()
 
@@ -230,7 +232,14 @@ def build_report():
 
     def add_figure_or_diagram(img_filename, label_code, title_text, note_text, width_cm=15.0):
         """Chèn Hình hoặc Sơ đồ kèm tên hình và ghi chú nguồn trích theo đúng quy định."""
-        img_path = os.path.join(screenshots_dir, img_filename) if img_filename else None
+        img_path = None
+        if img_filename:
+            p_diag = os.path.join(diagrams_dir, img_filename)
+            p_screen = os.path.join(screenshots_dir, img_filename)
+            if os.path.exists(p_diag):
+                img_path = p_diag
+            elif os.path.exists(p_screen):
+                img_path = p_screen
         if img_path and os.path.exists(img_path):
             p_img = doc.add_paragraph()
             p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -747,15 +756,29 @@ def build_report():
     # =========================================================================
     add_front_heading("DANH MỤC SƠ ĐỒ, HÌNH", size=14)
     figures_list = [
-        ("SƠ ĐỒ 1.1", "Mô hình kiến trúc giao tiếp Client - Server qua RESTful API", "9"),
-        ("SƠ ĐỒ 2.1", "Sơ đồ Use Case tổng quát của hệ thống thương mại điện tử TechStore", "21"),
-        ("SƠ ĐỒ 2.2", "Kiến trúc phân tầng Spring Boot kết hợp cơ sở dữ liệu song song (Dual-Database)", "22"),
-        ("SƠ ĐỒ 2.3", "Luồng xử lý nghiệp vụ trừ tồn kho đa miền và điều phối container", "23"),
-        ("SƠ ĐỒ 2.4", "Sơ đồ hoạt động (Activity Diagram) quy trình đặt hàng và thanh toán trực tuyến", "28"),
-        ("SƠ ĐỒ 2.5", "Sơ đồ hoạt động (Activity Diagram) kiểm tra tương thích linh kiện Build PC", "29"),
-        ("SƠ ĐỒ 2.6", "Sơ đồ tuần tự (Sequence Diagram) kiểm soát đánh giá 1 lần duy nhất/sản phẩm", "30"),
-        ("SƠ ĐỒ 2.7", "Sơ đồ tuần tự (Sequence Diagram) tích hợp cổng thanh toán VNPay và MoMo", "30"),
-        ("SƠ ĐỒ 2.8", "Sơ đồ thực thể kết hợp (ERD) trên SQL Server và PostgreSQL", "33"),
+        ("SƠ ĐỒ 1.1", "Mô hình kiến trúc giao tiếp Client - Server qua RESTful API và tích hợp dịch vụ", "9"),
+        ("SƠ ĐỒ 2.1", "Sơ đồ ngữ cảnh hệ thống (System Context Diagram / DFD Mức 0)", "21"),
+        ("SƠ ĐỒ 2.2", "Sơ đồ phân rã chức năng hệ thống (Functional Decomposition Diagram - FDD)", "22"),
+        ("SƠ ĐỒ 2.3", "Sơ đồ Use Case tổng quát toàn hệ thống thương mại điện tử TechStore", "23"),
+        ("SƠ ĐỒ 2.4", "Sơ đồ Use Case phân rã - Phân hệ Mua hàng, Giỏ hàng và Thanh toán trực tuyến", "24"),
+        ("SƠ ĐỒ 2.5", "Sơ đồ Use Case phân rã - Phân hệ Tự xây dựng cấu hình (Build PC) & Kiểm tra tương thích", "25"),
+        ("SƠ ĐỒ 2.6", "Sơ đồ Use Case phân rã - Phân hệ Quản trị Đa kho hàng & Luân chuyển tồn kho", "26"),
+        ("SƠ ĐỒ 2.7", "Sơ đồ Use Case phân rã - Phân hệ Giám sát IoT Container & Bản đồ WebGIS", "27"),
+        ("SƠ ĐỒ 2.8", "Sơ đồ Use Case phân rã - Phân hệ Dịch vụ kỹ thuật & Đánh giá sản phẩm", "28"),
+        ("SƠ ĐỒ 2.9", "Biểu đồ lớp phân tích hệ thống (Mô hình Boundary - Control - Entity / BCE)", "29"),
+        ("SƠ ĐỒ 2.10", "Biểu đồ trạng thái Đơn hàng và Vòng đời thiết bị IoT (State Machine Diagram)", "30"),
+        ("SƠ ĐỒ 2.11", "Sơ đồ hoạt động (Activity Diagram) quy trình Đặt hàng và Thanh toán trực tuyến", "31"),
+        ("SƠ ĐỒ 2.12", "Sơ đồ hoạt động (Activity Diagram) kiểm tra xung đột 7 quy tắc phần cứng Build PC", "32"),
+        ("SƠ ĐỒ 2.13", "Sơ đồ hoạt động (Activity Diagram) điều phối đa kho và Khóa lạc quan (Optimistic Locking)", "33"),
+        ("SƠ ĐỒ 2.14", "Sơ đồ hoạt động (Activity Diagram) tiếp nhận Telemetry IoT ESP32 và Kích hoạt cảnh báo", "34"),
+        ("SƠ ĐỒ 2.15", "Sơ đồ tuần tự (Sequence Diagram) đăng nhập, xác thực JWT và phân quyền RBAC", "35"),
+        ("SƠ ĐỒ 2.16", "Sơ đồ tuần tự (Sequence Diagram) đặt hàng, khóa tồn kho và xác thực VNPAY IPN", "36"),
+        ("SƠ ĐỒ 2.17", "Sơ đồ tuần tự (Sequence Diagram) kiểm tra tương thích Build PC và tính PSU Headroom", "37"),
+        ("SƠ ĐỒ 2.18", "Sơ đồ tuần tự (Sequence Diagram) khách hàng đánh giá sản phẩm (ràng buộc 1 lần duy nhất)", "38"),
+        ("SƠ ĐỒ 2.19", "Sơ đồ tuần tự (Sequence Diagram) tiếp nhận Telemetry IoT ESP32 và đồng bộ WebGIS Leaflet", "39"),
+        ("SƠ ĐỒ 2.20", "Biểu đồ lớp thiết kế chi tiết hệ thống (Detailed Design Class Diagram)", "40"),
+        ("SƠ ĐỒ 2.21", "Sơ đồ thực thể quan hệ cơ sở dữ liệu (Physical ERD - Dual Database SQL Server & PostgreSQL)", "41"),
+        ("SƠ ĐỒ 2.22", "Sơ đồ cấu trúc điều hướng màn hình hệ thống (Form Site Map & Navigation)", "42"),
         ("HÌNH 3.1", "Giao diện bảng điều khiển Quản trị viên và đối soát đồng bộ 2 CSDL đạt 100%", "46"),
         ("HÌNH 3.2", "Giao diện Trang chủ TechStore với danh mục sản phẩm và Flash Sale giờ vàng", "48"),
         ("HÌNH 3.3", "Giao diện Quản lý tài khoản, đơn hàng cá nhân và phân quyền RBAC", "49"),
@@ -785,29 +808,33 @@ def build_report():
         ("BẢNG 1.2", "Tổng hợp ngôn ngữ lập trình, hệ quản trị CSDL và công nghệ sử dụng", "14"),
         ("BẢNG 2.1", "Danh sách các yêu cầu chức năng của hệ thống TechStore", "16"),
         ("BẢNG 2.2", "Danh sách các tác nhân (Actors) tương tác với hệ thống", "18"),
-        ("BẢNG 2.3", "Danh mục tổng hợp các Use Case theo từng phân hệ nghiệp vụ", "20"),
-        ("BẢNG 2.3b", "Đặc tả luồng Input – Processing – Output của các tiến trình nghiệp vụ cốt lõi", "21"),
-        ("BẢNG 2.4", "Đặc tả Use Case UC01: Đăng nhập, xác thực OAuth 2.0 và quản lý hồ sơ", "25"),
-        ("BẢNG 2.5", "Đặc tả Use Case UC02: Đánh giá sản phẩm (ràng buộc 1 lần/tài khoản/sản phẩm)", "25"),
-        ("BẢNG 2.6", "Đặc tả Use Case UC03: Tự xây dựng cấu hình PC và kiểm tra xung đột phần cứng", "26"),
-        ("BẢNG 2.7", "Đặc tả Use Case UC04: Đặt hàng đa kho, trừ/hoàn tồn kho và thanh toán trực tuyến", "27"),
-        ("BẢNG 2.8", "Đặc tả Use Case UC05: Quản trị đa kho GIS, điều chuyển tồn kho và giám sát IoT", "27"),
-        ("BẢNG 2.9", "Cấu trúc bảng Users (Người dùng và phân quyền RBAC trên SQL Server)", "34"),
-        ("BẢNG 2.10", "Cấu trúc bảng Products (Sản phẩm và thông số phần cứng trên SQL Server)", "34"),
-        ("BẢNG 2.11", "Cấu trúc bảng ProductReviews (Đánh giá sản phẩm duy nhất 1 lần/người dùng)", "35"),
-        ("BẢNG 2.12", "Cấu trúc bảng Orders (Đơn đặt hàng và vận chuyển trên SQL Server)", "35"),
-        ("BẢNG 2.13", "Cấu trúc bảng OrderItems (Chi tiết mặt hàng trong đơn trên SQL Server)", "36"),
-        ("BẢNG 2.14", "Cấu trúc bảng PaymentTransactions (Giao dịch VNPay/MoMo trên SQL Server)", "36"),
-        ("BẢNG 2.15", "Cấu trúc bảng RepairTickets (Phiếu dịch vụ sửa chữa trên SQL Server)", "37"),
-        ("BẢNG 2.16", "Cấu trúc bảng Warehouses_GIS (Kho hàng không gian địa lý trên PostgreSQL)", "37"),
-        ("BẢNG 2.17", "Cấu trúc bảng Warehouse_Inventory (Tồn kho phân tán 5 miền trên PostgreSQL)", "37"),
-        ("BẢNG 2.18", "Cấu trúc bảng Container_Fleet_IoT (Đội xe container và cảm biến trên PostgreSQL)", "38"),
-        ("BẢNG 2.19", "Ma trận 7 quy tắc kiểm tra xung đột phần cứng trong công cụ Build PC", "39"),
+        ("BẢNG 2.3", "Đặc tả luồng Input – Processing – Output (IPO Model) của 6 phân hệ cốt lõi", "19"),
+        ("BẢNG 2.4", "Bảng phân loại trách nhiệm nghiệp vụ theo 4 Tác nhân (Actor Responsibilities)", "20"),
+        ("BẢNG 2.5", "Danh mục 18 Quy định nghiệp vụ nghiêm ngặt (Business Rules BR-01 đến BR-18)", "21"),
+        ("BẢNG 2.6", "Danh mục tổng hợp các Use Case theo từng phân hệ nghiệp vụ", "22"),
+        ("BẢNG 2.7", "Đặc tả luồng xử lý Backend của 4 tiến trình nghiệp vụ cốt lõi", "23"),
+        ("BẢNG 2.8", "Mẫu đặc tả Use Case UC01: Đăng nhập, xác thực OAuth 2.0 và quản lý hồ sơ", "24"),
+        ("BẢNG 2.9", "Mẫu đặc tả Use Case UC02: Đánh giá sản phẩm (ràng buộc 1 lần/tài khoản/sản phẩm)", "25"),
+        ("BẢNG 2.10", "Mẫu đặc tả Use Case UC03: Tự xây dựng cấu hình PC và kiểm tra xung đột phần cứng", "26"),
+        ("BẢNG 2.11", "Mẫu đặc tả Use Case UC04: Đặt hàng đa kho, trừ/hoàn tồn kho và thanh toán trực tuyến", "27"),
+        ("BẢNG 2.12", "Mẫu đặc tả Use Case UC05: Quản trị đa kho GIS, điều chuyển tồn kho và giám sát IoT", "28"),
+        ("BẢNG 2.13", "Cấu trúc bảng Users (Người dùng và phân quyền RBAC trên SQL Server)", "34"),
+        ("BẢNG 2.14", "Cấu trúc bảng Products (Sản phẩm và thông số phần cứng trên SQL Server)", "35"),
+        ("BẢNG 2.15", "Cấu trúc bảng ProductReviews (Đánh giá sản phẩm duy nhất 1 lần/người dùng)", "35"),
+        ("BẢNG 2.16", "Cấu trúc bảng Orders (Đơn đặt hàng và vận chuyển trên SQL Server)", "36"),
+        ("BẢNG 2.17", "Cấu trúc bảng OrderItems (Chi tiết mặt hàng trong đơn trên SQL Server)", "36"),
+        ("BẢNG 2.18", "Cấu trúc bảng PaymentTransactions (Giao dịch VNPay/MoMo trên SQL Server)", "37"),
+        ("BẢNG 2.19", "Cấu trúc bảng RepairTickets (Phiếu dịch vụ sửa chữa trên SQL Server)", "37"),
+        ("BẢNG 2.20", "Cấu trúc bảng Warehouses_GIS (Kho hàng không gian địa lý trên PostgreSQL)", "38"),
+        ("BẢNG 2.21", "Cấu trúc bảng Warehouse_Inventory (Tồn kho phân tán 5 miền trên PostgreSQL)", "38"),
+        ("BẢNG 2.22", "Cấu trúc bảng Container_Fleet_IoT (Đội xe container và cảm biến trên PostgreSQL)", "39"),
+        ("BẢNG 2.23", "Ma trận 7 quy tắc kiểm tra xung đột phần cứng trong công cụ Build PC", "40"),
+        ("BẢNG 2.24", "Ma trận truy vết 18 Quy định nghiệp vụ (Traceability Matrix)", "41"),
         ("BẢNG 3.1", "Cấu hình môi trường phần cứng và phần mềm cài đặt thực nghiệm", "44"),
-        ("BẢNG 3.2", "Các ngưỡng điểm ngắt giao diện tự động đáp ứng (Responsive Breakpoints)", "60"),
+        ("BẢNG 3.2", "Các ngưỡng điểm ngắt giao diện tự động đáp ứng (Responsive Breakpoints)", "54"),
         ("BẢNG 3.3", "Kịch bản và kết quả kiểm thử chức năng hệ thống (Black-box Testing)", "61"),
-        ("BẢNG 3.4", "Kết quả kiểm thử độ chính xác truyền nhận dữ liệu qua các REST API", "63"),
-        ("BẢNG 3.5", "Kết quả kiểm thử hiệu năng và khả năng chịu tải cơ sở dữ liệu song song", "64")
+        ("BẢNG 3.4", "Kết quả kiểm thử độ chính xác truyền nhận dữ liệu qua các REST API", "62"),
+        ("BẢNG 3.5", "Kết quả kiểm thử hiệu năng và khả năng chịu tải cơ sở dữ liệu song song", "63")
     ]
     for code, desc, pg in tables_list:
         add_body(f"{code}: {desc} .................................................................................... Trang {pg}", first_line_indent=False)
@@ -1128,23 +1155,12 @@ def build_report():
         "kiểm tra lại chữ ký này nhằm ngăn chặn hoàn toàn hành vi giả mạo hoặc sửa đổi số tiền thanh toán trên đường truyền."
     )
 
-    add_code_block([
-        "SƠ ĐỒ 1.1: MÔ HÌNH GIAO TIẾP CLIENT - SERVER VÀ TÍCH HỢP RESTful API",
-        "",
-        " [Trình duyệt Web / Mobile]  <--- (1) HTTP Request / JSON Response --->  [Máy chủ Java Spring Boot]",
-        "      (Client UI / RWD)                                                        (REST Controllers)",
-        "                                                                                       |",
-        "             +-------------------------------------------------------------------------+",
-        "             |                                        |                                |",
-        "             v                                        v                                v",
-        " [Cổng Thanh Toán VNPay/MoMo]            [API Vận Chuyển GHTK/GHN]        [Cơ Sở Dữ Liệu Song Song]",
-        " (Ký số HMAC-SHA512 / SHA256)            (Tính phí & Tra cứu vận đơn)     (SQL Server + PostgreSQL)"
-    ])
     add_figure_or_diagram(
-        None,
+        "01_kien_truc_he_thong.png",
         "SƠ ĐỒ 1.1",
-        "Mô hình kiến trúc giao tiếp Client - Server qua RESTful API",
-        "Sinh viên tự thiết kế dựa trên lý thuyết kiến trúc RESTful Web Services [7]"
+        "Mô hình kiến trúc giao tiếp Client - Server qua RESTful API và tích hợp dịch vụ",
+        "Sinh viên thiết kế trên công cụ Draw.io, mã nguồn lưu trữ tại /drawio/01_kien_truc_he_thong.drawio",
+        width_cm=15.5
     )
 
     add_h3("1.2.3. Cơ chế tự động đáp ứng giao diện (Responsive Web Design)")
@@ -1306,29 +1322,83 @@ def build_report():
     add_h3("2.2.3. Use Case tổng quát")
     add_body("Sơ đồ 2.1 và Bảng 2.3 trình bày mô hình Use Case tổng quát thể hiện mối quan hệ giữa các tác nhân và các ca sử dụng trong hệ thống TechStore.")
 
-    add_code_block([
-        "SƠ ĐỒ 2.1: SƠ ĐỒ USE CASE TỔNG QUÁT CỦA HỆ THỐNG TECHSTORE",
-        "",
-        " +-------------------------------------------------------------------------------------+",
-        " |                         HỆ THỐNG THƯƠNG MẠI ĐIỆN TỬ TECHSTORE                       |",
-        " |                                                                                     |",
-        " |  [Khách hàng] ---> (UC01: Đăng ký / Đăng nhập / OAuth 2.0 / Quản lý hồ sơ)          |",
-        " |       |----------> (UC02: Tìm kiếm, Lọc, So sánh & Đánh giá 1 lần/Sản phẩm)         |",
-        " |       |----------> (UC03: Tự xây dựng cấu hình PC, Kiểm tra xung đột & AI Tư vấn)   |",
-        " |       |----------> (UC04: Mua hàng giảm giá sốc / Thanh lý & Đặt lịch sửa chữa)     |",
-        " |       |----------> (UC05: Quản lý giỏ hàng, Đặt hàng đa kho & Hủy đơn hoàn kho)     |",
-        " |       +----------> (UC06: Thanh toán VNPay/MoMo, Xem hóa đơn VAT & Tra cứu BH)  <---+--- [Cổng API VNPay/MoMo/GHN]",
-        " |                                                                                     |",
-        " |  [Quản lý kho] --> (UC07: Giám sát tồn kho 5 miền & Điều chuyển hàng hóa liên kho)  |",
-        " |  [Điều phối] ----> (UC08: Giám sát bản đồ GIS & Cảm biến IoT Container thời gian thực)|",
-        " |  [Quản trị viên]-> (UC09: Quản trị ERP Sản phẩm, Đơn hàng & Đồng bộ 2 CSDL)         |",
-        " +-------------------------------------------------------------------------------------+"
-    ])
     add_figure_or_diagram(
-        None,
+        "02_so_do_ngu_canh_context_dfd0.png",
         "SƠ ĐỒ 2.1",
-        "Sơ đồ Use Case tổng quát của hệ thống thương mại điện tử TechStore",
-        "Sinh viên thiết kế theo chuẩn UML 2.5 dựa trên yêu cầu hệ thống [1]"
+        "Sơ đồ ngữ cảnh hệ thống (System Context Diagram / DFD Mức 0)",
+        "Sinh viên thiết kế trên công cụ Draw.io [1], lưu trữ tại /drawio/02_so_do_ngu_canh_context_dfd0.drawio",
+        width_cm=15.0
+    )
+    add_body(
+        "Sơ đồ 2.1 thể hiện toàn cảnh dòng dữ liệu luân chuyển giữa hệ thống TechStore và 4 đối tượng tương tác bên ngoài: "
+        "Khách hàng cá nhân/doanh nghiệp, Ban Quản trị & Thủ kho, Thiết bị viễn thông IoT ESP32 và Đối tác dịch vụ ngoài (VNPAY, MoMo, GHN). "
+        "Để làm rõ sự phân rã chức năng từ mức ngữ cảnh thành các khối nghiệp vụ chuyên biệt, Sơ đồ 2.2 biểu diễn mô hình phân rã chức năng (FDD)."
+    )
+    add_figure_or_diagram(
+        "03_phan_ra_chuc_nang_fdd.png",
+        "SƠ ĐỒ 2.2",
+        "Sơ đồ phân rã chức năng hệ thống (Functional Decomposition Diagram - FDD)",
+        "Sinh viên thiết kế trên công cụ Draw.io, lưu trữ tại /drawio/03_phan_ra_chuc_nang_fdd.drawio",
+        width_cm=15.5
+    )
+    add_body(
+        "Trên cơ sở phân rã 6 phân hệ cốt lõi, Bảng 2.1 mô tả chi tiết mô hình Đầu vào – Xử lý – Kết xuất (IPO Model) của từng tiến trình nghiệp vụ:"
+    )
+    ipo_headers = ["Phân hệ nghiệp vụ", "Thông tin đầu vào (Input)", "Quá trình xử lý (Processing)", "Thông tin kết xuất (Output)"]
+    ipo_rows = [
+        ("1. Quản lý Tài khoản & RBAC", "Họ tên, email, SĐT, mật khẩu, JWT token", "Mã hóa BCrypt, kiểm tra trùng lặp RFC 5322, phân quyền Spring Security", "Tài khoản người dùng, accessToken, quyền hạn"),
+        ("2. Sản phẩm & Lọc thông số", "Từ khóa, khoảng giá, thương hiệu, socket, ram", "Truy vấn JPQL lọc đa tiêu chí, tính điểm đánh giá trung bình", "Danh sách sản phẩm, bảng so sánh thông số"),
+        ("3. Đặt hàng & Thanh toán", "Giỏ hàng, voucher, địa chỉ giao, cổng thanh toán", "Kiểm tra tồn kho khả dụng, tính phí GHN, tạo URL VNPAY, ký số HMAC-SHA512", "Đơn vị vận đơn, QR thanh toán, hóa đơn VAT"),
+        ("4. Tự dựng cấu hình (Build PC)", "Danh sách 10 linh kiện lựa chọn, ngân sách tối đa", "Thuật toán kiểm tra xung đột 7 quy tắc, tính TDP * 1.25, gọi Gemini AI", "Bảng tương thích 100%, PSU khuyến nghị, file PDF"),
+        ("5. Quản trị Đa kho hàng", "Tọa độ khách nhận, số lượng xuất, phiếu nhập kho", "Thuật toán Haversine chọn kho gần nhất, cơ chế khóa lạc quan versioning", "Phiếu xuất kho, tồn kho cập nhật, log luân chuyển"),
+        ("6. Giám sát IoT & Dịch vụ", "Nhiệt, ẩm, rung chấn (ESP32), mã phiếu sửa chữa", "Phát hiện ngưỡng quá nhiệt/sốc, lưu PostGIS ST_Point, push WebSocket", "Marker cảnh báo đỏ trên WebGIS, phiếu dịch vụ")
+    ]
+    add_styled_table("BẢNG 2.3", "Đặc tả luồng Input – Processing – Output (IPO Model) của 6 phân hệ cốt lõi", ipo_headers, ipo_rows, [3.2, 4.0, 5.0, 3.8], "Sinh viên tổng hợp theo mô hình phân tích hệ thống")
+
+    add_body(
+        "Bảng 2.2 phân định rõ trách nhiệm và phạm vi quyền hạn của từng nhóm người dùng (Actors) tương tác với hệ thống:"
+    )
+    actor_headers = ["Tác nhân (Actor)", "Phân hệ đảm nhiệm", "Các chức năng cốt lõi", "Quy định liên quan"]
+    actor_rows = [
+        ("Khách vãng lai (Guest)", "Mua sắm, Tra cứu, Build PC", "Xem danh mục, tìm kiếm lọc sản phẩm, so sánh thông số, tự build PC, tra cứu tiến độ bảo hành", "BR-03, BR-04, BR-09 đến BR-13"),
+        ("Khách hàng thành viên", "Toàn bộ dịch vụ khách hàng", "Quản lý giỏ hàng, áp mã giảm giá, đặt hàng VNPAY/MoMo, đánh giá 1 lần duy nhất, đặt lịch hẹn sửa chữa", "BR-01, BR-02, BR-05 đến BR-08"),
+        ("Thủ kho chi nhánh", "Quản lý kho & Xuất nhập", "Xem tồn kho chi nhánh, tạo phiếu nhập kho, xuất kho đơn hàng, điều phối hàng hóa liên kho", "BR-04, BR-06, BR-14, BR-15"),
+        ("Quản trị viên (Admin)", "Quản trị toàn diện hệ thống", "Quản lý tài khoản, danh mục sản phẩm, đối soát CSDL kép, giám sát IoT Container trên WebGIS Leaflet", "Toàn bộ 18 Business Rules")
+    ]
+    add_styled_table("BẢNG 2.4", "Bảng phân loại trách nhiệm nghiệp vụ theo 4 Tác nhân (Actor Responsibilities)", actor_headers, actor_rows, [3.2, 3.5, 6.5, 2.8], "Sinh viên xây dựng theo mô hình phân quyền RBAC")
+
+    add_body(
+        "Hệ thống TechStore áp dụng 18 Quy định nghiệp vụ (Business Rules) nghiêm ngặt để đảm bảo an ninh, tính toàn vẹn dữ liệu và trải nghiệm khách hàng (Bảng 2.3):"
+    )
+    br_headers = ["Mã BR", "Tên quy định nghiệp vụ", "Nội dung đặc tả chi tiết và ràng buộc kỹ thuật"]
+    br_rows = [
+        ("BR-01", "Định danh người dùng", "Email đăng ký phải duy nhất và hợp lệ theo RFC 5322. Mật khẩu dài tối thiểu 8 ký tự, bắt buộc băm bằng thuật toán BCrypt trước khi lưu CSDL."),
+        ("BR-02", "Phân quyền RBAC", "ROLE_CUSTOMER chỉ được thao tác trên tài nguyên của chính mình; ROLE_STAFF quản lý kho chi nhánh; ROLE_ADMIN có toàn quyền quản trị."),
+        ("BR-03", "Chuẩn hóa thông số PC", "Mỗi linh kiện trong bảng products bắt buộc gắn kèm thông số trong product_hardware_specs (Socket, TDP, RAM Type, Form Factor, Dimensions)."),
+        ("BR-04", "Kiểm soát tồn kho", "Không cho phép thêm vào giỏ hàng hoặc thanh toán vượt quá số lượng tồn kho khả dụng. Khi stock = 0, tự động hiển thị trạng thái Hết hàng."),
+        ("BR-05", "Kiểm tra Voucher", "Mã giảm giá được kiểm tra hạn sử dụng, số lượng phát hành còn lại và giá trị đơn hàng tối thiểu tại thời điểm bấm Đặt hàng."),
+        ("BR-06", "Toàn vẹn Transaction", "Đặt hàng được thực thi trong khối @Transactional cô lập: Khóa dòng -> Trừ tồn kho -> Tạo Order -> Ghi log. Lỗi bất kỳ bước nào sẽ Rollback 100%."),
+        ("BR-07", "Hoàn kho khi hủy đơn", "Khi đơn hàng bị hủy do người dùng hoặc do cổng thanh toán báo lỗi, hệ thống tự động hoàn lại số lượng tồn kho đã giữ chỗ."),
+        ("BR-08", "Đánh giá 1 lần duy nhất", "Khách hàng chỉ được phép gửi đánh giá sản phẩm khi đã có đơn hàng giao thành công (DELIVERED) chứa sản phẩm đó và chưa từng đánh giá."),
+        ("BR-09", "Build PC: Socket CPU", "Socket của CPU bắt buộc phải trùng khớp chính xác 100% với Socket trên bo mạch chủ (Ví dụ: LGA1700 chỉ đi cùng Mainboard LGA1700)."),
+        ("BR-10", "Build PC: Chuẩn RAM", "Chuẩn RAM (DDR4 hoặc DDR5) của thanh RAM phải tương thích với khe cắm RAM được hỗ trợ trên Motherboard."),
+        ("BR-11", "Build PC: Kích thước Case", "Form Factor của Mainboard (ATX, Micro-ATX, Mini-ITX) và chiều dài Card màn hình GPU (mm) không được vượt quá kích thước khoang trong của Case."),
+        ("BR-12", "Build PC: Tản nhiệt", "Chiều cao của tản nhiệt khí hoặc kích thước Radiator tản nhiệt nước không được vượt quá thông số kỹ thuật tối đa của Case."),
+        ("BR-13", "Build PC: Công suất Nguồn", "Công suất thực tế của bộ nguồn PSU (Watt) phải lớn hơn hoặc bằng Tổng TDP của toàn bộ linh kiện nhân với hệ số an toàn 1.25 (Headroom)."),
+        ("BR-14", "Chọn kho gần nhất", "Đơn hàng tự động được định tuyến gán cho kho có khoảng cách địa lý ngắn nhất đến địa chỉ khách hàng (tính bằng công thức Haversine/PostGIS)."),
+        ("BR-15", "Khóa lạc quan Đa kho", "Quản lý tồn kho sử dụng trường version (@Version) để ngăn chặn tranh chấp ghi đồng thời (Overselling) trong các đợt Flash Sale."),
+        ("BR-16", "Xác thực chữ ký VNPAY", "Mọi giao dịch thanh toán trực tuyến bắt buộc kiểm tra chữ ký HMAC-SHA512 trước khi cập nhật trạng thái đơn hàng sang ĐÃ THANH TOÁN."),
+        ("BR-17", "Tần suất IoT Telemetry", "Thiết bị ESP32 gửi gói tin Telemetry định kỳ 5 đến 10 giây/lần kèm DeviceToken để chống tấn công giả mạo dữ liệu."),
+        ("BR-18", "Cảnh báo khẩn cấp IoT", "Khi nhiệt độ container > 35°C, độ ẩm > 85% hoặc rung chấn > 2.5G, hệ thống lập tức tạo cảnh báo HIGH và bắn tín hiệu WebSocket lên bản đồ GIS.")
+    ]
+    add_styled_table("BẢNG 2.5", "Danh mục 18 Quy định nghiệp vụ nghiêm ngặt (Business Rules BR-01 đến BR-18)", br_headers, br_rows, [2.2, 3.8, 10.0], "Sinh viên thiết kế cho kiến trúc ứng dụng TechStore")
+
+    add_figure_or_diagram(
+        "04_use_case_tong_quat.png",
+        "SƠ ĐỒ 2.3",
+        "Sơ đồ Use Case tổng quát toàn hệ thống thương mại điện tử TechStore",
+        "Sinh viên thiết kế trên công cụ Draw.io theo chuẩn UML 2.5, lưu trữ tại /drawio/04_use_case_tong_quat.drawio",
+        width_cm=15.5
     )
 
     uc_headers = ["Mã UC", "Tên Use Case", "Tác nhân chính", "Phân hệ nghiệp vụ"]
@@ -1344,7 +1414,7 @@ def build_report():
         ("UC09", "Quản trị sản phẩm ERP, Duyệt đơn hàng và Đồng bộ CSDL song song", "Quản trị viên", "Quản trị hệ thống")
     ]
     add_styled_table(
-        "BẢNG 2.3",
+        "BẢNG 2.6",
         "Danh mục tổng hợp các Use Case theo từng phân hệ nghiệp vụ",
         uc_headers,
         uc_rows,
@@ -1364,46 +1434,45 @@ def build_report():
         "dữ liệu tọa độ kho bãi và nhật ký cảm biến IoT đi vào PostgreSQL."
     )
 
-    add_code_block([
-        "SƠ ĐỒ 2.2: KIẾN TRÚC PHÂN TẦNG KẾT HỢP CƠ SỞ DỮ LIỆU SONG SONG (DUAL-DATABASE)",
-        "",
-        " +-----------------------------------------------------------------------------------+",
-        " | TẦNG GIAO DIỆN (PRESENTATION LAYER - RESPONSIVE WEB UI)                           |",
-        " |  [index.html]   [app.js (Catalog/Cart/Auth/Review)]   [pcbuilder.js]              |",
-        " |  [payment.js (VNPay/MoMo)]                            [warehouse-map.js (Leaflet)]|",
-        " +-----------------------------------------+-----------------------------------------+",
-        "                                           | RESTful API (JSON over HTTP)",
-        " +-----------------------------------------v-----------------------------------------+",
-        " | TẦNG ĐIỀU KHIỂN (CONTROLLER LAYER - SPRING BOOT REST CONTROLLERS)                 |",
-        " |  ProductController | PCBuilderController | CartOrderController | PaymentController|",
-        " |  WarehouseContainerController            | RepairController    | AuthController   |",
-        " +-----------------------------------------+-----------------------------------------+",
-        "                                           |",
-        " +-----------------------------------------v-----------------------------------------+",
-        " | TẦNG NGHIỆP VỤ (BUSINESS SERVICE LAYER)                                           |",
-        " |  ProductService (Chặn đánh giá >1 lần) | PCBuilderService (7 quy tắc phần cứng)   |",
-        " |  OrderService (Trừ/Hoàn kho tự động)   | MultiWarehouseService & IoTService       |",
-        " |  PaymentGatewayService (HMAC-SHA512)   | DatabaseSyncService (Đồng bộ 2 CSDL)     |",
-        " +--------------------+-----------------------------------------+--------------------+",
-        "                      |                                         |",
-        "     +----------------v----------------+       +----------------v----------------+",
-        "     |  MICROSOFT SQL SERVER (:1433)   |       |  POSTGRESQL / POSTGIS (:5432)   |",
-        "     |  (Dữ liệu Giao dịch & Thương mại)|<=====>|  (Dữ liệu Đa kho GIS & IoT)     |",
-        "     |  - Users, Products, Reviews     | Đồng  |  - Warehouses_GIS               |",
-        "     |  - Orders, OrderItems, Payments |  bộ   |  - Warehouse_Inventory          |",
-        "     |  - PCBuilds, RepairTickets      | 100%  |  - Container_Fleet_IoT          |",
-        "     +---------------------------------+       +---------------------------------+"
-    ])
     add_figure_or_diagram(
-        None,
-        "SƠ ĐỒ 2.2",
-        "Kiến trúc phân tầng Spring Boot kết hợp cơ sở dữ liệu song song (Dual-Database)",
-        "Sinh viên thiết kế cho kiến trúc hệ thống TechStore, năm 2026"
+        "05_use_case_mua_hang_thanh_toan.png",
+        "SƠ ĐỒ 2.4",
+        "Sơ đồ Use Case phân rã - Phân hệ Mua hàng, Giỏ hàng và Thanh toán trực tuyến",
+        "Sinh viên thiết kế trên Draw.io, lưu trữ tại /drawio/05_use_case_mua_hang_thanh_toan.drawio",
+        width_cm=15.0
+    )
+    add_figure_or_diagram(
+        "06_use_case_build_pc.png",
+        "SƠ ĐỒ 2.5",
+        "Sơ đồ Use Case phân rã - Phân hệ Tự xây dựng cấu hình (Build PC) & Kiểm tra tương thích",
+        "Sinh viên thiết kế trên Draw.io, lưu trữ tại /drawio/06_use_case_build_pc.drawio",
+        width_cm=15.0
+    )
+    add_figure_or_diagram(
+        "07_use_case_quan_ly_da_kho.png",
+        "SƠ ĐỒ 2.6",
+        "Sơ đồ Use Case phân rã - Phân hệ Quản trị Đa kho hàng & Luân chuyển tồn kho",
+        "Sinh viên thiết kế trên Draw.io, lưu trữ tại /drawio/07_use_case_quan_ly_da_kho.drawio",
+        width_cm=15.0
+    )
+    add_figure_or_diagram(
+        "08_use_case_giam_sat_iot_gis.png",
+        "SƠ ĐỒ 2.7",
+        "Sơ đồ Use Case phân rã - Phân hệ Giám sát IoT Container & Bản đồ WebGIS",
+        "Sinh viên thiết kế trên Draw.io, lưu trữ tại /drawio/08_use_case_giam_sat_iot_gis.drawio",
+        width_cm=15.0
+    )
+    add_figure_or_diagram(
+        "09_use_case_dich_vu_sua_chua_danh_gia.png",
+        "SƠ ĐỒ 2.8",
+        "Sơ đồ Use Case phân rã - Phân hệ Dịch vụ kỹ thuật & Đánh giá sản phẩm",
+        "Sinh viên thiết kế trên Draw.io, lưu trữ tại /drawio/09_use_case_dich_vu_sua_chua_danh_gia.drawio",
+        width_cm=15.0
     )
 
     add_h3("2.3.2. Luồng Input – Processing – Output của các tiến trình nghiệp vụ chính")
     add_body(
-        "Nhằm làm sáng tỏ cơ chế xử lý dữ liệu và luồng thông tin giữa các thành phần phần mềm, Bảng 2.3b trình bày chi tiết "
+        "Nhằm làm sáng tỏ cơ chế xử lý dữ liệu và luồng thông tin giữa các thành phần phần mềm, Bảng 2.3 trình bày chi tiết "
         "dữ liệu đầu vào (Input), tiến trình xử lý tại máy chủ Backend (Processing) và kết quả dữ liệu đầu ra (Output) của 4 tiến trình nghiệp vụ cốt lõi:"
     )
     ipo_headers = ["Tiến trình nghiệp vụ", "Dữ liệu đầu vào (Input)", "Tiến trình xử lý tại máy chủ (Processing)", "Dữ liệu đầu ra (Output)"]
@@ -1429,8 +1498,8 @@ def build_report():
          "Báo cáo đối soát (SyncAuditReport): tỷ lệ toàn vẹn dữ liệu (100.0%), số lượng bản ghi đã đồng bộ và nhật ký kiểm toán chi tiết.")
     ]
     add_styled_table(
-        "BẢNG 2.3b",
-        "Đặc tả luồng Input – Processing – Output của các tiến trình nghiệp vụ cốt lõi",
+        "BẢNG 2.7",
+        "Đặc tả luồng xử lý Backend của 4 tiến trình nghiệp vụ cốt lõi nghiệp vụ cốt lõi",
         ipo_headers,
         ipo_rows,
         [Cm(3.5), Cm(4.0), Cm(4.8), Cm(4.0)],
@@ -1455,31 +1524,19 @@ def build_report():
         "phương thức restoreOrderStock() tự động cộng hoàn trả chính xác số lượng từng mặt hàng về lại kho xuất ban đầu."
     )
 
-    add_code_block([
-        "SƠ ĐỒ 2.3: LUỒNG XỬ LÝ NGHIỆP VỤ ĐA KHO, TRỪ TỒN KHO VÀ HOÀN KHO KHI HỦY ĐƠN",
-        "",
-        " [Khách đặt đơn hàng] ---> [Xác định Kho xuất chính theo Tỉnh/Thành hoặc Kho BOPIS]",
-        "                                         |",
-        "                      +------------------+------------------+",
-        "                      | Kho chính đủ tồn kho                | Kho chính thiếu hụt",
-        "                      v                                     v",
-        "        [Khấu trừ trực tiếp tại Kho chính]    [Khấu trừ Kho chính + Điều phối Kho lân cận]",
-        "                      |                                     |",
-        "                      +------------------+------------------+",
-        "                                         v",
-        "                     [Cập nhật lại tổng tồn kho (totalStock)]",
-        "                                         |",
-        "             +---------------------------+---------------------------+",
-        "             | Giao hàng thành công                                  | Khách hàng / Admin Hủy đơn",
-        "             v                                                       v",
-        " [Hoàn tất đơn & Ghi nhận doanh thu]                     [Gọi hàm restoreOrderStock()]",
-        "                                                         [Cộng hoàn trả tồn kho về Kho xuất]"
-    ])
     add_figure_or_diagram(
-        None,
-        "SƠ ĐỒ 2.3",
-        "Luồng xử lý nghiệp vụ trừ tồn kho đa miền và điều phối container",
-        "Sinh viên thiết kế dựa trên quy trình vận hành chuỗi cung ứng đa kho, năm 2026"
+        "10_bieu_do_lop_phan_tich_bce.png",
+        "SƠ ĐỒ 2.9",
+        "Biểu đồ lớp phân tích hệ thống (Mô hình Boundary - Control - Entity / BCE)",
+        "Sinh viên thiết kế trên công cụ Draw.io, lưu trữ tại /drawio/10_bieu_do_lop_phan_tich_bce.drawio",
+        width_cm=15.5
+    )
+    add_figure_or_diagram(
+        "11_bieu_do_trang_thai_state_machine.png",
+        "SƠ ĐỒ 2.10",
+        "Biểu đồ trạng thái Đơn hàng và Vòng đời thiết bị IoT (State Machine Diagram)",
+        "Sinh viên thiết kế trên Draw.io, lưu trữ tại /drawio/11_bieu_do_trang_thai_state_machine.drawio",
+        width_cm=15.5
     )
 
     add_h2("2.4. THIẾT KẾ CHỨC NĂNG HỆ THỐNG")
@@ -1495,7 +1552,7 @@ def build_report():
         ("Luồng ngoại lệ", "3a. Nếu sai mật khẩu hoặc tài khoản không tồn tại: Hệ thống trả về thông báo lỗi và yêu cầu nhập lại."),
         ("Kết quả sau cùng", "Phiên đăng nhập được thiết lập an toàn, giao diện hiển thị đúng quyền hạn của người dùng.")
     ]
-    add_styled_table("BẢNG 2.4", "Đặc tả Use Case UC01: Đăng nhập, xác thực OAuth 2.0 và quản lý hồ sơ", ["Thuộc tính Use Case", "Nội dung đặc tả chi tiết"], uc01_rows, [Cm(4.5), Cm(11.5)], "Sinh viên tự thiết kế, năm 2026", center_cols=[])
+    add_styled_table("BẢNG 2.8", "Đặc tả Use Case UC01: Đăng nhập, xác thực OAuth 2.0 và quản lý hồ sơ", ["Thuộc tính Use Case", "Nội dung đặc tả chi tiết"], uc01_rows, [Cm(4.5), Cm(11.5)], "Sinh viên tự thiết kế, năm 2026", center_cols=[])
 
     uc02_rows = [
         ("Tên Use Case", "UC02: Đánh giá chất lượng sản phẩm (Ràng buộc duy nhất 1 lần/tài khoản/sản phẩm)"),
@@ -1505,7 +1562,7 @@ def build_report():
         ("Luồng ngoại lệ", "2a / 5a. Nếu tài khoản đã từng đánh giá sản phẩm này trước đó (alreadyReviewed = true): Hệ thống ẩn/khóa biểu mẫu nhập và từ chối mọi yêu cầu POST trùng lặp với thông báo mỗi người chỉ được đánh giá 1 lần/sản phẩm."),
         ("Kết quả sau cùng", "Đánh giá thực tế được lưu trữ minh bạch, đảm bảo tuyệt đối không có đánh giá trùng lặp từ cùng một người dùng.")
     ]
-    add_styled_table("BẢNG 2.5", "Đặc tả Use Case UC02: Đánh giá sản phẩm (ràng buộc 1 lần/tài khoản/sản phẩm)", ["Thuộc tính Use Case", "Nội dung đặc tả chi tiết"], uc02_rows, [Cm(4.5), Cm(11.5)], "Sinh viên tự thiết kế, năm 2026", center_cols=[])
+    add_styled_table("BẢNG 2.9", "Đặc tả Use Case UC02: Đánh giá sản phẩm (ràng buộc 1 lần/tài khoản/sản phẩm)", ["Thuộc tính Use Case", "Nội dung đặc tả chi tiết"], uc02_rows, [Cm(4.5), Cm(11.5)], "Sinh viên tự thiết kế, năm 2026", center_cols=[])
 
     uc03_rows = [
         ("Tên Use Case", "UC03: Tự xây dựng cấu hình máy tính (Build PC), Kiểm tra xung đột và Tư vấn AI"),
@@ -1515,7 +1572,7 @@ def build_report():
         ("Luồng ngoại lệ", "3a. Nếu phát hiện xung đột vật lý (ví dụ CPU Socket LGA1700 lắp với Mainboard AM5, hoặc nguồn PSU thấp hơn tổng TDP): Hệ thống hiển thị hộp cảnh báo kỹ thuật rõ ràng để khách hàng đổi linh kiện phù hợp."),
         ("Kết quả sau cùng", "Khách hàng sở hữu bộ cấu hình máy tính tương thích 100% phần cứng và bám sát ngân sách.")
     ]
-    add_styled_table("BẢNG 2.6", "Đặc tả Use Case UC03: Tự xây dựng cấu hình PC và kiểm tra xung đột phần cứng", ["Thuộc tính Use Case", "Nội dung đặc tả chi tiết"], uc03_rows, [Cm(4.5), Cm(11.5)], "Sinh viên tự thiết kế, năm 2026", center_cols=[])
+    add_styled_table("BẢNG 2.10", "Đặc tả Use Case UC03: Tự xây dựng cấu hình PC và kiểm tra xung đột phần cứng", ["Thuộc tính Use Case", "Nội dung đặc tả chi tiết"], uc03_rows, [Cm(4.5), Cm(11.5)], "Sinh viên tự thiết kế, năm 2026", center_cols=[])
 
     uc04_rows = [
         ("Tên Use Case", "UC04: Đặt hàng đa kho, trừ/hoàn tồn kho tự động và thanh toán trực tuyến VNPay/MoMo"),
@@ -1525,7 +1582,7 @@ def build_report():
         ("Luồng ngoại lệ", "5a. Nếu khách hàng nhấn Hủy đơn hàng khi đơn đang ở trạng thái Chờ xử lý: OrderService chuyển trạng thái đơn sang Đã hủy (DA_HUY) và tự động cộng hoàn trả số lượng tồn kho về đúng kho xuất ban đầu."),
         ("Kết quả sau cùng", "Đơn hàng được ghi nhận chính xác, tồn kho đa miền và hóa đơn tài chính được đồng bộ tức thì.")
     ]
-    add_styled_table("BẢNG 2.7", "Đặc tả Use Case UC04: Đặt hàng đa kho, trừ/hoàn tồn kho và thanh toán trực tuyến", ["Thuộc tính Use Case", "Nội dung đặc tả chi tiết"], uc04_rows, [Cm(4.5), Cm(11.5)], "Sinh viên tự thiết kế, năm 2026", center_cols=[])
+    add_styled_table("BẢNG 2.11", "Đặc tả Use Case UC04: Đặt hàng đa kho, trừ/hoàn tồn kho và thanh toán trực tuyến", ["Thuộc tính Use Case", "Nội dung đặc tả chi tiết"], uc04_rows, [Cm(4.5), Cm(11.5)], "Sinh viên tự thiết kế, năm 2026", center_cols=[])
 
     uc05_rows = [
         ("Tên Use Case", "UC05: Quản trị đa kho GIS, điều chuyển tồn kho liên vùng và giám sát Container IoT"),
@@ -1535,132 +1592,83 @@ def build_report():
         ("Luồng ngoại lệ", "4a. Khi cảm biến phát hiện nhiệt độ thùng xe > 34°C hoặc va đập > 2.0G: Hệ thống kích hoạt cảnh báo sự cố trên bản đồ và cho phép Điều phối viên gửi lệnh điều chỉnh làm mát / xác nhận an toàn."),
         ("Kết quả sau cùng", "Mạng lưới 5 kho hàng và đội xe container được giám sát, điều phối trực quan theo thời gian thực.")
     ]
-    add_styled_table("BẢNG 2.8", "Đặc tả Use Case UC05: Quản trị đa kho GIS, điều chuyển tồn kho và giám sát IoT", ["Thuộc tính Use Case", "Nội dung đặc tả chi tiết"], uc05_rows, [Cm(4.5), Cm(11.5)], "Sinh viên tự thiết kế, năm 2026", center_cols=[])
+    add_styled_table("BẢNG 2.12", "Đặc tả Use Case UC05: Quản trị đa kho GIS, điều chuyển tồn kho và giám sát IoT", ["Thuộc tính Use Case", "Nội dung đặc tả chi tiết"], uc05_rows, [Cm(4.5), Cm(11.5)], "Sinh viên tự thiết kế, năm 2026", center_cols=[])
 
     add_h3("2.4.2. Activity Diagram và Sequence Diagram")
     add_body("Các sơ đồ hoạt động (Activity Diagram) và sơ đồ tuần tự (Sequence Diagram) dưới đây mô hình hóa chi tiết luồng điều khiển và thông điệp trao đổi giữa các đối tượng trong hệ thống.")
 
-    add_code_block([
-        "SƠ ĐỒ 2.4: SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY DIAGRAM) QUY TRÌNH ĐẶT HÀNG & THANH TOÁN",
-        "",
-        " [Khách hàng]                     [Hệ thống TechStore]                  [Cổng VNPay / MoMo]",
-        "      |                                    |                                     |",
-        "  (Bắt đầu)                                |                                     |",
-        "      |                                    |                                     |",
-        " [Chọn SP vào Giỏ hàng] ------------------>|                                     |",
-        " [Chọn Giao tận nơi / Nhận tại kho] ------>| [Tính phí vận chuyển GHTK/GHN]      |",
-        " [Nhấn Thanh toán đơn hàng] -------------->| [Xác định Kho vùng & Trừ tồn kho]   |",
-        "                                           | [Khởi tạo bản ghi Order mới]        |",
-        "                                           |                                     |",
-        "                                  <Kiểm tra PT Thanh toán>                       |",
-        "                                     /                \\                          |",
-        "                          (COD / Chuyển khoản)     (VNPay / MoMo)                |",
-        "                                   /                    \\                        |",
-        "                                  v                      v                       |",
-        "                     [Lưu trạng thái CHO_XU_LY]   [Ký số HMAC-SHA512/SHA256] --->|",
-        "                                  |                      |                       |",
-        "                                  |               [Hiển thị mã QR] <-------------|",
-        "                                  |                      |                       |",
-        "      |<--------------------------+               [Xác thực Callback IPN] <------|",
-        " [Nhận Hóa đơn VAT & Mã vận đơn] <----------------[Cập nhật DA_THANH_TOAN]       |",
-        "      |                                                                          |",
-        "  (Kết thúc)                                                                     |"
-    ])
     add_figure_or_diagram(
-        None,
-        "SƠ ĐỒ 2.4",
-        "Sơ đồ hoạt động (Activity Diagram) quy trình đặt hàng và thanh toán trực tuyến",
-        "Sinh viên thiết kế theo chuẩn UML 2.5, năm 2026"
+        "12_activity_dat_hang_thanh_toan.png",
+        "SƠ ĐỒ 2.11",
+        "Sơ đồ hoạt động (Activity Diagram) quy trình Đặt hàng và Thanh toán trực tuyến",
+        "Sinh viên thiết kế trên Draw.io, lưu trữ tại /drawio/12_activity_dat_hang_thanh_toan.drawio",
+        width_cm=15.5
     )
 
-    add_code_block([
-        "SƠ ĐỒ 2.5: SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY DIAGRAM) KIỂM TRA XUNG ĐỘT PHẦN CỨNG BUILD PC",
-        "",
-        " (Bắt đầu) ---> [Khách chọn Linh kiện vào 8 khe (hoặc Nhập ngân sách để AI gợi ý)]",
-        "                                        |",
-        "                                        v",
-        "               [Gửi tập linh kiện tới PCBuilderService.checkCompatibility()]",
-        "                                        |",
-        "        +-------------------------------+-------------------------------+",
-        "        |                               |                               |",
-        "        v                               v                               v",
-        " [Kiểm tra Socket CPU & Main]   [Kiểm tra Chuẩn RAM DDR4/5]   [Kiểm tra Kích thước Case & VGA]",
-        " (LGA1700 vs AM5 vs AM4)        (main.ramType == ram.type)    (Case FormFactor & Max GPU mm)",
-        "        |                               |                               |",
-        "        +-------------------------------+-------------------------------+",
-        "                                        |",
-        "                                        v",
-        "            [Tính tổng công suất TDP (W) & Đối chiếu công suất nguồn PSU]",
-        "            [Tính độ nghẽn cổ chai (Bottleneck %) ở 1080p / 2K / 4K & Điểm FPS]",
-        "                                        |",
-        "                              <Có xung đột phần cứng?>",
-        "                                 /                \\",
-        "                              (Có)              (Không)",
-        "                               /                    \\",
-        "                              v                      v",
-        "             [Hiển thị Cảnh báo đỏ chi tiết]   [Xác nhận Tương thích 100%]",
-        "             [Gợi ý đổi linh kiện phù hợp]     [Cho phép Xuất Báo giá A4 / Thêm vào Giỏ]",
-        "                              \\                      /",
-        "                               +---------+----------+",
-        "                                         v",
-        "                                    (Kết thúc)"
-    ])
     add_figure_or_diagram(
-        None,
-        "SƠ ĐỒ 2.5",
-        "Sơ đồ hoạt động (Activity Diagram) kiểm tra tương thích linh kiện Build PC",
-        "Sinh viên thiết kế theo thuật toán kiểm tra tương thích phần cứng, năm 2026"
+        "13_activity_kiem_tra_7_quy_tac_build_pc.png",
+        "SƠ ĐỒ 2.12",
+        "Sơ đồ hoạt động (Activity Diagram) kiểm tra xung đột 7 quy tắc phần cứng Build PC",
+        "Sinh viên thiết kế trên Draw.io, lưu trữ tại /drawio/13_activity_kiem_tra_7_quy_tac_build_pc.drawio",
+        width_cm=15.5
+    )
+    add_figure_or_diagram(
+        "14_activity_dieu_phoi_da_kho_optimistic_lock.png",
+        "SƠ ĐỒ 2.13",
+        "Sơ đồ hoạt động (Activity Diagram) điều phối đa kho và Khóa lạc quan (Optimistic Locking)",
+        "Sinh viên thiết kế trên Draw.io, lưu trữ tại /drawio/14_activity_dieu_phoi_da_kho_optimistic_lock.drawio",
+        width_cm=15.5
+    )
+    add_figure_or_diagram(
+        "15_activity_telemetry_iot_canh_bao.png",
+        "SƠ ĐỒ 2.14",
+        "Sơ đồ hoạt động (Activity Diagram) tiếp nhận Telemetry IoT ESP32 và Kích hoạt cảnh báo",
+        "Sinh viên thiết kế trên Draw.io, lưu trữ tại /drawio/15_activity_telemetry_iot_canh_bao.drawio",
+        width_cm=15.5
     )
 
-    add_code_block([
-        "SƠ ĐỒ 2.6: SƠ ĐỒ TUẦN TỰ (SEQUENCE DIAGRAM) KIỂM SOÁT ĐÁNH GIÁ 1 LẦN / SẢN PHẨM",
-        "",
-        " Khách hàng          Giao diện (app.js)       ProductController       ProductService         DataStore (SQL)",
-        "     |                       |                        |                     |                       |",
-        "     |--1. Mở chi tiết SP--->|                        |                     |                       |",
-        "     |                       |--2. GET /reviews------>|                     |                       |",
-        "     |                       |   (?userId=USR-001)    |--3. getReviews()--->|--4. Kiểm tra lịch sử->|",
-        "     |                       |                        |                     |<--5. alreadyReviewed--|",
-        "     |                       |<--6. JSON (reviews, alreadyReviewed)---------|<----------------------|",
-        "     |                       |                        |                     |                       |",
-        "     |--7. Nhập sao & Gửi--->|                        |                     |                       |",
-        "     |                       |--8. POST /reviews----->|--9. addReview()---->|                       |",
-        "     |                       |                        |                     |--10. hasUserReviewed?|",
-        "     |                       |                        |                     |   [Nếu ĐÃ đánh giá]   |",
-        "     |                       |<--11a. HTTP 400 (Từ chối: Chỉ được đánh giá 1 lần/sản phẩm)----------|",
-        "     |                       |                        |                     |   [Nếu CHƯA đánh giá] |",
-        "     |                       |                        |                     |--11b. Lưu Review mới->|",
-        "     |                       |                        |                     |--12. Tính lại Rating->|",
-        "     |<--13. Khóa form & Hiển thị đánh giá mới--------|<--------------------|                       |"
-    ])
     add_figure_or_diagram(
-        None,
-        "SƠ ĐỒ 2.6",
-        "Sơ đồ tuần tự (Sequence Diagram) kiểm soát đánh giá 1 lần duy nhất/sản phẩm",
-        "Sinh viên thiết kế nhằm đảm bảo tính minh bạch đánh giá sản phẩm, năm 2026"
+        "16_sequence_dang_nhap_jwt_rbac.png",
+        "SƠ ĐỒ 2.15",
+        "Sơ đồ tuần tự (Sequence Diagram) đăng nhập, xác thực JWT và phân quyền RBAC",
+        "Sinh viên thiết kế trên Draw.io, lưu trữ tại /drawio/16_sequence_dang_nhap_jwt_rbac.drawio",
+        width_cm=15.5
+    )
+    add_figure_or_diagram(
+        "17_sequence_dat_hang_vnpay_ipn.png",
+        "SƠ ĐỒ 2.16",
+        "Sơ đồ tuần tự (Sequence Diagram) đặt hàng, khóa tồn kho và xác thực VNPAY IPN",
+        "Sinh viên thiết kế trên Draw.io, lưu trữ tại /drawio/17_sequence_dat_hang_vnpay_ipn.drawio",
+        width_cm=15.5
+    )
+    add_figure_or_diagram(
+        "18_sequence_build_pc_psu_headroom.png",
+        "SƠ ĐỒ 2.17",
+        "Sơ đồ tuần tự (Sequence Diagram) kiểm tra tương thích Build PC và tính PSU Headroom",
+        "Sinh viên thiết kế trên Draw.io, lưu trữ tại /drawio/18_sequence_build_pc_psu_headroom.drawio",
+        width_cm=15.5
+    )
+    add_figure_or_diagram(
+        "19_sequence_danh_gia_1_lan_duy_nhat.png",
+        "SƠ ĐỒ 2.18",
+        "Sơ đồ tuần tự (Sequence Diagram) khách hàng đánh giá sản phẩm (ràng buộc 1 lần duy nhất)",
+        "Sinh viên thiết kế trên Draw.io, lưu trữ tại /drawio/19_sequence_danh_gia_1_lan_duy_nhat.drawio",
+        width_cm=15.5
+    )
+    add_figure_or_diagram(
+        "20_sequence_iot_esp32_webgis_leaflet.png",
+        "SƠ ĐỒ 2.19",
+        "Sơ đồ tuần tự (Sequence Diagram) tiếp nhận Telemetry IoT ESP32 và đồng bộ WebGIS Leaflet",
+        "Sinh viên thiết kế trên Draw.io, lưu trữ tại /drawio/20_sequence_iot_esp32_webgis_leaflet.drawio",
+        width_cm=15.5
     )
 
-    add_code_block([
-        "SƠ ĐỒ 2.7: SƠ ĐỒ TUẦN TỰ (SEQUENCE DIAGRAM) TÍCH HỢP THANH TOÁN VNPAY & MOMO",
-        "",
-        " Khách hàng          Giao diện (payment.js)    PaymentController    PaymentGatewayService    OrderService",
-        "     |                         |                       |                      |                   |",
-        "     |--1. Chọn VNPay/MoMo---->|                       |                      |                   |",
-        "     |                         |--2. POST /api/orders->|--------------------->|------------------>|",
-        "     |                         |<--3. Order (CHO_TT)---|                      |   (Đã trừ kho)    |",
-        "     |                         |--4. POST /vnpay-init->|--5. createVNPay()--->|                   |",
-        "     |                         |                       |   (Ký HMAC-SHA512)   |                   |",
-        "     |<--6. Hiển thị Mã QR-----|<----------------------|<---------------------|                   |",
-        "     |--7. Quét QR & Xác nhận->|                       |                      |                   |",
-        "     |                         |--8. POST /callback--->|--9. verifyChecksum()->|                   |",
-        "     |                         |                       |--10. updatePaymentStatus(DA_THANH_TOAN)->|",
-        "     |<--11. Biên lai & Hóa đơn VAT--------------------|<-----------------------------------------|"
-    ])
     add_figure_or_diagram(
-        None,
-        "SƠ ĐỒ 2.7",
-        "Sơ đồ tuần tự (Sequence Diagram) tích hợp cổng thanh toán VNPay và MoMo",
-        "Sinh viên thiết kế theo luồng tích hợp cổng thanh toán điện tử [9], [10]"
+        "21_bieu_do_lop_thiet_ke_detailed_class.png",
+        "SƠ ĐỒ 2.20",
+        "Biểu đồ lớp thiết kế chi tiết hệ thống (Detailed Design Class Diagram)",
+        "Sinh viên thiết kế trên Draw.io, lưu trữ tại /drawio/21_bieu_do_lop_thiet_ke_detailed_class.drawio",
+        width_cm=15.5
     )
 
     add_h2("2.5. THIẾT KẾ CƠ SỞ DỮ LIỆU")
@@ -1693,51 +1701,16 @@ def build_report():
     add_h3("2.5.2. Sơ đồ ERD và các bảng dữ liệu")
     add_body("Sơ đồ 2.8 biểu diễn sơ đồ thực thể kết hợp (Entity Relationship Diagram – ERD) của toàn bộ hệ thống và các Bảng từ 2.9 đến 2.18 mô tả chi tiết cấu trúc từng bảng dữ liệu.")
 
-    add_code_block([
-        "SƠ ĐỒ 2.8: SƠ ĐỒ THỰC THỂ KẾT HỢP (ERD) TRÊN SQL SERVER VÀ POSTGRESQL",
-        "",
-        " [CỤM 1: MICROSOFT SQL SERVER - TECHSTORE_TRANSACTIONS]",
-        " +------------------+       1         N +--------------------+       N         1 +------------------+",
-        " |      Users       |------------------>|   ProductReviews   |<------------------|     Products     |",
-        " |------------------|                   |--------------------|                   |------------------|",
-        " | PK user_id       |                   | PK review_id       |                   | PK product_id    |",
-        " |    username (UQ) |                   | FK product_id (UQ1)|                   |    sku (UQ)      |",
-        " |    password_hash |                   | FK user_id    (UQ1)|                   |    name, brand   |",
-        " |    full_name     |                   |    rating (1..5)   |                   |    category      |",
-        " |    role          |                   |    comment         |                   |    price, stock  |",
-        " +--------+---------+                   |    verified_buy    |                   |    specs_json    |",
-        "          | 1                           +--------------------+                   +--------+---------+",
-        "          |                                                                               | 1",
-        "          | N                                                                             | N",
-        " +--------v---------+       1         N +--------------------+                   +--------v---------+",
-        " |      Orders      |------------------>|     OrderItems     |<------------------| Warehouse_Invent.|",
-        " |------------------|                   |--------------------|     Đồng bộ       | (PostgreSQL GIS) |",
-        " | PK order_id      |                   | PK order_item_id   |     tồn kho       |------------------|",
-        " |    order_code(UQ)|                   | FK order_id        |                   | PK inv_id        |",
-        " | FK user_id       |                   | FK product_id      |                   | FK warehouse_code|",
-        " |    total_amount  |                   |    quantity, price |                   | FK product_id    |",
-        " |    order_status  |                   +--------------------+                   |    quantity      |",
-        " +--------+---------+                                                            +--------+---------+",
-        "          | 1                                                                             | N",
-        "          | 1                                                                             | 1",
-        " +--------v---------+     [CỤM 2: POSTGRESQL / POSTGIS]                          +--------v---------+",
-        " |PaymentTransaction|     +--------------------+     N    1 +--------------------+  Warehouses_GIS  |",
-        " |------------------|     | Container_Fleet_IoT|----------->|  IoT_Sensor_Logs   |------------------|",
-        " | PK transaction_id|     |--------------------|            |--------------------| PK warehouse_code|",
-        " | FK order_code    |     | PK container_code  |            | PK log_id          |    name, region  |",
-        " |    gateway, hmac |     | FK origin_wh_code  |            | FK container_code  |    lat, lng, geom|",
-        " +------------------+     |    temp_c, shock_g |            |    gps_point, time |    capacity      |",
-        "                          +--------------------+            +--------------------+------------------+"
-    ])
     add_figure_or_diagram(
-        None,
-        "SƠ ĐỒ 2.8",
-        "Sơ đồ thực thể kết hợp (ERD) trên SQL Server và PostgreSQL",
-        "Sinh viên thiết kế chuẩn hóa 3NF cho kiến trúc cơ sở dữ liệu song song, năm 2026"
+        "22_so_do_thuc_the_quan_he_erd.png",
+        "SƠ ĐỒ 2.21",
+        "Sơ đồ thực thể quan hệ cơ sở dữ liệu (Physical ERD - Dual Database SQL Server & PostgreSQL)",
+        "Sinh viên thiết kế chuẩn hóa 3NF trên công cụ Draw.io, lưu trữ tại /drawio/22_so_do_thuc_the_quan_he_erd.drawio",
+        width_cm=15.5
     )
 
     add_styled_table(
-        "BẢNG 2.9",
+        "BẢNG 2.13",
         "Cấu trúc bảng Users (Người dùng và phân quyền RBAC trên SQL Server)",
         ["Tên trường", "Kiểu dữ liệu", "Ràng buộc", "Mô tả ý nghĩa"],
         [
@@ -1756,7 +1729,7 @@ def build_report():
     )
 
     add_styled_table(
-        "BẢNG 2.10",
+        "BẢNG 2.14",
         "Cấu trúc bảng Products (Sản phẩm và thông số phần cứng trên SQL Server)",
         ["Tên trường", "Kiểu dữ liệu", "Ràng buộc", "Mô tả ý nghĩa"],
         [
@@ -1779,7 +1752,7 @@ def build_report():
     )
 
     add_styled_table(
-        "BẢNG 2.11",
+        "BẢNG 2.15",
         "Cấu trúc bảng ProductReviews (Đánh giá sản phẩm duy nhất 1 lần/người dùng)",
         ["Tên trường", "Kiểu dữ liệu", "Ràng buộc", "Mô tả ý nghĩa"],
         [
@@ -1799,7 +1772,7 @@ def build_report():
     )
 
     add_styled_table(
-        "BẢNG 2.12",
+        "BẢNG 2.16",
         "Cấu trúc bảng Orders (Đơn đặt hàng và vận chuyển trên SQL Server)",
         ["Tên trường", "Kiểu dữ liệu", "Ràng buộc", "Mô tả ý nghĩa"],
         [
@@ -1825,7 +1798,7 @@ def build_report():
     )
 
     add_styled_table(
-        "BẢNG 2.13",
+        "BẢNG 2.17",
         "Cấu trúc bảng OrderItems (Chi tiết mặt hàng trong đơn trên SQL Server)",
         ["Tên trường", "Kiểu dữ liệu", "Ràng buộc", "Mô tả ý nghĩa"],
         [
@@ -1842,7 +1815,7 @@ def build_report():
     )
 
     add_styled_table(
-        "BẢNG 2.14",
+        "BẢNG 2.18",
         "Cấu trúc bảng PaymentTransactions (Giao dịch VNPay/MoMo trên SQL Server)",
         ["Tên trường", "Kiểu dữ liệu", "Ràng buộc", "Mô tả ý nghĩa"],
         [
@@ -1860,7 +1833,7 @@ def build_report():
     )
 
     add_styled_table(
-        "BẢNG 2.15",
+        "BẢNG 2.19",
         "Cấu trúc bảng RepairTickets (Phiếu dịch vụ sửa chữa trên SQL Server)",
         ["Tên trường", "Kiểu dữ liệu", "Ràng buộc", "Mô tả ý nghĩa"],
         [
@@ -1879,7 +1852,7 @@ def build_report():
     )
 
     add_styled_table(
-        "BẢNG 2.16",
+        "BẢNG 2.20",
         "Cấu trúc bảng Warehouses_GIS (Kho hàng không gian địa lý trên PostgreSQL)",
         ["Tên trường", "Kiểu dữ liệu", "Ràng buộc", "Mô tả ý nghĩa"],
         [
@@ -1898,7 +1871,7 @@ def build_report():
     )
 
     add_styled_table(
-        "BẢNG 2.17",
+        "BẢNG 2.21",
         "Cấu trúc bảng Warehouse_Inventory (Tồn kho phân tán 5 miền trên PostgreSQL)",
         ["Tên trường", "Kiểu dữ liệu", "Ràng buộc", "Mô tả ý nghĩa"],
         [
@@ -1914,7 +1887,7 @@ def build_report():
     )
 
     add_styled_table(
-        "BẢNG 2.18",
+        "BẢNG 2.22",
         "Cấu trúc bảng Container_Fleet_IoT (Đội xe container và cảm biến trên PostgreSQL)",
         ["Tên trường", "Kiểu dữ liệu", "Ràng buộc", "Mô tả ý nghĩa"],
         [
@@ -1954,7 +1927,7 @@ def build_report():
         ("RULE-07", "Vi xử lý (CPU) & Card đồ họa (GPU)", "Tỷ số phân급 hiệu năng CPU Tier / GPU Tier", "Tính toán độ nghẽn cổ chai (Bottleneck %) ở 3 độ phân giải 1080p, 2K, 4K. Nếu chênh lệch quá lớn (VD: Core i3 đi kèm RTX 4080) -> Phát cảnh báo vàng khuyến nghị nâng cấp.")
     ]
     add_styled_table(
-        "BẢNG 2.19",
+        "BẢNG 2.23",
         "Ma trận 7 quy tắc kiểm tra xung đột phần cứng trong công cụ Build PC",
         rule_headers,
         rule_rows,
@@ -2014,6 +1987,39 @@ def build_report():
     # =========================================================================
     # CHƯƠNG 3. CÀI ĐẶT THỬ NGHIỆM, KẾT QUẢ VÀ ĐÁNH GIÁ
     # =========================================================================
+    add_h3("2.5.3. Ma trận truy vết 18 Quy định nghiệp vụ (Traceability Matrix)")
+    add_body(
+        "Nhằm đảm bảo 100% các quy định nghiệp vụ đều được hiện thực hóa đầy đủ trong mã nguồn và kiểm thử nghiêm ngặt, "
+        "Bảng 2.23 biểu diễn Ma trận truy vết kết nối giữa Quy định nghiệp vụ (Business Rules), Ca sử dụng (Use Case), "
+        "Lớp điều khiển/dịch vụ xử lý (Service Layer), Bảng CSDL lưu trữ, Màn hình giao diện và Mã kịch bản kiểm thử (Test Case):"
+    )
+    trace_headers = ["Mã BR", "Mã Use Case", "Lớp xử lý (Service)", "Bảng CSDL lưu trữ", "Giao diện UI", "Test Case"]
+    trace_rows = [
+        ("BR-01, BR-02", "UC-01, UC-10", "AuthController, CustomUserDetailsService", "users", "frm_DangNhap, frm_DangKy", "TC-01, TC-02"),
+        ("BR-03", "UC-02, UC-03", "ProductService, HardwareSpecService", "products, product_hardware_specs", "frm_ChiTietSP, frm_BuildPC", "TC-04, TC-07"),
+        ("BR-04, BR-05", "UC-04", "CartService, CouponService", "products, coupons", "frm_GioHang", "TC-05, TC-06"),
+        ("BR-06, BR-07", "UC-05", "OrderService (@Transactional), InventoryService", "orders, order_items, inventory", "frm_ThanhToan, frm_DonHang", "TC-08, TC-09"),
+        ("BR-08", "UC-06", "ReviewService, OrderRepository", "product_reviews, orders", "frm_ChiTietSP", "TC-10"),
+        ("BR-09 – BR-13", "UC-03", "PCCompatibilityEngine, GeminiAIService", "product_hardware_specs, pc_builds", "frm_BuildPC, frm_BaoGiaPC", "TC-11, TC-12"),
+        ("BR-14, BR-15", "UC-08", "WarehouseService, InventoryAllocationService", "warehouses, warehouse_inventory", "frm_AdminKho, frm_DieuChuyen", "TC-13, TC-14"),
+        ("BR-16", "UC-05", "VNPayService, MoMoService", "orders, payment_transactions", "frm_ThanhToanVNPay", "TC-08"),
+        ("BR-17, BR-18", "UC-09", "IoTTelemetryHandler, PostGISSpatialService", "iot_devices, iot_telemetry (PostGIS)", "frm_WebGIS_Leaflet", "TC-15")
+    ]
+    add_styled_table("BẢNG 2.24", "Ma trận truy vết 18 Quy định nghiệp vụ (Traceability Matrix)", trace_headers, trace_rows, [2.5, 2.5, 4.0, 3.5, 2.8, 1.8], "Sinh viên lập ma trận truy vết kỹ nghệ phần mềm")
+
+    add_h2("2.6. THIẾT KẾ ĐIỀU HƯỚNG MÀN HÌNH (SITE MAP)")
+    add_body(
+        "Sơ đồ 2.22 biểu diễn cấu trúc điều hướng toàn diện giữa các trang giao diện người dùng (Form Site Map) "
+        "từ Trang chủ công nghệ, Mua hàng, Giỏ hàng, Build PC, Quản trị Admin, Giám sát IoT GIS đến Trung tâm Dịch vụ Kỹ thuật:"
+    )
+    add_figure_or_diagram(
+        "23_so_do_dieu_huong_form_site_map.png",
+        "SƠ ĐỒ 2.22",
+        "Sơ đồ cấu trúc điều hướng màn hình hệ thống (Form Site Map & Navigation Architecture)",
+        "Sinh viên thiết kế trên công cụ Draw.io, lưu trữ tại /drawio/23_so_do_dieu_huong_form_site_map.drawio",
+        width_cm=15.5
+    )
+
     add_chapter_title("CHƯƠNG 3. CÀI ĐẶT THỬ NGHIỆM, KẾT QUẢ VÀ ĐÁNH GIÁ")
 
     add_h2("3.1. MÔI TRƯỜNG CÀI ĐẶT")

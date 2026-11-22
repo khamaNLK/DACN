@@ -1,0 +1,50 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" version="24.0.0" type="device">
+  <diagram id="diag_Sơ_đồ_2.1:_Sơ_đồ_Ngữ_cảnh_Hệ_thống_TechStore" name="Sơ đồ 2.1: Sơ đồ Ngữ cảnh Hệ thống TechStore">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="10" value="0.0&#10;HỆ THỐNG THƯƠNG MẠI ĐIỆN TỬ&#10;VÀ QUẢN LÝ KHO TECHSTORE" style="ellipse;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;" parent="1" vertex="1">
+          <mxGeometry x="460" y="260" width="240" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="20" value="KHÁCH HÀNG&#10;(Cá nhân / Doanh nghiệp)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="60" y="100" width="180" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="30" value="BAN QUẢN TRỊ &amp;&#10;THỦ KHO TECHSTORE" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="60" y="440" width="180" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="40" value="THIẾT BỊ VIỄN THÔNG IoT&#10;(ESP32 Container Sensors)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="920" y="100" width="180" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="50" value="ĐỐI TÁC THANH TOÁN &amp;&#10;VẬN CHUYỂN (VNPAY / GHN)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="920" y="440" width="180" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="101" value="Đăng ký, Giỏ hàng, Cấu hình PC, Thanh toán" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;" parent="1" edge="1" source="20" target="10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="102" value="Hóa đơn, Trạng thái đơn, Cảnh báo tương thích PC" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;" parent="1" edge="1" source="10" target="20">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="103" value="Nhập xuất kho, Duyệt đơn, Báo giá bảo hành" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;" parent="1" edge="1" source="30" target="10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="104" value="Báo cáo doanh thu, Tồn kho dưới ngưỡng, Thống kê" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;" parent="1" edge="1" source="10" target="30">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="105" value="Gói tin Telemetry: Nhiệt độ, Độ ẩm, Rung chấn, GPS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;" parent="1" edge="1" source="40" target="10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="106" value="Xác nhận kết nối, Cấu hình ngưỡng cảnh báo" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;" parent="1" edge="1" source="10" target="40">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="107" value="Yêu cầu tạo giao dịch thanh toán / Mã vận đơn" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;" parent="1" edge="1" source="10" target="50">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="108" value="IPN thanh toán thành công / Tọa độ bưu tá GHN" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;" parent="1" edge="1" source="50" target="10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

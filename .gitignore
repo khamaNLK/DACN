@@ -1,3 +1,4 @@
+# Build & Runtime
 target/
 node_modules/
 cloudflared
@@ -11,27 +12,51 @@ __pycache__/
 # Android build artifacts & signing keys
 android-app/build_out/
 android-app/*.jks
+android-app/*.idsig
 *.keystore
 
-# Temporary Word/PDF verification artifacts
+# Local helper scripts & one-off build tools (not needed on GitHub)
+*.py
+*.mjs
+push_to_github.sh
+start_public_live_web.sh
+package.json
+package-lock.json
+netlify.toml
+vercel.json
+render.yaml
+
+# Duplicate static export (published cleanly on gh-pages branch)
+deploy-web/
+deploy-web.zip
+
+# Local drafts, raw drawio/diagrams & temporary verification artifacts
+drawio/
+docs/diagrams/
+docs/screenshots/
+docs/minh_chung.html
+docs/logo_hunre.png
+docs/1250080079_*.docx
+docs/BAO_CAO_*
+docs/MINH_CHUNG_*
+1_DEMO_SQLSERVER_TRANSACTIONS.sql
+2_DEMO_POSTGRESQL_GIS_IOT.sql
+README_HUONG_DAN_DEMO_VA_CHAM_BAI.txt
+1250080079_NguyenLuKham_ĐC.docx
+1250080079_NguyenLuKham_BaoCaoTienDo_Tuan10.docx
+1250080079_NguyenLuKham_BaoCao_DACN.docx
+1250080079_NguyenLuKham_BaoCao_DACN_*.docx
+1250080079_NguyenLuKham_  In nộp về khoa.docx
+Báo cáo tiến độ lần 2.docx
+Huong dan trinh bay Báo cáo ĐACN_2026-2027.docx
+MINH_CHUNG_THUC_HIEN_DO_AN_CHUYEN_NGANH.docx
+HUONG_DAN_DEMO_TOAN_BO_CHUC_NANG.docx
 test_hf.docx
 test.pdf
-word_export.pdf
+word_export*.pdf
 final_verification.pdf
-test_hyperlink.docx
-test_hyperlink.pdf
-test_hyperlink_page-*.png
+test_hyperlink*
 page_preview-*.png
-pdf_pages.txt
-word_export_pages.txt
-final_pages.txt
-final_submit_pages.txt
-deploy-web.zip
-build_perfect_mapping.py
-calculate_exact_pages_from_word.py
+*.txt
+!src/**
 exact_pages.json
-update_h2.py
-update_insertion.py
-update_labels.py
-verify_and_map.py
-android-app/*.idsig

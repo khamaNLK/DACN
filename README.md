@@ -1,124 +1,79 @@
-# HỆ THỐNG THƯƠNG MẠI ĐIỆN TỬ BÁN LAPTOP, LINH KIỆN & QUẢN TRỊ ĐA KHO IOT TOÀN QUỐC (TECHSTORE)
+# TECHSTORE — HỆ THỐNG THƯƠNG MẠI ĐIỆN TỬ, AI BUILD PC, QUẢN TRỊ ERP ĐA KHO GIS & GIÁM SÁT IOT
 
-**TRƯỜNG ĐẠI HỌC TÀI NGUYÊN VÀ MÔI TRƯỜNG TP. HỒ CHÍ MINH**  
-**KHOA CÔNG NGHỆ THÔNG TIN - BỘ MÔN CÔNG NGHỆ PHẦN MỀM**  
+**TRƯỜNG ĐẠI HỌC TÀI NGUYÊN VÀ MÔI TRƯỜNG TP. HỒ CHÍ MINH (HCMUNRE)**  
+**KHOA CÔNG NGHỆ THÔNG TIN — BỘ MÔN CÔNG NGHỆ PHẦN MỀM**
 
-- **Đề tài:** Xây dựng ứng dụng bán laptop, thiết bị điện tử và phụ kiện điện tử
-- **Sinh viên thực hiện:** Nguyễn Lữ Khâm (MSSV: `1250080079`)
-- **Lớp:** `12_ĐH_CNPM1` - Khóa: `2023 - 2027`
+- **Đề tài:** Xây dựng ứng dụng bán Laptop, thiết bị điện tử và phụ kiện điện tử tích hợp AI Build PC, Quản trị Đa kho GIS & Giám sát Container IoT (**TechStore**)
+- **Sinh viên thực hiện:** Nguyễn Lữ Khâm — **MSSV:** `1250080079` — **Lớp:** `12_ĐH_CNPM1`
 - **Giảng viên hướng dẫn:** ThS. Nguyễn Thanh Truyền
-- **Tiến độ hoàn thành:** **HOÀN THÀNH TOÀN DIỆN TỪ TUẦN 1 ĐẾN TUẦN 15** (Bao gồm Toàn văn báo cáo tốt nghiệp, Slide thuyết trình bảo vệ HTML5, Postman Collection 2.1, 25 Test Cases và Hệ thống mã nguồn hoàn chỉnh)
 
 ---
 
-## 🌟 ĐẶC ĐIỂM NỔI BẬT CỦA HỆ THỐNG
+## TRUY CẬP NHANH & TÀI LIỆU BÁO CÁO
 
-1. **Phát triển hoàn toàn bằng ngôn ngữ Java (Spring Boot 3.3.4):**
-   - Kiến trúc phân tầng chuyên nghiệp: Controller - Service - DTO - Repository - Model.
-   - Biên dịch và vận hành ổn định trên Java 17 LTS đến Java 26.
-2. **Kiến trúc Cơ sở dữ liệu song song (Dual-Database Architecture):**
-   - **Microsoft SQL Server:** Quản lý giao dịch thương mại điện tử, tài khoản người dùng, đơn hàng, hóa đơn thanh toán và ma trận thông số phần cứng (`database/sqlserver_schema_and_data.sql`).
-   - **PostgreSQL & PostGIS:** Quản lý mạng lưới kho không gian địa lý WGS84, dữ liệu tọa độ định vị GPS container và lưu trữ chuỗi thời gian bản ghi cảm biến IoT (`database/postgresql_schema_and_data.sql`).
-   - **DataStore Tự Động Resilient:** Tích hợp engine dữ liệu bộ nhớ bền vững giúp ứng dụng khởi chạy demo và chấm thi ngay lập tức mà không phụ thuộc cài đặt máy chủ DB ngoài.
-3. **Triển khai đa người dùng (Multi-User Roles):**
-   - Hỗ trợ 4 nhóm vai trò người dùng: Khách Hàng (`ROLE_CUSTOMER`), Quản Trị Viên (`ROLE_ADMIN`), Quản Lý Kho Bãi (`ROLE_WAREHOUSE_MANAGER`), Điều Phối Viên Vận Tải (`ROLE_LOGISTICS`).
-   - Tích hợp thanh chuyển đổi nhanh vai trò demo ngay trên Topbar.
-4. **Giao diện tự động đáp ứng (Responsive Web Design):**
-   - Thiết kế chuẩn Mobile-First: Tối ưu từ điện thoại di động (iPhone/Android màn hình 375px), máy tính bảng (iPad 768px - 1024px) đến máy tính để bàn (Desktop 1920px+).
-   - Phong cách Cyber Tech Dark Theme hiện đại, trực quan, tải trang nhanh.
-5. **Công cụ tự xây dựng cấu hình PC (PC Builder) & Thuật toán cảnh báo xung đột:**
-   - Hỗ trợ chọn 8 nhóm linh kiện chính: CPU, Mainboard, RAM, GPU, SSD, Nguồn PSU, Case, Tản nhiệt.
-   - Thuật toán kiểm tra xung đột phần cứng tự động:
-     * Khớp Socket CPU vs Socket Mainboard (LGA1700, AM5, AM4).
-     * Khớp chuẩn RAM DDR4 vs DDR5.
-     * Khớp kích thước Bo mạch (ATX, Micro-ATX) với chuẩn hỗ trợ của Vỏ Case.
-     * Khớp chiều dài card VGA với khoang chứa tối đa của Vỏ Case.
-     * Tự động tính toán tổng công suất tiêu thụ điện TDP và kiểm tra công suất an toàn của nguồn PSU (kèm thanh đo Wattage Meter).
-6. **Tích hợp Trí Tuệ Nhân Tạo (AI):**
-   - **AI Tự Động Build PC:** Người dùng chỉ cần nhập ngân sách (ví dụ: 16 triệu, 25 triệu, 45 triệu) và mục đích sử dụng (Gaming AAA, Esports, Đồ họa Render 3D, Lập trình AI hay Văn phòng), AI tự động chọn bộ linh kiện tương thích 100%, tính toán số FPS trong game và xuất bài phân tích kỹ thuật!
-   - **AI Chatbot Virtual Assistant:** Cửa sổ trợ lý ảo AI nổi góc màn hình giải đáp thắc mắc phần cứng 24/7.
-7. **Phân hệ Mạng lưới Đa kho & Định vị Container IoT thời gian thực:**
-   - Bản đồ số GIS (Leaflet Maps) hiển thị vị trí 5 Kho Tổng: Hà Nội, Hải Phòng, Đà Nẵng, TP.HCM, Cần Thơ.
-   - Xe container di chuyển liên tỉnh trên bản đồ với tọa độ GPS thực tế.
-   - Cảm biến IoT gắn trên từng container hiển thị: Nhiệt độ (°C), Độ ẩm (%), Rung chấn (G-Force), Khóa chốt cửa.
-   - Bộ phát cảnh báo tự động khi quá nhiệt (> 34°C) hoặc va đập mạnh (> 2G), có nút mô phỏng sự cố để phục vụ kiểm thử và chấm bài.
-8. **Phân hệ Hàng Thanh Lý (Clearance / Outlet):**
-   - Chuyên mục thanh lý giảm sốc đến 50% với thông tin tình trạng minh bạch (Like New 99%, Hàng trưng bày, Trôi bảo hành) và thời hạn bảo hành cụ thể.
-9. **Tích hợp Cổng thanh toán điện tử trực tuyến (VNPay & MoMo):**
-   - Cổng VNPay Sandbox với mã hóa chữ ký số chuẩn RFC **HMAC-SHA512** và giao diện quét mã **VNPAY-QR**.
-   - Cổng MoMo Sandbox với chữ ký số **HMAC-SHA256**.
-   - Hỗ trợ thanh toán tiền mặt khi nhận hàng (COD).
+| Tài nguyên | Liên kết / Tệp tin |
+| :--- | :--- |
+| **WebApp Live 24/7 (GitHub Pages)** | https://khamanlk.github.io/DACN/ |
+| **Báo cáo Hoàn chỉnh (PDF — 108 trang)** | [`1250080079_NguyenLuKham_BaoCaoHoanChinh_DoAnChuyenNganh.pdf`](./1250080079_NguyenLuKham_BaoCaoHoanChinh_DoAnChuyenNganh.pdf) |
+| **Báo cáo Hoàn chỉnh (Word `.docx`)** | [`1250080079_NguyenLuKham_BaoCaoHoanChinh_DoAnChuyenNganh.docx`](./1250080079_NguyenLuKham_BaoCaoHoanChinh_DoAnChuyenNganh.docx) |
+| **Hướng dẫn Demo toàn bộ chức năng (PDF / MD)** | [`HUONG_DAN_DEMO_TOAN_BO_CHUC_NANG.pdf`](./HUONG_DAN_DEMO_TOAN_BO_CHUC_NANG.pdf) · [`HUONG_DAN_DEMO_TOAN_BO_CHUC_NANG.md`](./HUONG_DAN_DEMO_TOAN_BO_CHUC_NANG.md) |
+| **Ứng dụng Android Native (APK)** | [`android-app/TechStore-Android.apk`](./android-app/TechStore-Android.apk) |
+| **Bộ 11 File Mẫu Nhập Dữ Liệu (Excel / CSV / JSON)** | [`sample-import-files/`](./sample-import-files/) |
+| **Slide Thuyết trình Bảo vệ (HTML5)** | [`docs/SLIDE_THUYET_TRINH_BAO_VE.html`](./docs/SLIDE_THUYET_TRINH_BAO_VE.html) |
 
 ---
 
-## 🚀 HƯỚNG DẪN KHỞI CHẠY HỆ THỐNG
+## TÍNH NĂNG CỐT LÕI CỦA HỆ THỐNG
 
-### Yêu cầu môi trường:
-- Java JDK 17 trở lên (Hệ thống đã kiểm thử tương thích hoàn hảo trên Java 17 LTS và Java 26).
-- Apache Maven 3.8+.
+1. **Thương mại Điện tử Toàn diện & PWA Responsive (Sáng / Tối):**
+   - Danh mục Laptop, PC, Linh kiện, Hàng Thanh Lý (`Clearance`), Tìm kiếm Autocomplete, So sánh 2–3 sản phẩm, Danh sách Yêu thích (`Wishlist`), **Công cụ Tính Trả Góp 0% Lãi Suất**, Đánh giá xác thực (chặn trùng 1 lần/tài khoản/sản phẩm).
+   - Giỏ hàng đa kho (Giao hàng GHTK/GHN/Viettel Post hoặc Nhận tại Kho BOPIS miễn phí), **Chọn nhanh Voucher 1-Click**, Thanh toán **VNPAY-QR (HMAC-SHA512)** & **MoMo (HMAC-SHA256)** & **COD**, Xuất Hóa đơn VAT điện tử, Tra cứu Bảo hành theo Serial & Hủy đơn hoàn kho tự động.
+2. **Công cụ AI Build PC & 7 Quy tắc Kiểm tra Xung đột Phần cứng:**
+   - Tự động bắt lỗi Socket CPU–Mainboard, chuẩn RAM DDR4/DDR5, kích thước Form Factor Case–Mainboard, chiều dài VGA, tản nhiệt, công suất nguồn PSU (`TDP + 150W`) & độ nghẽn cổ chai Bottleneck.
+   - **AI Tự động Build PC theo ngân sách** kèm ước tính FPS game, xuất **Bảng báo giá A4 / PDF** và **Chatbot AI Tech Assistant 24/7**.
+3. **Bản đồ Đa Kho Web GIS Leaflet & Giám sát Đội xe Container IoT (Bảo mật RBAC 403):**
+   - Chỉ hiển thị và cho phép truy cập với vai trò có thẩm quyền (`ROLE_ADMIN`, `ROLE_WAREHOUSE_MANAGER`, `ROLE_LOGISTICS`); trả về `HTTP 403 Forbidden` đối với khách hàng.
+   - Bản đồ số 3 lớp hiển thị 5 Kho Tổng (`WH-HN`, `WH-HP`, `WH-DN`, `WH-HCM`, `WH-CT`) và 4 tuyến Container IoT với hạn mức cảnh báo thực tế tùy chỉnh động (`> 45°C`, `> 80% RH`, `> 3.5G`, khóa cửa điện tử).
+4. **Quản trị ERP Chuyên sâu, Nhập/Xuất File & Thể Hiện CSDL Song Song (Dual-DB):**
+   - **Nhập / Xuất File hàng loạt (`.xlsx`, `.csv` UTF-8 BOM, `.json`)** cho Mặt hàng, Danh mục (`dbo.Categories`) và Cập nhật tồn kho 5 miền kèm bảng xem trước (Preview) và bảo toàn khóa ngoại `FK_Products_Categories`.
+   - **Quản lý Số lượng Tồn kho 5 Miền**, **Khóa lạc quan `Version`**, **Đề xuất Nhập hàng Tự động (Smart Auto-PO 1-Click)**, **Sổ cái biến động (`dbo.Stock_Movements`)**, Quản lý Voucher CRUD, Quản lý Tài khoản & Phân quyền RBAC, Xuất Báo cáo Doanh thu Excel.
+   - **Trình duyệt Thể hiện CSDL trực tiếp (Dual-DB Inspector):** kiểm chứng bất biến `SQLServer.dbo.Products.TotalStock = SUM(PostgreSQL.warehouse_inventory.quantity)` đạt 100%, xem cấu trúc bảng/dữ liệu sống và câu lệnh SQL sinh tương ứng.
+5. **Ứng dụng Android Native (`TechStore-Android.apk`) & Kiến trúc Dual-Mode:**
+   - Tự động nhận diện máy chủ **Java Spring Boot** (`:8080` / LAN) hoặc vận hành độc lập 24/7 ở chế độ **Cloud WebApp** (GitHub Pages / PWA Offline-Ready).
 
-### Cách chạy ứng dụng:
-Mở Terminal tại thư mục gốc của dự án (`/Users/MAC/Downloads/DACN`) và chạy lệnh:
+---
+
+## HƯỚNG DẪN KHỞI CHẠY LOCAL (JAVA SPRING BOOT)
 
 ```bash
+# Yêu cầu: Java 17+ và Maven 3.8+
 mvn spring-boot:run
 ```
+Mở trình duyệt tại: **http://localhost:8080**
 
-Sau khi ứng dụng khởi động thành công, mở trình duyệt web và truy cập:
-👉 **http://localhost:8080**
-
----
-
-## 🔑 TÀI KHOẢN KIỂM THỬ DEMO
-
-Hệ thống đã tích hợp sẵn các tài khoản demo (hoặc dùng nút chuyển đổi vai trò trên Topbar):
-
-| Vai Trò (Role) | Tên Đăng Nhập | Mật Khẩu | Họ Tên | Quyền Hạn |
-| :--- | :--- | :--- | :--- | :--- |
-| **Khách Hàng (Customer)** | `khachhang` | `123456` | Nguyễn Lữ Khâm | Mua sắm, build PC, thanh lý, đặt hàng, trả tiền VNPay/MoMo |
-| **Quản Trị Viên (Admin)** | `admin` | `admin123` | Quản Trị Viên Hệ Thống | Xem Dashboard thống kê doanh thu, quản lý toàn bộ đơn hàng |
-| **Quản Lý Kho (Warehouse)** | `kho_hanoi` | `kho123` | Trần Đình Trọng | Quản lý kho Hà Nội, điều chuyển hàng giữa các kho |
-| **Điều Phối Viên (Logistics)** | `logistics_dn`| `logistics123`| Lê Văn Hùng | Giám sát xe container, theo dõi cảm biến IoT, xử lý sự cố |
+### Tài khoản Demo (RBAC)
+| Vai trò | Tài khoản | Mật khẩu |
+| :--- | :--- | :--- |
+| Khách hàng (`ROLE_CUSTOMER`) | `khachhang` | `123456` |
+| Quản trị viên ERP (`ROLE_ADMIN`) | `admin` | `admin123` |
+| Quản lý Kho Hà Nội (`ROLE_WAREHOUSE_MANAGER`) | `kho_hanoi` | `kho123` |
+| Điều phối Logistics (`ROLE_LOGISTICS`) | `logistics_dn` | `logistics123` |
 
 ---
 
-## 📂 CẤU TRÚC THƯ MỤC DỰ ÁN
+## CẤU TRÚC THƯ MỤC DỰ ÁN
 
-```
+```text
 DACN/
-├── pom.xml                                      # Cấu hình thư viện Maven (Spring Boot, mssql-jdbc, postgresql...)
-├── README.md                                    # Hướng dẫn chạy và giới thiệu tổng quan đồ án
-├── database/
-│   ├── sqlserver_schema_and_data.sql            # Script CSDL Microsoft SQL Server (Transactions, Orders, Users)
-│   ├── postgresql_schema_and_data.sql           # Script CSDL PostgreSQL & PostGIS (Spatial Logistics & IoT)
-│   └── DUAL_DATABASE_ARCHITECTURE.md            # Tài liệu kiến trúc phân tải Dual-Database
-├── docs/
-│   ├── BAO_CAO_TOAN_VAN_DO_AN_CHUYEN_NGANH.md   # BÁO CÁO TOÀN VĂN ĐỒ ÁN CHUYÊN NGÀNH TỐT NGHIỆP (TUẦN 1 - TUẦN 15)
-│   ├── SLIDE_THUYET_TRINH_BAO_VE.html           # BỘ SLIDE THUYẾT TRÌNH BẢO VỆ ĐỀ TÀI TƯƠNG TÁC (15 SLIDES HTML5)
-│   ├── POSTMAN_API_COLLECTION.json              # BỘ SƯU TẬP KIỂM THỬ RESTFUL API CHUẨN POSTMAN V2.1
-│   ├── KIEM_THU_PHAN_MEM_TEST_CASES.md          # 25 KỊCH BẢN KIỂM THỬ PHẦN MỀM (100% PASSED)
-│   ├── BAO_CAO_TIEN_DO_TUAN_1_DEN_10.md         # Báo cáo tiến độ phân kỳ từ Tuần 1 đến Tuần 10
-│   ├── API_DOCUMENTATION.md                     # Tài liệu đặc tả toàn bộ RESTful API
-│   └── HARDWARE_COMPATIBILITY_RULES.md          # Chi tiết thuật toán kiểm tra xung đột phần cứng & AI
-└── src/
-    └── main/
-        ├── java/com/dacn/techstore/
-        │   ├── TechStoreApplication.java        # Lớp khởi chạy Spring Boot
-        │   ├── config/                          # Cấu hình Web, CORS, Dual-Database
-        │   ├── model/                           # Thực thể dữ liệu (User, Product, Order, Warehouse, Container...)
-        │   ├── dto/                             # Data Transfer Objects (Auth, PCBuild, AI, Payment, IoT)
-        │   ├── repository/                      # Tầng lưu trữ DataStore
-        │   ├── service/                         # Logic nghiệp vụ (Auth, PCBuilder, AI, Warehouse, IoT, Payment...)
-        │   └── controller/                      # REST API Endpoints
-        └── resources/
-            ├── application.yml                  # Cấu hình cổng 8080, tham số DB và VNPay/MoMo
-            └── static/                          # Giao diện Frontend Responsive Web
-                ├── index.html                   # Giao diện chính Single Page Application
-                ├── css/style.css                # CSS Responsive Mobile First, Cyber Tech theme
-                └── js/
-                    ├── app.js                   # Điều hướng, giỏ hàng, catalog, voucher
-                    ├── pcbuilder.js             # Thuật toán tương thích phần cứng & AI Build PC
-                    ├── warehouse-map.js         # Bản đồ Leaflet GIS & Cảm biến IoT container
-                    ├── payment.js               # Cổng thanh toán VNPay & MoMo
-                    └── ai-chat.js               # Trợ lý ảo AI Chatbot
+├── 1250080079_NguyenLuKham_BaoCaoHoanChinh_DoAnChuyenNganh.pdf   # Báo cáo ĐACN hoàn chỉnh (PDF)
+├── 1250080079_NguyenLuKham_BaoCaoHoanChinh_DoAnChuyenNganh.docx  # Báo cáo ĐACN hoàn chỉnh (Word)
+├── HUONG_DAN_DEMO_TOAN_BO_CHUC_NANG.pdf                          # Hướng dẫn demo toàn bộ chức năng (PDF)
+├── HUONG_DAN_DEMO_TOAN_BO_CHUC_NANG.md                           # Hướng dẫn demo (Markdown)
+├── README.md                                                     # Tổng quan dự án
+├── pom.xml / Dockerfile / docker-compose.yml                     # Cấu hình build & triển khai
+├── src/                                                          # Mã nguồn Backend Spring Boot & Frontend PWA
+├── database/                                                     # Script SQL Server + PostgreSQL/PostGIS Dual-DB
+├── android-app/                                                  # Mã nguồn ứng dụng Android & TechStore-Android.apk
+├── sample-import-files/                                          # 11 file mẫu (.xlsx / .csv / .json) để nhập dữ liệu
+└── docs/                                                         # Tài liệu API, Quy tắc Build PC, Test Cases, Postman, Slide
 ```

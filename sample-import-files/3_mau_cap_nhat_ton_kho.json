@@ -1,0 +1,23 @@
+[
+  {
+    "ProductCode": "LAP-ASUS-G16",
+    "WarehouseCode": "WH-HCM",
+    "Quantity": 15,
+    "Mode": "ADD",
+    "Note": "Nhập bổ sung 15 máy về Kho Tổng Miền Nam từ hãng ASUS"
+  },
+  {
+    "ProductCode": "PC-TS-PRO-I50231",
+    "WarehouseCode": "WH-HN",
+    "Quantity": 20,
+    "Mode": "SET",
+    "Note": "Chốt số lượng kiểm kê định kỳ Kho Tổng Miền Bắc"
+  },
+  {
+    "ProductCode": "CPU-INT-13400F",
+    "WarehouseCode": "WH-DN",
+    "Quantity": 5,
+    "Mode": "SUBTRACT",
+    "Note": "Xuất kho nội bộ bảo hành đổi mới chi nhánh Đà Nẵng"
+  }
+]

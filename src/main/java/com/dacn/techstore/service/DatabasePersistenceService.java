@@ -1,6 +1,7 @@
 package com.dacn.techstore.service;
 
 import com.dacn.techstore.model.CartItem;
+import com.dacn.techstore.model.Category;
 import com.dacn.techstore.model.Container;
 import com.dacn.techstore.model.Order;
 import com.dacn.techstore.model.Product;
@@ -61,8 +62,27 @@ public class DatabasePersistenceService {
     }
 
     public synchronized void syncAllProductsToDatabases() {
-        // Sync to SQL Server dbo.Products
+        // Sync to SQL Server dbo.Categories & dbo.Products
         try (Connection conn = getSqlConnection()) {
+            // Sync Categories first to satisfy FK_Products_Categories
+            String catCheck = "SELECT COUNT(*) FROM dbo.Categories WHERE CategoryId = ?";
+            String catInsert = "INSERT INTO dbo.Categories (CategoryId, CategoryName, IconClass, DisplayOrder) VALUES (?, ?, ?, ?)";
+            try (PreparedStatement cc = conn.prepareStatement(catCheck);
+                 PreparedStatement ci = conn.prepareStatement(catInsert)) {
+                for (Category c : dataStore.getCategories().values()) {
+                    cc.setString(1, c.getCode());
+                    try (ResultSet rs = cc.executeQuery()) {
+                        if (!rs.next() || rs.getInt(1) == 0) {
+                            ci.setString(1, c.getCode());
+                            ci.setString(2, c.getName());
+                            ci.setString(3, c.getIconClass() != null ? c.getIconClass() : "fa-tags");
+                            ci.setInt(4, c.getDisplayOrder());
+                            ci.executeUpdate();
+                        }
+                    }
+                }
+            }
+
             String checkSql = "SELECT COUNT(*) FROM dbo.Products WHERE ProductId = ?";
             String insertSql = "INSERT INTO dbo.Products (ProductId, ProductCode, ProductName, CategoryId, BrandId, Price, OriginalPrice, Description, ImageUrl, TotalStock, IsClearance, CreatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, GETDATE())";
             String updateSql = "UPDATE dbo.Products SET TotalStock = ?, Price = ? WHERE ProductId = ?";
@@ -87,7 +107,7 @@ public class DatabasePersistenceService {
                                 brand = "TECHSTORE";
                             }
                             String cat = p.getCategory() != null ? p.getCategory().toUpperCase() : "LAPTOP";
-                            if (!cat.matches("LAPTOP|PC_DESKTOP|CPU|MAINBOARD|RAM|GPU|STORAGE|PSU|CASE|COOLER|MONITOR|ACCESSORY")) {
+                            if (!dataStore.getCategories().containsKey(cat)) {
                                 cat = "LAPTOP";
                             }
 

@@ -1,0 +1,4 @@
+﻿ProductCode,ProductName,CategoryId,BrandId,Price,OriginalPrice,WH-HN,WH-HP,WH-DN,WH-HCM,WH-CT,ReorderThreshold,Description
+NET-ASUS-AX86U,Router WiFi 6 Gaming ASUS RT-AX86U Pro,NETWORKING,ASUS,6490000,7290000,8,4,6,12,5,10,Router WiFi 6 chuẩn AX5700 băng tần kép chuyên dụng cho phòng Game & doanh nghiệp
+LAP-MSI-CYBORG15,"Laptop Gaming MSI Cyborg 15 A13VE (i7-13620H, RTX 4050, 16GB, 512GB)",LAPTOP,MSI,24990000,27990000,5,3,4,10,3,8,"Thiết kế khung máy trong suốt Cyberpunk độc đáo, màn hình 144Hz"
+CAM-LOGI-BRIO4K,Webcam Logitech Brio 4K Ultra HD Pro,WEBCAM_AUDIO,LOGITECH,4290000,4890000,6,2,4,10,2,6,"Webcam 4K HDR hỗ trợ RightLight 3, Windows Hello cho họp trực tuyến & Stream"

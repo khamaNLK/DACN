@@ -902,78 +902,324 @@
       </div>
     </section>
 
-    <!-- VIEW: ADMIN DASHBOARD (MULTI-ROLE) -->
+    <!-- VIEW: ADMIN DASHBOARD (MULTI-ROLE ERP) -->
     <section id="view-admin" class="view-section" style="display: none;">
-      <div class="section-header">
-        <h2 class="section-title"><i class="fa-solid fa-chart-line text-accent"></i> Bảng Điều Khiển <span>Quản Trị Viên & Điều Phối Toàn Quốc</span></h2>
-        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+      <div class="section-header" style="margin-bottom: 14px;">
+        <h2 class="section-title"><i class="fa-solid fa-chart-line text-accent"></i> Bảng Điều Khiển <span>Quản Trị ERP, Nhập/Xuất File & Tồn Kho Dual-DB</span></h2>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn-outline btn-sm" onclick="adminErp.exportFile('products', 'xlsx')"><i class="fa-solid fa-file-excel text-accent"></i> Xuất Excel Mặt Hàng</button>
+          <button class="btn btn-outline btn-sm" onclick="adminErp.exportFile('inventory', 'xlsx')"><i class="fa-solid fa-boxes-stacked text-primary"></i> Xuất Báo Cáo Tồn Kho</button>
           <button class="btn btn-warning btn-sm" onclick="app.syncDatabases()"><i class="fa-solid fa-arrows-rotate"></i> Đồng Bộ 2 CSDL (SQL Server ⇄ PostgreSQL)</button>
         </div>
       </div>
-      <div id="adminSyncResultPanel" style="display: none; background: rgba(245, 158, 11, 0.12); border: 1px solid #f59e0b; border-radius: var(--radius-md); padding: 15px; margin-bottom: 20px; font-size: 0.85rem;">
-        <!-- Injected via app.js -->
-      </div>
-      <div id="adminStatsGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 22px;">
-        <!-- Injected via JS -->
-      </div>
-      <!-- Executive Analytics Charts -->
-      <div id="adminChartsRow" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin-bottom: 25px;">
-        <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 18px;">
-          <h3 style="font-size: 0.98rem; margin-bottom: 12px; color: var(--text-main);"><i class="fa-solid fa-chart-column text-primary"></i> Tỷ Lệ Lấp Đầy 5 Kho Tổng Toàn Quốc (PostGIS)</h3>
-          <div style="height: 220px; position: relative;"><canvas id="warehouseOccupancyChart"></canvas></div>
-        </div>
-        <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 18px;">
-          <h3 style="font-size: 0.98rem; margin-bottom: 12px; color: var(--text-main);"><i class="fa-solid fa-chart-pie text-accent"></i> Cơ Cấu Danh Mục Sản Phẩm Tồn Kho</h3>
-          <div style="height: 220px; position: relative;"><canvas id="categoryInventoryChart"></canvas></div>
-        </div>
-      </div>
-      <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 20px; margin-bottom: 25px;">
-        <h3 style="margin-bottom: 14px;"><i class="fa-solid fa-list-check text-primary"></i> Quản Lý Đơn Hàng, Hóa Đơn VAT & Vận Đơn Bưu Cục</h3>
-        <div id="adminOrdersTableContainer" style="overflow-x: auto;">
-          <!-- Injected via JS -->
+
+      <!-- RBAC Guard Banner for Unauthorized Roles -->
+      <div id="adminAccessDeniedBox" style="display: none; background: var(--bg-card); border: 1.5px solid #ef4444; border-radius: var(--radius-md); padding: 28px; text-align: center; margin-bottom: 20px;">
+        <i class="fa-solid fa-shield-halved" style="font-size: 2.5rem; color: #ef4444; margin-bottom: 10px;"></i>
+        <h3 style="color: #dc2626; margin-bottom: 8px;">Khu Vực Quản Trị ERP Nội Bộ (Yêu Cầu Phân Quyền RBAC)</h3>
+        <p style="color: var(--text-muted); font-size: 0.88rem; max-width: 620px; margin: 0 auto 16px auto;">
+          Phân hệ quản trị Danh mục, Nhập/Xuất File Excel/CSV, Điều chỉnh Tồn kho 5 Miền và Trình duyệt CSDL Dual-DB chỉ dành cho tài khoản <strong>Admin</strong>, <strong>Quản lý Kho</strong> hoặc <strong>Điều phối Logistics</strong>.
+        </p>
+        <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+          <button class="btn btn-primary btn-sm" onclick="app.switchDemoRole('ROLE_ADMIN'); app.loadAdminDashboard();"><i class="fa-solid fa-user-shield"></i> Đăng nhập nhanh Admin</button>
+          <button class="btn btn-outline btn-sm" onclick="app.switchDemoRole('ROLE_WAREHOUSE_MANAGER'); app.loadAdminDashboard();"><i class="fa-solid fa-warehouse"></i> Đăng nhập Quản Lý Kho</button>
         </div>
       </div>
 
-      <!-- Admin ERP Product & Inventory Management -->
-      <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 20px; margin-bottom: 25px;">
-        <h3 style="margin-bottom: 12px;"><i class="fa-solid fa-boxes-packing text-accent"></i> Quản Trị Sản Phẩm, Điều Chỉnh Giá Bán & Nhập Hàng Đa Kho (ERP)</h3>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 12px;">
-          <input type="text" id="adminProdCode" class="search-input" style="border-radius: 6px; padding: 7px 10px; font-size: 0.82rem;" placeholder="Mã SKU (VD: LAP-ASUS-G18)">
-          <input type="text" id="adminProdName" class="search-input" style="border-radius: 6px; padding: 7px 10px; font-size: 0.82rem;" placeholder="Tên sản phẩm / Linh kiện mới">
-          <select id="adminProdCat" class="role-select" style="padding: 7px 10px;">
-            <option value="LAPTOP">LAPTOP</option>
-            <option value="PC_DESKTOP">PC_DESKTOP</option>
-            <option value="MONITOR">MONITOR</option>
-            <option value="GPU">GPU (VGA)</option>
-            <option value="CPU">CPU</option>
-            <option value="MAINBOARD">MAINBOARD</option>
-            <option value="RAM">RAM</option>
-            <option value="STORAGE">STORAGE (SSD)</option>
-            <option value="ACCESSORY">ACCESSORY</option>
-          </select>
-          <input type="text" id="adminProdBrand" class="search-input" style="border-radius: 6px; padding: 7px 10px; font-size: 0.82rem;" placeholder="Thương hiệu (VD: ASUS)">
-          <input type="number" id="adminProdPrice" class="search-input" style="border-radius: 6px; padding: 7px 10px; font-size: 0.82rem;" placeholder="Giá bán (VNĐ)">
-          <input type="number" id="adminProdStock" class="search-input" style="border-radius: 6px; padding: 7px 10px; font-size: 0.82rem;" placeholder="Tổng số lượng nhập">
+      <!-- Authorized Admin ERP Workspace -->
+      <div id="adminAuthorizedWorkspace">
+        <!-- Admin Sub-Tabs Navigation -->
+        <div class="admin-subtabs" id="adminSubTabsNav">
+          <button class="admin-subtab-btn active" data-tab="overview" onclick="adminErp.switchTab('overview')">
+            <i class="fa-solid fa-gauge-high"></i> Tổng Quan & Đơn Hàng
+          </button>
+          <button class="admin-subtab-btn" data-tab="import-export" onclick="adminErp.switchTab('import-export')">
+            <i class="fa-solid fa-file-import"></i> Nhập/Xuất File & Danh Mục
+          </button>
+          <button class="admin-subtab-btn" data-tab="inventory" onclick="adminErp.switchTab('inventory')">
+            <i class="fa-solid fa-boxes-stacked"></i> Quản Lý Tồn Kho 5 Miền
+          </button>
+          <button class="admin-subtab-btn" data-tab="database" onclick="adminErp.switchTab('database')">
+            <i class="fa-solid fa-database"></i> Thể Hiện Cơ Sở Dữ Liệu (Dual-DB)
+          </button>
         </div>
-        <button class="btn btn-primary btn-sm" onclick="app.adminCreateOrUpdateProduct()">
-          <i class="fa-solid fa-plus-circle"></i> Lưu / Nhập Sản Phẩm Vào Hệ Thống 5 Kho
-        </button>
-      </div>
 
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;" class="repair-booking-grid">
-        <!-- Email Notification Logs -->
-        <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 20px;">
-          <h3 style="margin-bottom: 12px; font-size: 1rem;"><i class="fa-solid fa-envelope-circle-check text-accent"></i> Nhật Ký Gửi Email Tự Động (SMTP Notification Logs)</h3>
-          <div id="adminEmailLogsContainer" style="overflow-x: auto;">
+        <div id="adminSyncResultPanel" style="display: none; background: rgba(245, 158, 11, 0.12); border: 1px solid #f59e0b; border-radius: var(--radius-md); padding: 15px; margin-bottom: 20px; font-size: 0.85rem;">
+          <!-- Injected via app.js -->
+        </div>
+
+        <!-- TAB 1: OVERVIEW & ORDERS -->
+        <div id="adminTab-overview" class="admin-tab-pane">
+          <div id="adminStatsGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 22px;">
             <!-- Injected via JS -->
+          </div>
+          <!-- Executive Analytics Charts -->
+          <div id="adminChartsRow" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin-bottom: 25px;">
+            <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 18px;">
+              <h3 style="font-size: 0.98rem; margin-bottom: 12px; color: var(--text-main);"><i class="fa-solid fa-chart-column text-primary"></i> Tỷ Lệ Lấp Đầy 5 Kho Tổng Toàn Quốc (PostGIS)</h3>
+              <div style="height: 220px; position: relative;"><canvas id="warehouseOccupancyChart"></canvas></div>
+            </div>
+            <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 18px;">
+              <h3 style="font-size: 0.98rem; margin-bottom: 12px; color: var(--text-main);"><i class="fa-solid fa-chart-pie text-accent"></i> Cơ Cấu Danh Mục Sản Phẩm Tồn Kho</h3>
+              <div style="height: 220px; position: relative;"><canvas id="categoryInventoryChart"></canvas></div>
+            </div>
+          </div>
+          <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 20px; margin-bottom: 25px;">
+            <h3 style="margin-bottom: 14px;"><i class="fa-solid fa-list-check text-primary"></i> Quản Lý Đơn Hàng, Hóa Đơn VAT & Vận Đơn Bưu Cục</h3>
+            <div id="adminOrdersTableContainer" style="overflow-x: auto;">
+              <!-- Injected via JS -->
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;" class="repair-booking-grid">
+            <!-- Email Notification Logs -->
+            <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 20px;">
+              <h3 style="margin-bottom: 12px; font-size: 1rem;"><i class="fa-solid fa-envelope-circle-check text-accent"></i> Nhật Ký Gửi Email Tự Động (SMTP Notification Logs)</h3>
+              <div id="adminEmailLogsContainer" style="overflow-x: auto;">
+                <!-- Injected via JS -->
+              </div>
+            </div>
+            <!-- Repair Service Tickets -->
+            <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 20px;">
+              <h3 style="margin-bottom: 12px; font-size: 1rem;"><i class="fa-solid fa-screwdriver-wrench text-warning"></i> Quản Lý Phiếu Dịch Vụ Sửa Chữa & Bảo Trì</h3>
+              <div id="adminRepairTicketsContainer" style="overflow-x: auto;">
+                <!-- Injected via JS -->
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- Repair Service Tickets -->
-        <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 20px;">
-          <h3 style="margin-bottom: 12px; font-size: 1rem;"><i class="fa-solid fa-screwdriver-wrench text-warning"></i> Quản Lý Phiếu Dịch Vụ Sửa Chữa & Bảo Trì</h3>
-          <div id="adminRepairTicketsContainer" style="overflow-x: auto;">
-            <!-- Injected via JS -->
+        <!-- TAB 2: IMPORT / EXPORT FILE & CATEGORY MANAGEMENT -->
+        <div id="adminTab-import-export" class="admin-tab-pane" style="display: none;">
+          <!-- A. Bulk File Import & Export Hub -->
+          <div class="erp-panel-grid" style="margin-bottom: 22px;">
+            <!-- Left: Import File -->
+            <div class="erp-card">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+                <h3 style="font-size: 1.02rem; margin: 0;"><i class="fa-solid fa-file-import text-primary"></i> Nhập Dữ Liệu Hàng Loạt Từ File (.xlsx / .csv / .json)</h3>
+                <span class="role-badge-pill" style="background: #e0f2fe; color: #0369a1; font-size: 0.72rem;">Tự động kiểm tra FK & Phân bổ 5 Kho</span>
+              </div>
+
+              <div style="margin-bottom: 12px;">
+                <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 6px;">1. Chọn phân hệ dữ liệu cần nhập:</label>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <label class="erp-radio-chip">
+                    <input type="radio" name="erpImportTarget" value="products" checked onchange="adminErp.onImportTargetChange()">
+                    <span><i class="fa-solid fa-laptop"></i> Mặt hàng (Products + 5 Kho)</span>
+                  </label>
+                  <label class="erp-radio-chip">
+                    <input type="radio" name="erpImportTarget" value="categories" onchange="adminErp.onImportTargetChange()">
+                    <span><i class="fa-solid fa-layer-group"></i> Danh mục (Categories)</span>
+                  </label>
+                  <label class="erp-radio-chip">
+                    <input type="radio" name="erpImportTarget" value="stock" onchange="adminErp.onImportTargetChange()">
+                    <span><i class="fa-solid fa-warehouse"></i> Cập nhật Tồn kho (Inventory)</span>
+                  </label>
+                </div>
+              </div>
+
+              <div style="margin-bottom: 12px;">
+                <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 6px;">2. Tải file mẫu chuẩn (hoặc dùng file Excel/CSV riêng của bạn):</label>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="adminErp.downloadTemplate('products', 'xlsx')"><i class="fa-solid fa-download text-primary"></i> Mẫu Mặt Hàng (.xlsx)</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="adminErp.downloadTemplate('products', 'csv')"><i class="fa-solid fa-file-csv text-accent"></i> Mẫu Mặt Hàng (.csv)</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="adminErp.downloadTemplate('categories', 'csv')"><i class="fa-solid fa-layer-group text-warning"></i> Mẫu Danh Mục (.csv)</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="adminErp.downloadTemplate('stock', 'csv')"><i class="fa-solid fa-boxes-stacked text-primary"></i> Mẫu Tồn Kho (.csv)</button>
+                </div>
+              </div>
+
+              <div class="erp-dropzone" id="erpFileDropzone" onclick="document.getElementById('erpImportFileInput').click()">
+                <input type="file" id="erpImportFileInput" accept=".xlsx,.xls,.csv,.json" style="display: none;" onchange="adminErp.handleFileSelected(event)">
+                <i class="fa-solid fa-cloud-arrow-up" style="font-size: 2rem; color: #0284c7; margin-bottom: 6px;"></i>
+                <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main);">Nhấn để chọn file hoặc kéo thả file Excel (.xlsx), CSV (.csv), JSON vào đây</div>
+                <small id="erpSelectedFileHint" style="color: var(--text-muted);">Hỗ trợ tiêu đề tiếng Việt & tiếng Anh (ProductCode / MaSKU, ProductName / TenSanPham, WH-HN..WH-CT...)</small>
+              </div>
+
+              <!-- Preview & Execute Area -->
+              <div id="erpImportPreviewBox" style="display: none; margin-top: 14px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
+                  <strong id="erpPreviewTitle" style="font-size: 0.86rem; color: #0369a1;"></strong>
+                  <div style="display: flex; gap: 8px;">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="adminErp.clearImportPreview()">Hủy chọn</button>
+                    <button type="button" id="erpConfirmImportBtn" class="btn btn-primary btn-sm" onclick="adminErp.executeImport()">
+                      <i class="fa-solid fa-database"></i> Xác Nhận Nhập Vào CSDL
+                    </button>
+                  </div>
+                </div>
+                <div id="erpPreviewTableWrap" style="overflow-x: auto; max-height: 220px; border: 1px solid var(--border-color); border-radius: 8px;"></div>
+              </div>
+
+              <div id="erpImportResultBanner" style="display: none; margin-top: 12px; padding: 12px; border-radius: 8px; font-size: 0.82rem;"></div>
+            </div>
+
+            <!-- Right: Export Center -->
+            <div class="erp-card">
+              <h3 style="font-size: 1.02rem; margin: 0 0 12px 0;"><i class="fa-solid fa-file-export text-accent"></i> Trung Tâm Xuất File Dữ Liệu (Excel / CSV / JSON)</h3>
+              <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 14px;">
+                Xuất toàn bộ dữ liệu trực tiếp từ hệ thống (chuẩn mã hóa <strong>UTF-8 BOM</strong> hiển thị tiếng Việt có dấu hoàn hảo trên Microsoft Excel & Google Sheets).
+              </p>
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div class="erp-export-row">
+                  <div>
+                    <strong><i class="fa-solid fa-laptop text-primary"></i> Danh Sách Toàn Bộ Mặt Hàng + Tồn 5 Kho</strong>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">Gồm SKU, Tên SP, Danh mục, Giá bán, Giá gốc, Tồn kho từng kho (WH-HN..WH-CT), Ngưỡng cảnh báo, Version.</div>
+                  </div>
+                  <div style="display: flex; gap: 6px; flex-shrink: 0;">
+                    <button class="btn btn-primary btn-sm" onclick="adminErp.exportFile('products', 'xlsx')"><i class="fa-solid fa-file-excel"></i> .XLSX</button>
+                    <button class="btn btn-outline btn-sm" onclick="adminErp.exportFile('products', 'csv')"><i class="fa-solid fa-file-csv"></i> .CSV</button>
+                    <button class="btn btn-outline btn-sm" onclick="adminErp.exportFile('products', 'json')"><i class="fa-solid fa-code"></i> .JSON</button>
+                  </div>
+                </div>
+
+                <div class="erp-export-row">
+                  <div>
+                    <strong><i class="fa-solid fa-layer-group text-warning"></i> Danh Mục Mặt Hàng (dbo.Categories)</strong>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">Gồm Mã danh mục, Tên, Icon, Thứ tự hiển thị, Số lượng SKU, Tổng tồn & Tổng giá trị kho.</div>
+                  </div>
+                  <div style="display: flex; gap: 6px; flex-shrink: 0;">
+                    <button class="btn btn-primary btn-sm" onclick="adminErp.exportFile('categories', 'xlsx')"><i class="fa-solid fa-file-excel"></i> .XLSX</button>
+                    <button class="btn btn-outline btn-sm" onclick="adminErp.exportFile('categories', 'csv')"><i class="fa-solid fa-file-csv"></i> .CSV</button>
+                    <button class="btn btn-outline btn-sm" onclick="adminErp.exportFile('categories', 'json')"><i class="fa-solid fa-code"></i> .JSON</button>
+                  </div>
+                </div>
+
+                <div class="erp-export-row">
+                  <div>
+                    <strong><i class="fa-solid fa-boxes-stacked text-accent"></i> Báo Cáo Tồn Kho Phân Tán 5 Miền (PostGIS)</strong>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">Chi tiết tồn kho từng Hub, trạng thái Sắp hết/Hết hàng, tổng giá trị tồn kho thực tế.</div>
+                  </div>
+                  <div style="display: flex; gap: 6px; flex-shrink: 0;">
+                    <button class="btn btn-primary btn-sm" onclick="adminErp.exportFile('inventory', 'xlsx')"><i class="fa-solid fa-file-excel"></i> .XLSX</button>
+                    <button class="btn btn-outline btn-sm" onclick="adminErp.exportFile('inventory', 'csv')"><i class="fa-solid fa-file-csv"></i> .CSV</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- B. Category CRUD Management -->
+          <div class="erp-card" style="margin-bottom: 22px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+              <h3 style="font-size: 1.02rem; margin: 0;"><i class="fa-solid fa-layer-group text-warning"></i> Quản Lý Danh Mục Mặt Hàng (Bảng <code>dbo.Categories</code>)</h3>
+              <small style="color: var(--text-muted);">Ràng buộc khóa ngoại: không cho xóa danh mục đang còn sản phẩm trong <code>dbo.Products</code></small>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 12px;">
+              <input type="text" id="catCodeInput" class="search-input" style="border-radius: 6px; padding: 7px 10px; font-size: 0.82rem; text-transform: uppercase;" placeholder="Mã danh mục (VD: NETWORKING)">
+              <input type="text" id="catNameInput" class="search-input" style="border-radius: 6px; padding: 7px 10px; font-size: 0.82rem;" placeholder="Tên danh mục (VD: Thiết Bị Mạng)">
+              <input type="text" id="catDescInput" class="search-input" style="border-radius: 6px; padding: 7px 10px; font-size: 0.82rem;" placeholder="Mô tả nhóm sản phẩm">
+              <select id="catIconSelect" class="role-select" style="padding: 7px 10px;">
+                <option value="fa-tags">Icon: Nhãn (fa-tags)</option>
+                <option value="fa-laptop">Icon: Laptop (fa-laptop)</option>
+                <option value="fa-desktop">Icon: PC (fa-desktop)</option>
+                <option value="fa-microchip">Icon: Vi xử lý (fa-microchip)</option>
+                <option value="fa-wifi">Icon: Thiết bị mạng (fa-wifi)</option>
+                <option value="fa-headphones">Icon: Phụ kiện (fa-headphones)</option>
+                <option value="fa-camera">Icon: Camera / Webcam (fa-camera)</option>
+                <option value="fa-hard-drive">Icon: Lưu trữ (fa-hard-drive)</option>
+                <option value="fa-gamepad">Icon: Gaming (fa-gamepad)</option>
+              </select>
+              <button type="button" class="btn btn-primary btn-sm" onclick="adminErp.saveCategory()"><i class="fa-solid fa-plus-circle"></i> Lưu Danh Mục</button>
+            </div>
+            <div id="adminCategoriesTableWrap" style="overflow-x: auto;"></div>
+          </div>
+
+          <!-- C. Quick Single Product Create/Update -->
+          <div class="erp-card">
+            <h3 style="font-size: 1.02rem; margin: 0 0 12px 0;"><i class="fa-solid fa-boxes-packing text-accent"></i> Thêm Nhanh 1 Mặt Hàng Đơn Lẻ & Phân Bổ 5 Kho</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 12px;">
+              <input type="text" id="adminProdCode" class="search-input" style="border-radius: 6px; padding: 7px 10px; font-size: 0.82rem;" placeholder="Mã SKU (VD: LAP-ASUS-G18)">
+              <input type="text" id="adminProdName" class="search-input" style="border-radius: 6px; padding: 7px 10px; font-size: 0.82rem;" placeholder="Tên sản phẩm / Linh kiện mới">
+              <select id="adminProdCat" class="role-select" style="padding: 7px 10px;">
+                <option value="LAPTOP">LAPTOP</option>
+                <option value="PC_DESKTOP">PC_DESKTOP</option>
+                <option value="MONITOR">MONITOR</option>
+                <option value="GPU">GPU (VGA)</option>
+                <option value="CPU">CPU</option>
+                <option value="MAINBOARD">MAINBOARD</option>
+                <option value="RAM">RAM</option>
+                <option value="STORAGE">STORAGE (SSD)</option>
+                <option value="ACCESSORY">ACCESSORY</option>
+              </select>
+              <input type="text" id="adminProdBrand" class="search-input" style="border-radius: 6px; padding: 7px 10px; font-size: 0.82rem;" placeholder="Thương hiệu (VD: ASUS)">
+              <input type="number" id="adminProdPrice" class="search-input" style="border-radius: 6px; padding: 7px 10px; font-size: 0.82rem;" placeholder="Giá bán (VNĐ)">
+              <input type="number" id="adminProdStock" class="search-input" style="border-radius: 6px; padding: 7px 10px; font-size: 0.82rem;" placeholder="Tổng số lượng nhập">
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="app.adminCreateOrUpdateProduct()">
+              <i class="fa-solid fa-plus-circle"></i> Lưu / Nhập Sản Phẩm Vào Hệ Thống 5 Kho
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 3: INVENTORY STOCK QUANTITY MANAGEMENT -->
+        <div id="adminTab-inventory" class="admin-tab-pane" style="display: none;">
+          <div id="inventorySummaryCards" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 18px;"></div>
+
+          <div class="erp-card" style="margin-bottom: 22px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+              <div>
+                <h3 style="font-size: 1.02rem; margin: 0;"><i class="fa-solid fa-boxes-stacked text-primary"></i> Bảng Quản Lý Số Lượng Tồn Kho Theo 5 Miền (Live Multi-Warehouse Stock)</h3>
+                <small style="color: var(--text-muted);">Chỉnh sửa trực tiếp số lượng tại từng kho → Hệ thống tự tính <code>TotalStock = SUM(5 kho)</code>, tăng khóa lạc quan <code>Version</code> và ghi Sổ cái <code>dbo.Stock_Movements</code>.</small>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button class="btn btn-outline btn-sm" onclick="adminErp.switchTab('import-export')"><i class="fa-solid fa-file-import text-primary"></i> Nhập File Tồn Kho</button>
+                <button class="btn btn-primary btn-sm" onclick="adminErp.exportFile('inventory', 'xlsx')"><i class="fa-solid fa-file-excel"></i> Xuất Excel Tồn Kho</button>
+              </div>
+            </div>
+
+            <!-- Filter Bar -->
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
+              <input type="text" id="invSearchInput" class="search-input" style="flex: 1; min-width: 220px; border-radius: 6px; padding: 7px 12px; font-size: 0.84rem;" placeholder="Tìm kiếm mã SKU, tên sản phẩm, thương hiệu..." oninput="adminErp.loadInventory()">
+              <select id="invCategoryFilter" class="role-select" onchange="adminErp.loadInventory()">
+                <option value="ALL">Tất cả danh mục</option>
+              </select>
+              <select id="invStatusFilter" class="role-select" onchange="adminErp.loadInventory()">
+                <option value="ALL">Mọi trạng thái tồn</option>
+                <option value="IN_STOCK">Đủ hàng (In Stock)</option>
+                <option value="LOW_STOCK">Sắp hết hàng (≤ Ngưỡng)</option>
+                <option value="OUT_OF_STOCK">Hết hàng (= 0)</option>
+              </select>
+              <button class="btn btn-outline btn-sm" onclick="adminErp.loadInventory()"><i class="fa-solid fa-rotate"></i> Làm mới</button>
+            </div>
+
+            <div id="inventoryStockTableWrap" style="overflow-x: auto;"></div>
+          </div>
+
+          <!-- Stock Movements Audit Log -->
+          <div class="erp-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+              <h3 style="font-size: 1rem; margin: 0;"><i class="fa-solid fa-clock-rotate-left text-accent"></i> Sổ Cái Biến Động Tồn Kho (Bảng <code>dbo.Stock_Movements</code> / <code>inventory_audit_logs</code>)</h3>
+              <span class="role-badge-pill" style="background: #ecfdf5; color: #047857; font-size: 0.72rem;">Audit Trail Thời Gian Thực</span>
+            </div>
+            <div id="stockMovementsTableWrap" style="overflow-x: auto;"></div>
+          </div>
+        </div>
+
+        <!-- TAB 4: LIVE DATABASE REPRESENTATION (DUAL-DB INSPECTOR & ER) -->
+        <div id="adminTab-database" class="admin-tab-pane" style="display: none;">
+          <!-- Consistency Banner & ER Architecture -->
+          <div id="dbInvariantBanner" style="margin-bottom: 18px;"></div>
+
+          <div class="erp-card" style="margin-bottom: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+              <h3 style="font-size: 1.02rem; margin: 0;"><i class="fa-solid fa-diagram-project text-primary"></i> Mô Hình Thể Hiện Trong Cơ Sở Dữ Liệu Song Song (SQL Server OLTP ⇄ PostgreSQL / PostGIS)</h3>
+              <button class="btn btn-outline btn-sm" onclick="adminErp.loadDatabaseSchema()"><i class="fa-solid fa-rotate"></i> Làm Mới Ảnh Chụp CSDL</button>
+            </div>
+            <div id="dbErRelationshipsGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px;"></div>
+          </div>
+
+          <!-- Interactive Table Selector + Columns & Live Data Browser -->
+          <div class="erp-card" style="margin-bottom: 20px;">
+            <h3 style="font-size: 1.02rem; margin: 0 0 12px 0;"><i class="fa-solid fa-table text-accent"></i> Trình Duyệt Bảng & Dữ Liệu Thực Tế Trong CSDL (Live Schema & Rows Inspector)</h3>
+            <div id="dbTableTabsBar" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;"></div>
+            <div id="dbSelectedTableDetail"></div>
+          </div>
+
+          <!-- Auto-Generated SQL Statements Preview -->
+          <div class="erp-card">
+            <h3 style="font-size: 1rem; margin: 0 0 10px 0;"><i class="fa-solid fa-terminal text-warning"></i> Câu Lệnh SQL Thực Thi Tương Ứng (Live T-SQL & PostgreSQL Mapping)</h3>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 10px;">
+              Mọi thao tác thêm danh mục, nhập file Excel/CSV hoặc điều chỉnh số lượng tồn trên giao diện được ánh xạ trực tiếp sang các câu lệnh SQL bảo toàn ràng buộc (<code>MERGE</code>, <code>ON CONFLICT DO UPDATE</code>, <code>CHECK (quantity &gt;= 0)</code> và <code>Optimistic Locking</code>):
+            </p>
+            <div id="dbLiveSqlBox" style="display: flex; flex-direction: column; gap: 10px;"></div>
           </div>
         </div>
       </div>
@@ -1368,12 +1614,15 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <!-- Chart.js for Admin Analytics -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <!-- SheetJS for Native Excel (.xlsx) Import / Export (with built-in pure-JS CSV/JSON fallback) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
   <!-- Universal Dual-Mode Cloud API Engine (Auto-detects Spring Boot vs Cloud 24/7) -->
   <script src="js/cloud-api-engine.js"></script>
 
   <!-- Application Modules -->
   <script src="js/app.js"></script>
+  <script src="js/admin-erp.js"></script>
   <script src="js/pcbuilder.js"></script>
   <script src="js/warehouse-map.js"></script>
   <script src="js/payment.js"></script>

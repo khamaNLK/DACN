@@ -10,6 +10,7 @@
 -- 1. XÓA BẢNG CŨ NẾU ĐÃ TỒN TẠI (THEO THỨ TỰ RÀNG BUỘC)
 DROP TABLE IF EXISTS iot_sensor_logs CASCADE;
 DROP TABLE IF EXISTS container_fleet_iot CASCADE;
+DROP TABLE IF EXISTS inventory_audit_logs CASCADE;
 DROP TABLE IF EXISTS warehouse_inventory CASCADE;
 DROP TABLE IF EXISTS warehouses_gis CASCADE;
 
@@ -31,18 +32,38 @@ CREATE TABLE warehouses_gis (
 CREATE INDEX idx_warehouses_coords ON warehouses_gis(latitude, longitude);
 
 -- 3. BẢNG TỒN KHO PHÂN TÁN THEO 5 MIỀN (WAREHOUSE_INVENTORY)
+-- Bất biến Dual-DB: SUM(warehouse_inventory.quantity GROUP BY product_id) == SQLServer.dbo.Products.TotalStock
 CREATE TABLE warehouse_inventory (
     inventory_id SERIAL PRIMARY KEY,
     warehouse_code VARCHAR(20) NOT NULL REFERENCES warehouses_gis(warehouse_code) ON DELETE CASCADE,
-    product_id VARCHAR(50) NOT NULL,
+    product_id VARCHAR(50) NOT NULL, -- Cross-DB Logical FK -> SQLServer.dbo.Products(ProductId)
     quantity INTEGER NOT NULL CHECK (quantity >= 0),
-    reorder_threshold INTEGER DEFAULT 5,
+    reorder_threshold INTEGER DEFAULT 10 CHECK (reorder_threshold >= 0),
+    version INTEGER NOT NULL DEFAULT 1, -- Optimistic Locking chống Race Condition
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT uq_wh_product UNIQUE (warehouse_code, product_id)
 );
 
 CREATE INDEX idx_wh_inv_product ON warehouse_inventory(product_id);
 CREATE INDEX idx_wh_inv_wh ON warehouse_inventory(warehouse_code);
+CREATE INDEX idx_wh_inv_low_stock ON warehouse_inventory(quantity, reorder_threshold);
+
+-- 3B. BẢNG NHẬT KÝ BIẾN ĐỘNG TỒN KHO PHÂN TÁN (INVENTORY_AUDIT_LOGS)
+CREATE TABLE inventory_audit_logs (
+    audit_id BIGSERIAL PRIMARY KEY,
+    warehouse_code VARCHAR(20) NOT NULL REFERENCES warehouses_gis(warehouse_code) ON DELETE CASCADE,
+    product_id VARCHAR(50) NOT NULL,
+    change_type VARCHAR(30) NOT NULL, -- IMPORT_FILE, RESTOCK, EXPORT_OUT, ADJUST_MANUAL, TRANSFER_IN, TRANSFER_OUT
+    qty_before INTEGER NOT NULL,
+    qty_delta INTEGER NOT NULL,
+    qty_after INTEGER NOT NULL CHECK (qty_after >= 0),
+    batch_ref VARCHAR(50) NULL,
+    performed_by VARCHAR(50) NOT NULL,
+    note TEXT NULL,
+    logged_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_inv_audit_product ON inventory_audit_logs(product_id, logged_at DESC);
 
 -- 4. BẢNG ĐỘI XE CONTAINER & GIÁM SÁT VIỄN THÔNG IOT (CONTAINER_FLEET_IOT)
 CREATE TABLE container_fleet_iot (

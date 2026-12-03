@@ -1,22 +1,23 @@
 /**
- * TechStore Progressive Web App Service Worker (v2.0)
- * Enables standalone PWA installation, fast caching, and offline app shell.
+ * TechStore Progressive Web App Service Worker (v4.0)
+ * Supports root hosting (localhost / Render / Netlify) AND subpath hosting (GitHub Pages /DACN/).
  */
-const CACHE_NAME = 'techstore-pwa-v3';
+const CACHE_NAME = 'techstore-pwa-v5';
 const CORE_ASSETS = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/css/style.css',
-  '/js/cloud-api-engine.js',
-  '/js/app.js',
-  '/js/pcbuilder.js',
-  '/js/warehouse-map.js',
-  '/js/payment.js',
-  '/js/ai-chat.js',
-  '/icons/icon.svg',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png'
+  './',
+  './index.html',
+  './manifest.json',
+  './css/style.css',
+  './js/cloud-api-engine.js',
+  './js/app.js',
+  './js/admin-erp.js',
+  './js/pcbuilder.js',
+  './js/warehouse-map.js',
+  './js/payment.js',
+  './js/ai-chat.js',
+  './icons/icon.svg',
+  './icons/icon-192.png',
+  './icons/icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -37,13 +38,9 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-
-  // Never cache API calls or non-GET requests
-  if (event.request.method !== 'GET' || url.pathname.startsWith('/api/')) {
+  if (event.request.method !== 'GET' || url.pathname.includes('/api/')) {
     return;
   }
-
-  // Network-first strategy for same-origin app assets so updates appear immediately
   if (url.origin === self.location.origin) {
     event.respondWith(
       fetch(event.request)
@@ -54,7 +51,7 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => caches.match(event.request).then((cached) => cached || caches.match('/index.html')))
+        .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
     );
   }
 });

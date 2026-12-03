@@ -10,9 +10,10 @@
  */
 (function () {
   const nativeFetch = window.fetch.bind(window);
-  const STORAGE_KEY = 'techstore_cloud_state_v3';
+  const STORAGE_KEY = 'techstore_cloud_state_v4';
   const API_BASE_KEY = 'techstore_api_base_url';
   const IOT_AUTHORIZED_ROLES = ['ROLE_ADMIN', 'ROLE_WAREHOUSE_MANAGER', 'ROLE_LOGISTICS'];
+  const WAREHOUSE_CODES = ['WH-HN', 'WH-HP', 'WH-DN', 'WH-HCM', 'WH-CT'];
 
   function evaluateContainerSensors(c, thresholds) {
     const t = thresholds || { maxTempCelsius: 45.0, minTempCelsius: 5.0, maxHumidityPercent: 80.0, maxShockGForce: 3.5 };
@@ -108,6 +109,7 @@
       id, code, name, category, brand, price, originalPrice, discountPercent,
       description, imageUrl, totalStock: exactTotal, isClearance: !!isClearance,
       clearance: !!isClearance, warehouseStock, rating: 4.9, reviewsCount: 2,
+      reorderThreshold: 10, version: 1,
       socket: null, ramType: null, formFactor: null, tdpWatt: 0, psuWattage: 0,
       vgaLengthMm: 0, caseMaxVgaLengthMm: 0, capacity: null,
       clearanceCondition: null, clearanceWarrantyMonths: 36, clearanceReason: null
@@ -295,12 +297,33 @@
       { id: 'RP-20261029-102', customerName: 'Nguyễn Thị Mai', phoneNumber: '0987654321', email: 'mai.nguyen@company.vn', deviceType: 'PC_DESKTOP', deviceBrandModel: 'PC Đồ Họa Core i7 12700 / RTX 3060', packageId: 'PKG-05', packageName: 'Sửa Chữa Mainboard Laptop / PC Mất Nguồn', estimatedCost: 550000, issueDescription: 'Máy bật không lên nguồn sau khi bị chập điện văn phòng.', receiveMethod: 'TAN_NOI', customerAddress: 'Số 45 Điện Biên Phủ, Phường Đa Kao, Quận 1, TP.HCM', appointmentDate: '29/10/2026', appointmentSlot: '14:00 - 16:00', status: 'DANG_SUA_CHUA', diagnosticResult: 'Phát hiện chập tụ 12V trên đường cấp nguồn CPU của Mainboard B660. Đang thay SMD.', assignedTechnician: 'KTV. Nguyễn Vũ Long', technicianNotes: 'Cần kiểm tra lại bộ nguồn trước khi cấp điện thử nghiệm.', createdAt: '29/10/2026 14:10', estimatedCompletion: '30/10/2026 10:00' }
     ];
 
+    const categories = [
+      { id: 'LAPTOP', code: 'LAPTOP', name: 'Laptop & MacBook', description: 'Máy tính xách tay Gaming, Đồ họa, Văn phòng chính hãng', iconClass: 'fa-laptop', displayOrder: 1, active: true, createdAt: '01/10/2026 08:00' },
+      { id: 'PC_DESKTOP', code: 'PC_DESKTOP', name: 'PC Văn Phòng & Đồng Bộ', description: 'Máy tính để bàn văn phòng, Workstation lắp ráp đồng bộ', iconClass: 'fa-desktop', displayOrder: 2, active: true, createdAt: '01/10/2026 08:00' },
+      { id: 'MONITOR', code: 'MONITOR', name: 'Màn Hình Máy Tính', description: 'Màn hình Gaming 180Hz-240Hz, đồ họa chuẩn màu IPS/OLED', iconClass: 'fa-display', displayOrder: 3, active: true, createdAt: '01/10/2026 08:00' },
+      { id: 'CPU', code: 'CPU', name: 'Bộ Vi Xử Lý (CPU)', description: 'Vi xử lý Intel Core Gen 12/13/14 & AMD Ryzen AM4/AM5', iconClass: 'fa-microchip', displayOrder: 4, active: true, createdAt: '01/10/2026 08:00' },
+      { id: 'MAINBOARD', code: 'MAINBOARD', name: 'Bo Mạch Chủ (Mainboard)', description: 'Bo mạch chủ chipset B760, Z790, B650 hỗ trợ DDR4/DDR5', iconClass: 'fa-chess-board', displayOrder: 5, active: true, createdAt: '01/10/2026 08:00' },
+      { id: 'RAM', code: 'RAM', name: 'Bộ Nhớ Trong (RAM)', description: 'Thanh nhớ DDR4 / DDR5 Bus cao cho PC & Workstation', iconClass: 'fa-memory', displayOrder: 6, active: true, createdAt: '01/10/2026 08:00' },
+      { id: 'GPU', code: 'GPU', name: 'Card Đồ Họa (VGA / GPU)', description: 'Card màn hình NVIDIA GeForce RTX 4000 & AMD Radeon RX', iconClass: 'fa-vr-cardboard', displayOrder: 7, active: true, createdAt: '01/10/2026 08:00' },
+      { id: 'STORAGE', code: 'STORAGE', name: 'Ổ Cứng SSD / HDD', description: 'Ổ cứng thể rắn NVMe PCIe Gen 4x4 tốc độ cao', iconClass: 'fa-hard-drive', displayOrder: 8, active: true, createdAt: '01/10/2026 08:00' },
+      { id: 'PSU', code: 'PSU', name: 'Nguồn Máy Tính (PSU)', description: 'Bộ nguồn chuẩn 80 Plus Bronze / Gold ATX 3.0', iconClass: 'fa-bolt', displayOrder: 9, active: true, createdAt: '01/10/2026 08:00' },
+      { id: 'CASE', code: 'CASE', name: 'Vỏ Máy Tính (Case)', description: 'Thùng máy Mid-Tower kính cường lực, hỗ trợ VGA dài', iconClass: 'fa-computer', displayOrder: 10, active: true, createdAt: '01/10/2026 08:00' },
+      { id: 'COOLER', code: 'COOLER', name: 'Tản Nhiệt Khí & Nước AIO', description: 'Tản nhiệt tháp khí & tản nhiệt nước AIO 240/360mm', iconClass: 'fa-fan', displayOrder: 11, active: true, createdAt: '01/10/2026 08:00' },
+      { id: 'ACCESSORY', code: 'ACCESSORY', name: 'Gaming Gear & Phụ Kiện', description: 'Chuột không dây, bàn phím cơ, tai nghe, thiết bị ngoại vi', iconClass: 'fa-headphones', displayOrder: 12, active: true, createdAt: '01/10/2026 08:00' }
+    ];
+
+    const stockMovements = [
+      { id: 'STK-20261201-001', productId: 'LAP-001', productCode: 'LAP-ASUS-G16', productName: 'Laptop Gaming ASUS ROG Strix G16 G614JVR', warehouseCode: 'WH-HCM', changeType: 'IMPORT_FILE', quantityBefore: 12, quantityChange: 13, quantityAfter: 25, referenceBatch: 'BATCH-INIT-2026', note: 'Nhập lô hàng đầu kỳ từ file Excel nhà phân phối ASUS VN', performedBy: 'admin', createdAt: '01/12/2026 08:30' },
+      { id: 'STK-20261202-002', productId: 'CPU-001', productCode: 'CPU-INT-13400F', productName: 'CPU Intel Core i5-13400F', warehouseCode: 'WH-HN', changeType: 'RESTOCK', quantityBefore: 20, quantityChange: 10, quantityAfter: 30, referenceBatch: 'RESTOCK-HN-1202', note: 'Bổ sung định mức tồn kho an toàn Kho Tổng Miền Bắc', performedBy: 'kho_hanoi', createdAt: '02/12/2026 14:15' },
+      { id: 'STK-20261203-003', productId: 'PC-TS-006', productCode: 'PC-TS-PRO-I50248', productName: 'PC TechStore WorkPro MT I50248', warehouseCode: 'WH-HCM', changeType: 'ORDER_DEDUCT', quantityBefore: 25, quantityChange: -1, quantityAfter: 24, referenceBatch: 'TS-20261110-002', note: 'Trừ tồn kho tự động theo đơn hàng #TS-20261110-002 (BOPIS)', performedBy: 'system', createdAt: '03/12/2026 10:05' }
+    ];
+
     const emailLogs = [
       { recipient: 'khamnguyen@techstore.vn', subject: '[TechStore] Xác nhận đơn hàng #TS-20261012-001 đã thanh toán VNPAY', status: 'DELIVERED (SMTP 250 OK)', orderCode: 'TS-20261012-001', sentAt: '12/10/2026 09:16' },
       { recipient: 'khamnguyen@techstore.vn', subject: '[TechStore] Hóa đơn điện tử VAT đơn hàng #TS-20261110-002', status: 'DELIVERED (SMTP 250 OK)', orderCode: 'TS-20261110-002', sentAt: '10/11/2026 14:32' }
     ];
 
-    return { users, warehouses, containers, iotThresholds, products, reviews, news, promotions, orders, repairPackages, repairTickets, emailLogs };
+    return { users, categories, warehouses, containers, iotThresholds, products, stockMovements, reviews, news, promotions, orders, repairPackages, repairTickets, emailLogs };
   }
 
   function loadState() {
@@ -331,6 +354,69 @@
       status,
       headers: { 'Content-Type': 'text/html; charset=utf-8' }
     });
+  }
+
+  function csvRes(csvText, filename) {
+    return new Response('\uFEFF' + csvText, {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': `attachment; filename="${filename}"`
+      }
+    });
+  }
+
+  function csvCell(v) {
+    if (v === null || v === undefined) return '';
+    const s = String(v).replace(/[\r\n]+/g, ' ');
+    return /[",;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function normCode(raw) {
+    return String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9_\-]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
+  }
+
+  function pickField(row, keys) {
+    if (!row || typeof row !== 'object') return '';
+    const entries = Object.entries(row);
+    for (const k of keys) {
+      const hit = entries.find(([ek, ev]) => ek && ek.trim().toLowerCase() === k.toLowerCase() && ev !== null && ev !== undefined && String(ev).trim() !== '');
+      if (hit) return String(hit[1]).trim();
+    }
+    return '';
+  }
+
+  function distribute5Wh(total) {
+    const safe = Math.max(0, Math.round(Number(total) || 0));
+    if (safe === 0) return { 'WH-HN': 0, 'WH-HP': 0, 'WH-DN': 0, 'WH-HCM': 0, 'WH-CT': 0 };
+    let hcm = Math.round(safe * 0.30);
+    const hn = Math.round(safe * 0.25);
+    const dn = Math.round(safe * 0.18);
+    const hp = Math.round(safe * 0.14);
+    const ct = Math.max(0, safe - hcm - hn - dn - hp);
+    hcm = Math.max(0, hcm + (safe - (hcm + hn + dn + hp + ct)));
+    return { 'WH-HN': hn, 'WH-HP': hp, 'WH-DN': dn, 'WH-HCM': hcm, 'WH-CT': ct };
+  }
+
+  function ensureProductStockStruct(p) {
+    if (!p.warehouseStock) p.warehouseStock = distribute5Wh(p.totalStock || 0);
+    WAREHOUSE_CODES.forEach(w => { if (typeof p.warehouseStock[w] !== 'number') p.warehouseStock[w] = 0; });
+    p.totalStock = WAREHOUSE_CODES.reduce((s, w) => s + (p.warehouseStock[w] || 0), 0);
+    if (!p.reorderThreshold) p.reorderThreshold = 10;
+    if (!p.version) p.version = 1;
+  }
+
+  function enrichCategories(state) {
+    if (!Array.isArray(state.categories)) state.categories = createInitialState().categories;
+    return state.categories
+      .slice()
+      .sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0) || a.code.localeCompare(b.code))
+      .map(c => {
+        const matched = state.products.filter(p => (p.category || '').toUpperCase() === c.code.toUpperCase());
+        const totalStock = matched.reduce((s, p) => s + (p.totalStock || 0), 0);
+        const totalInventoryValue = matched.reduce((s, p) => s + (p.totalStock || 0) * (p.price || 0), 0);
+        return Object.assign({}, c, { productCount: matched.length, totalStock, totalInventoryValue });
+      });
   }
 
   function fmtMoney(n) {
@@ -538,6 +624,394 @@
     }
 
     const state = loadState();
+    if (!Array.isArray(state.categories)) state.categories = createInitialState().categories;
+    if (!Array.isArray(state.stockMovements)) state.stockMovements = createInitialState().stockMovements;
+    const reqHeaders = options.headers || {};
+    const userRole = (reqHeaders['X-User-Role'] || reqHeaders['x-user-role'] || '').toUpperCase();
+    const isIotAllowed = IOT_AUTHORIZED_ROLES.includes(userRole);
+    const forbiddenIoT = () => jsonRes({
+      success: false,
+      error: 'FORBIDDEN_IOT_ACCESS',
+      message: 'Truy cập bị từ chối (403): Chức năng quản trị ERP, Kho bãi & Cảm biến IoT chỉ dành cho Admin, Quản lý Kho và Điều phối Logistics.'
+    }, 403);
+
+    // --- CATEGORIES CRUD & IMPORT/EXPORT ---
+    if (path === '/api/categories' && method === 'GET') {
+      return jsonRes(enrichCategories(state));
+    }
+    if (path === '/api/categories' && method === 'POST') {
+      if (!isIotAllowed) return forbiddenIoT();
+      const code = normCode(body.code || body.id);
+      const name = String(body.name || '').trim();
+      if (!code || !name) return jsonRes({ success: false, message: 'Mã danh mục và Tên danh mục không được để trống!' }, 400);
+      const existing = state.categories.find(c => c.code === code);
+      if (existing) {
+        existing.name = name;
+        if (body.description) existing.description = body.description.trim();
+        if (body.iconClass) existing.iconClass = body.iconClass.trim();
+        if (body.displayOrder) existing.displayOrder = Number(body.displayOrder) || existing.displayOrder;
+        saveState(state);
+        return jsonRes({ success: true, action: 'UPDATED', message: `Đã cập nhật danh mục [${code}] trong dbo.Categories!`, category: existing });
+      }
+      const cat = { id: code, code, name, description: (body.description || 'Danh mục thiết bị công nghệ TechStore').trim(), iconClass: (body.iconClass || 'fa-tags').trim(), displayOrder: Number(body.displayOrder) || (state.categories.length + 1), active: true, createdAt: nowStr() };
+      state.categories.push(cat);
+      saveState(state);
+      return jsonRes({ success: true, action: 'CREATED', message: `Đã thêm danh mục mới [${code} - ${name}] vào dbo.Categories!`, category: cat });
+    }
+    if (path === '/api/categories/import' && method === 'POST') {
+      if (!isIotAllowed) return forbiddenIoT();
+      const rows = Array.isArray(body.rows) ? body.rows : [];
+      if (!rows.length) return jsonRes({ success: false, message: 'File nhập không có dữ liệu!' }, 400);
+      let created = 0, updated = 0, skipped = 0;
+      const errors = [];
+      const batchId = 'IMP-CAT-' + (Date.now() % 100000);
+      rows.forEach((r, idx) => {
+        const code = normCode(pickField(r, ['code', 'categoryId', 'category_id', 'maDanhMuc', 'id']));
+        const name = pickField(r, ['name', 'categoryName', 'category_name', 'tenDanhMuc']);
+        if (!code || !name) { skipped++; errors.push(`Dòng ${idx + 2}: Thiếu Mã danh mục hoặc Tên danh mục.`); return; }
+        const desc = pickField(r, ['description', 'moTa']) || `Danh mục nhập từ file (${batchId})`;
+        const icon = pickField(r, ['iconClass', 'icon']) || 'fa-tags';
+        const order = parseInt(pickField(r, ['displayOrder', 'order', 'thuTu']), 10) || (state.categories.length + 1);
+        const ex = state.categories.find(c => c.code === code);
+        if (ex) { ex.name = name; ex.description = desc; ex.iconClass = icon; ex.displayOrder = order; updated++; }
+        else { state.categories.push({ id: code, code, name, description: desc, iconClass: icon, displayOrder: order, active: true, createdAt: nowStr() }); created++; }
+      });
+      saveState(state);
+      return jsonRes({ success: true, batchId, created, updated, skipped, totalProcessed: rows.length, errors, message: `Nhập file Danh mục hoàn tất [${batchId}]: Thêm mới ${created}, Cập nhật ${updated}, Bỏ qua ${skipped}.`, categories: enrichCategories(state) });
+    }
+    if (path === '/api/categories/export' && method === 'GET') {
+      if (!isIotAllowed) return forbiddenIoT();
+      const cats = enrichCategories(state);
+      const lines = ['CategoryId,CategoryName,IconClass,DisplayOrder,Description,ProductCount,TotalStock,TotalInventoryValueVND'];
+      cats.forEach(c => lines.push([c.code, c.name, c.iconClass, c.displayOrder, c.description, c.productCount, c.totalStock, Math.round(c.totalInventoryValue)].map(csvCell).join(',')));
+      return csvRes(lines.join('\n'), 'techstore_danh_muc.csv');
+    }
+    if (/^\/api\/categories\/[^/]+$/.test(path) && method === 'DELETE') {
+      if (!isIotAllowed) return forbiddenIoT();
+      const code = normCode(decodeURIComponent(path.split('/').pop()));
+      const idx = state.categories.findIndex(c => c.code === code);
+      if (idx < 0) return jsonRes({ success: false, message: `Không tìm thấy danh mục [${code}]!` }, 404);
+      const used = state.products.filter(p => (p.category || '').toUpperCase() === code).length;
+      if (used > 0) return jsonRes({ success: false, error: 'FK_CONSTRAINT_VIOLATION', message: `Ràng buộc khóa ngoại (FK_Products_Categories): Không thể xóa danh mục [${code}] vì vẫn còn ${used} sản phẩm đang tham chiếu trong dbo.Products!` }, 400);
+      state.categories.splice(idx, 1);
+      saveState(state);
+      return jsonRes({ success: true, message: `Đã xóa danh mục [${code}] khỏi dbo.Categories!` });
+    }
+
+    // --- PRODUCTS FILE IMPORT / EXPORT ---
+    if (path === '/api/products/import' && method === 'POST') {
+      if (!isIotAllowed) return forbiddenIoT();
+      const rows = Array.isArray(body.rows) ? body.rows : [];
+      if (!rows.length) return jsonRes({ success: false, message: 'File nhập sản phẩm không có dữ liệu!' }, 400);
+      let created = 0, updated = 0, skipped = 0, autoCreatedCategories = 0;
+      const errors = [];
+      const batchId = 'IMP-PRD-' + (Date.now() % 100000);
+      const actor = body.performedBy || userRole || 'admin';
+      const ts = nowStr();
+      rows.forEach((r, idx) => {
+        const code = pickField(r, ['code', 'productCode', 'sku', 'maSKU']);
+        const name = pickField(r, ['name', 'productName', 'tenSanPham']);
+        const rawCat = pickField(r, ['category', 'categoryId', 'danhMuc']) || 'ACCESSORY';
+        const brand = (pickField(r, ['brand', 'brandId', 'thuongHieu']) || 'TECHSTORE').toUpperCase();
+        const price = Number(String(pickField(r, ['price', 'giaBan']) || '0').replace(/[^0-9.\-]/g, '')) || 0;
+        const origPrice = Number(String(pickField(r, ['originalPrice', 'giaGoc']) || '0').replace(/[^0-9.\-]/g, '')) || 0;
+        const desc = pickField(r, ['description', 'moTa']);
+        const img = pickField(r, ['imageUrl', 'image', 'hinhAnh']);
+        const reorder = parseInt(pickField(r, ['reorderThreshold', 'nguongCanhBao']), 10) || 10;
+        if (!code || !name || price <= 0) { skipped++; errors.push(`Dòng ${idx + 2}: Thiếu Mã SKU, Tên sản phẩm hoặc Giá bán > 0.`); return; }
+        const catCode = normCode(rawCat) || 'ACCESSORY';
+        if (!state.categories.some(c => c.code === catCode)) {
+          state.categories.push({ id: catCode, code: catCode, name: catCode.replace(/_/g, ' '), description: `Danh mục tự động tạo khi nhập file (${batchId})`, iconClass: 'fa-tags', displayOrder: state.categories.length + 1, active: true, createdAt: ts });
+          autoCreatedCategories++;
+        }
+        const hasWhCols = WAREHOUSE_CODES.some(w => pickField(r, [w, w.replace('-', '_')]) !== '');
+        let ws;
+        if (hasWhCols) {
+          ws = {};
+          WAREHOUSE_CODES.forEach(w => { ws[w] = Math.max(0, parseInt(pickField(r, [w, w.replace('-', '_')]), 10) || 0); });
+        } else {
+          const tot = Math.max(0, parseInt(pickField(r, ['totalStock', 'stock', 'soLuong', 'tonKho']), 10) || 20);
+          ws = distribute5Wh(tot);
+        }
+        const computedTotal = WAREHOUSE_CODES.reduce((s, w) => s + (ws[w] || 0), 0);
+        const ex = state.products.find(p => (p.code || '').toUpperCase() === code.toUpperCase() || (p.id || '').toUpperCase() === code.toUpperCase());
+        if (ex) {
+          const oldTotal = ex.totalStock || 0;
+          ex.name = name; ex.category = catCode; ex.brand = brand; ex.price = price;
+          ex.originalPrice = origPrice > price ? origPrice : Math.round(price * 1.12);
+          ex.discountPercent = ex.originalPrice > price ? Math.round(((ex.originalPrice - price) * 100) / ex.originalPrice) : 0;
+          if (desc) ex.description = desc;
+          if (img) ex.imageUrl = img;
+          ex.warehouseStock = ws; ex.totalStock = computedTotal;
+          ex.reorderThreshold = Math.max(1, reorder); ex.version = (ex.version || 1) + 1;
+          updated++;
+          state.stockMovements.unshift({ id: 'STK-' + Math.random().toString(36).slice(2, 10).toUpperCase(), productId: ex.id, productCode: ex.code, productName: ex.name, warehouseCode: 'ALL_5_WH', changeType: 'IMPORT_FILE', quantityBefore: oldTotal, quantityChange: computedTotal - oldTotal, quantityAfter: computedTotal, referenceBatch: batchId, note: `Cập nhật sản phẩm & tồn kho từ file nhập (${batchId})`, performedBy: actor, createdAt: ts });
+        } else {
+          const newId = 'PRD-' + (Date.now() % 100000) + '-' + (idx + 1);
+          const safeOrig = origPrice > price ? origPrice : Math.round(price * 1.12);
+          const np = makeProduct(newId, code.toUpperCase(), name, catCode, brand, price, safeOrig, desc || 'Sản phẩm chính hãng nhập lô qua hệ thống TechStore ERP.', img || 'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=500', computedTotal, false, { warehouseStock: ws, totalStock: computedTotal, reorderThreshold: Math.max(1, reorder), version: 1 });
+          state.products.unshift(np);
+          created++;
+          state.stockMovements.unshift({ id: 'STK-' + Math.random().toString(36).slice(2, 10).toUpperCase(), productId: np.id, productCode: np.code, productName: np.name, warehouseCode: 'ALL_5_WH', changeType: 'IMPORT_FILE', quantityBefore: 0, quantityChange: computedTotal, quantityAfter: computedTotal, referenceBatch: batchId, note: `Nhập mới sản phẩm & phân bổ 5 kho từ file (${batchId})`, performedBy: actor, createdAt: ts });
+        }
+      });
+      saveState(state);
+      return jsonRes({ success: true, batchId, created, updated, skipped, autoCreatedCategories, totalProcessed: rows.length, errors, message: `Nhập file Mặt hàng thành công [${batchId}]: Thêm mới ${created}, Cập nhật ${updated}, Bỏ qua ${skipped} (Tự tạo ${autoCreatedCategories} danh mục mới).` });
+    }
+    if (path === '/api/products/export' && method === 'GET') {
+      if (!isIotAllowed) return forbiddenIoT();
+      const lines = ['ProductId,ProductCode,ProductName,CategoryId,BrandId,Price,OriginalPrice,TotalStock,WH-HN,WH-HP,WH-DN,WH-HCM,WH-CT,ReorderThreshold,Version,Description'];
+      state.products.forEach(p => {
+        ensureProductStockStruct(p);
+        const ws = p.warehouseStock;
+        lines.push([p.id, p.code, p.name, p.category, p.brand, Math.round(p.price), Math.round(p.originalPrice || p.price), p.totalStock, ws['WH-HN'], ws['WH-HP'], ws['WH-DN'], ws['WH-HCM'], ws['WH-CT'], p.reorderThreshold, p.version, p.description].map(csvCell).join(','));
+      });
+      return csvRes(lines.join('\n'), 'techstore_mat_hang_5_kho.csv');
+    }
+
+    // --- INVENTORY STOCK QUANTITY MANAGEMENT ---
+    if (path === '/api/inventory/stock' && method === 'GET') {
+      if (!isIotAllowed) return forbiddenIoT();
+      const cat = (url.searchParams.get('category') || 'ALL').toUpperCase();
+      const stFilter = (url.searchParams.get('status') || 'ALL').toUpperCase();
+      const q = (url.searchParams.get('query') || '').trim().toLowerCase();
+      let totalUnits = 0, lowStockCount = 0, outOfStockCount = 0, totalInventoryValue = 0;
+      const warehouseTotals = { 'WH-HN': 0, 'WH-HP': 0, 'WH-DN': 0, 'WH-HCM': 0, 'WH-CT': 0 };
+      const items = [];
+      state.products.forEach(p => {
+        ensureProductStockStruct(p);
+        const sum = p.totalStock;
+        const th = Math.max(1, p.reorderThreshold || 10);
+        const st = sum <= 0 ? 'OUT_OF_STOCK' : (sum <= th ? 'LOW_STOCK' : 'IN_STOCK');
+        totalUnits += sum;
+        totalInventoryValue += sum * (p.price || 0);
+        if (st === 'LOW_STOCK') lowStockCount++;
+        if (st === 'OUT_OF_STOCK') outOfStockCount++;
+        WAREHOUSE_CODES.forEach(w => { warehouseTotals[w] += (p.warehouseStock[w] || 0); });
+        if (cat !== 'ALL' && (p.category || '').toUpperCase() !== cat) return;
+        if (stFilter !== 'ALL' && st !== stFilter) return;
+        if (q && !(p.name.toLowerCase().includes(q) || (p.code || '').toLowerCase().includes(q) || (p.brand || '').toLowerCase().includes(q))) return;
+        items.push({ id: p.id, code: p.code, name: p.name, category: p.category, brand: p.brand, price: p.price, totalStock: sum, warehouseStock: Object.assign({}, p.warehouseStock), reorderThreshold: th, version: p.version || 1, stockStatus: st, inventoryValue: sum * (p.price || 0) });
+      });
+      items.sort((a, b) => a.totalStock - b.totalStock || (a.code || '').localeCompare(b.code || ''));
+      return jsonRes({ summary: { totalSkus: state.products.length, filteredSkus: items.length, totalUnits, lowStockCount, outOfStockCount, totalInventoryValue, warehouseTotals }, items });
+    }
+    if (/^\/api\/inventory\/stock\/[^/]+$/.test(path) && method === 'PUT') {
+      if (!isIotAllowed) return forbiddenIoT();
+      const pid = decodeURIComponent(path.split('/').pop());
+      const p = state.products.find(x => x.id === pid || (x.code || '').toUpperCase() === pid.toUpperCase());
+      if (!p) return jsonRes({ success: false, message: `Không tìm thấy sản phẩm [${pid}]!` }, 404);
+      ensureProductStockStruct(p);
+      const ws = body.warehouseStock || {};
+      const actor = body.performedBy || userRole || 'admin';
+      const ts = nowStr();
+      const batch = 'ADJ-' + (Date.now() % 100000);
+      let changes = 0;
+      for (const wh of WAREHOUSE_CODES) {
+        if (ws[wh] !== undefined && ws[wh] !== null) {
+          const after = Number(ws[wh]);
+          if (isNaN(after) || after < 0) return jsonRes({ success: false, message: `Ràng buộc CSDL CHECK (quantity >= 0): Số lượng tồn tại ${wh} không được âm!` }, 400);
+          const before = p.warehouseStock[wh] || 0;
+          if (after !== before) {
+            p.warehouseStock[wh] = Math.round(after);
+            const delta = p.warehouseStock[wh] - before;
+            const cType = body.changeType || (delta > 0 ? 'RESTOCK' : 'EXPORT_OUT');
+            state.stockMovements.unshift({ id: 'STK-' + Math.random().toString(36).slice(2, 10).toUpperCase(), productId: p.id, productCode: p.code, productName: p.name, warehouseCode: wh, changeType: cType, quantityBefore: before, quantityChange: delta, quantityAfter: p.warehouseStock[wh], referenceBatch: batch, note: (body.note || 'Điều chỉnh tồn kho trực tiếp trên Admin ERP').trim(), performedBy: actor, createdAt: ts });
+            changes++;
+          }
+        }
+      }
+      if (body.reorderThreshold !== undefined && body.reorderThreshold !== null) p.reorderThreshold = Math.max(0, Number(body.reorderThreshold) || 10);
+      p.totalStock = WAREHOUSE_CODES.reduce((s, w) => s + (p.warehouseStock[w] || 0), 0);
+      if (changes > 0) p.version = (p.version || 1) + 1;
+      saveState(state);
+      return jsonRes({ success: true, message: `Đã cập nhật tồn kho [${p.code}] (Tổng tồn: ${p.totalStock} chiếc | Version: v${p.version} | ${changes} kho thay đổi) & đồng bộ Dual-DB!`, product: p, changesLogged: changes });
+    }
+    if (path === '/api/inventory/import-stock' && method === 'POST') {
+      if (!isIotAllowed) return forbiddenIoT();
+      const rows = Array.isArray(body.rows) ? body.rows : [];
+      if (!rows.length) return jsonRes({ success: false, message: 'File cập nhật tồn kho không có dữ liệu!' }, 400);
+      let applied = 0, skipped = 0;
+      const errors = [];
+      const batchId = 'IMP-STK-' + (Date.now() % 100000);
+      const actor = body.performedBy || userRole || 'admin';
+      const ts = nowStr();
+      rows.forEach((r, idx) => {
+        const sku = pickField(r, ['productCode', 'code', 'sku', 'productId', 'MaSKU']);
+        const wh = pickField(r, ['warehouseCode', 'warehouse', 'maKho']).toUpperCase();
+        const mode = (pickField(r, ['mode', 'loai']) || 'SET').toUpperCase();
+        const note = pickField(r, ['note', 'ghiChu']);
+        const target = state.products.find(x => (x.code || '').toUpperCase() === sku.toUpperCase() || (x.id || '').toUpperCase() === sku.toUpperCase());
+        if (!target) { skipped++; errors.push(`Dòng ${idx + 2}: Không tìm thấy SKU [${sku}] trong dbo.Products.`); return; }
+        ensureProductStockStruct(target);
+        if (!wh) {
+          let anyWh = false;
+          WAREHOUSE_CODES.forEach(w => {
+            const raw = pickField(r, [w, w.replace('-', '_')]);
+            if (raw !== '') {
+              anyWh = true;
+              const val = Math.max(0, parseInt(raw, 10) || 0);
+              const before = target.warehouseStock[w] || 0;
+              const after = mode === 'ADD' ? before + val : (mode === 'SUBTRACT' ? Math.max(0, before - val) : val);
+              if (after !== before) {
+                target.warehouseStock[w] = after;
+                state.stockMovements.unshift({ id: 'STK-' + Math.random().toString(36).slice(2, 10).toUpperCase(), productId: target.id, productCode: target.code, productName: target.name, warehouseCode: w, changeType: 'IMPORT_FILE', quantityBefore: before, quantityChange: after - before, quantityAfter: after, referenceBatch: batchId, note: note || `Cập nhật tồn kho từ file (${mode})`, performedBy: actor, createdAt: ts });
+              }
+            }
+          });
+          if (!anyWh) { skipped++; errors.push(`Dòng ${idx + 2}: Thiếu WarehouseCode hoặc các cột WH-HN..WH-CT.`); return; }
+        } else {
+          if (!WAREHOUSE_CODES.includes(wh)) { skipped++; errors.push(`Dòng ${idx + 2}: Mã kho [${wh}] không tồn tại.`); return; }
+          const qty = Math.max(0, parseInt(pickField(r, ['quantity', 'qty', 'soLuong']), 10) || 0);
+          const before = target.warehouseStock[wh] || 0;
+          const after = mode === 'ADD' ? before + qty : (mode === 'SUBTRACT' ? Math.max(0, before - qty) : qty);
+          target.warehouseStock[wh] = after;
+          state.stockMovements.unshift({ id: 'STK-' + Math.random().toString(36).slice(2, 10).toUpperCase(), productId: target.id, productCode: target.code, productName: target.name, warehouseCode: wh, changeType: mode === 'ADD' ? 'RESTOCK' : (mode === 'SUBTRACT' ? 'EXPORT_OUT' : 'IMPORT_FILE'), quantityBefore: before, quantityChange: after - before, quantityAfter: after, referenceBatch: batchId, note: note || `Nhập file điều chỉnh tồn kho (${mode})`, performedBy: actor, createdAt: ts });
+        }
+        target.totalStock = WAREHOUSE_CODES.reduce((s, w) => s + (target.warehouseStock[w] || 0), 0);
+        target.version = (target.version || 1) + 1;
+        applied++;
+      });
+      saveState(state);
+      return jsonRes({ success: true, batchId, applied, skipped, errors, message: `Nhập file Tồn kho hoàn tất [${batchId}]: Cập nhật ${applied} dòng thành công, bỏ qua ${skipped} dòng.` });
+    }
+    if (path === '/api/inventory/export' && method === 'GET') {
+      if (!isIotAllowed) return forbiddenIoT();
+      const lines = ['ProductCode,ProductName,CategoryId,WH-HN,WH-HP,WH-DN,WH-HCM,WH-CT,TotalStock,ReorderThreshold,StockStatus,InventoryValueVND,Version'];
+      state.products.forEach(p => {
+        ensureProductStockStruct(p);
+        const ws = p.warehouseStock;
+        const st = p.totalStock <= 0 ? 'OUT_OF_STOCK' : (p.totalStock <= p.reorderThreshold ? 'LOW_STOCK' : 'IN_STOCK');
+        lines.push([p.code, p.name, p.category, ws['WH-HN'], ws['WH-HP'], ws['WH-DN'], ws['WH-HCM'], ws['WH-CT'], p.totalStock, p.reorderThreshold, st, Math.round(p.totalStock * p.price), p.version].map(csvCell).join(','));
+      });
+      return csvRes(lines.join('\n'), 'techstore_bao_cao_ton_kho.csv');
+    }
+    if (path === '/api/inventory/movements' && method === 'GET') {
+      if (!isIotAllowed) return forbiddenIoT();
+      const limit = Math.max(1, Math.min(200, Number(url.searchParams.get('limit')) || 50));
+      return jsonRes(state.stockMovements.slice(0, limit));
+    }
+
+    // --- LIVE DUAL-DB SCHEMA REPRESENTATION ---
+    if (path === '/api/admin/database/schema' && method === 'GET') {
+      if (!isIotAllowed) return forbiddenIoT();
+      const cats = enrichCategories(state);
+      let matchedProducts = 0, totalPgInvRows = 0, invId = 1;
+      const pgInvSample = [];
+      state.products.forEach(p => {
+        ensureProductStockStruct(p);
+        const sum = WAREHOUSE_CODES.reduce((s, w) => s + (p.warehouseStock[w] || 0), 0);
+        if (sum === p.totalStock) matchedProducts++;
+        WAREHOUSE_CODES.forEach(wh => {
+          totalPgInvRows++;
+          if (pgInvSample.length < 20) {
+            pgInvSample.push({ inventory_id: invId, warehouse_code: wh, product_id: p.id, product_code: p.code, quantity: p.warehouseStock[wh] || 0, reorder_threshold: p.reorderThreshold, version: p.version });
+          }
+          invId++;
+        });
+      });
+      const recentSql = [];
+      if (cats.length) {
+        const lc = cats[cats.length - 1];
+        recentSql.push(`-- [SQL Server] Danh mục mới nhất trong dbo.Categories\nMERGE dbo.Categories AS T USING (VALUES ('${lc.code}', N'${lc.name}', '${lc.iconClass}', ${lc.displayOrder})) AS S(CategoryId, CategoryName, IconClass, DisplayOrder) ON T.CategoryId = S.CategoryId WHEN MATCHED THEN UPDATE SET CategoryName = S.CategoryName WHEN NOT MATCHED THEN INSERT (CategoryId, CategoryName, IconClass, DisplayOrder) VALUES (S.CategoryId, S.CategoryName, S.IconClass, S.DisplayOrder);`);
+      }
+      if (state.stockMovements.length) {
+        const m = state.stockMovements[0];
+        const targetWh = m.warehouseCode === 'ALL_5_WH' ? 'WH-HCM' : m.warehouseCode;
+        recentSql.push(`-- [PostgreSQL/PostGIS] Cập nhật tồn kho kho bãi (Optimistic Locking + CHECK quantity >= 0)\nINSERT INTO warehouse_inventory (warehouse_code, product_id, quantity, version, updated_at)\nVALUES ('${targetWh}', '${m.productId}', ${m.quantityAfter}, 1, CURRENT_TIMESTAMP)\nON CONFLICT (warehouse_code, product_id) DO UPDATE SET quantity = EXCLUDED.quantity, version = warehouse_inventory.version + 1, updated_at = CURRENT_TIMESTAMP;`);
+        recentSql.push(`-- [SQL Server] Đồng bộ tổng tồn & Ghi sổ cái biến động kho (Audit Trail)\nUPDATE dbo.Products SET TotalStock = (SELECT SUM(quantity) FROM pg_link.warehouse_inventory WHERE product_id = '${m.productId}'), Version = Version + 1 WHERE ProductId = '${m.productId}';\nINSERT INTO dbo.Stock_Movements (MovementId, ProductId, WarehouseCode, ChangeType, QtyBefore, QtyChange, QtyAfter, ReferenceBatch, PerformedBy, Note)\nVALUES ('${m.id}', '${m.productId}', '${m.warehouseCode}', '${m.changeType}', ${m.quantityBefore}, ${m.quantityChange}, ${m.quantityAfter}, '${m.referenceBatch}', '${m.performedBy}', N'${m.note}');`);
+      }
+      return jsonRes({
+        generatedAt: nowStr(),
+        invariantCheck: {
+          formula: 'SQLServer.dbo.Products.TotalStock == SUM(PostgreSQL.warehouse_inventory.quantity)',
+          totalProducts: state.products.length,
+          matchedProducts,
+          totalWarehouseInventoryRows: totalPgInvRows,
+          consistent: matchedProducts === state.products.length,
+          integrityPercent: state.products.length ? Math.round((matchedProducts * 1000) / state.products.length) / 10 : 100
+        },
+        erRelationships: [
+          { from: 'dbo.Categories (1)', to: 'dbo.Products (N)', via: 'CategoryId', type: 'SQL Server Foreign Key (ON DELETE RESTRICT)' },
+          { from: 'dbo.Products (1)', to: 'dbo.Stock_Movements (N)', via: 'ProductId', type: 'SQL Server Audit Foreign Key' },
+          { from: 'dbo.Products (1)', to: 'pg.warehouse_inventory (N)', via: 'ProductId ⇄ product_id', type: 'Cross-DB Logical FK (1 SP -> 5 Kho)' },
+          { from: 'pg.warehouses_gis (1)', to: 'pg.warehouse_inventory (N)', via: 'warehouse_code', type: 'PostgreSQL Foreign Key (UNIQUE warehouse_code, product_id)' }
+        ],
+        tables: [
+          {
+            id: 'sql_categories', engine: 'SQL Server (TechStore_Transactions)', tableName: 'dbo.Categories',
+            purpose: 'Lưu trữ danh mục mặt hàng gốc, hỗ trợ Import/Export và ràng buộc FK tới dbo.Products',
+            primaryKey: 'CategoryId (VARCHAR 30)', foreignKeys: ['Được tham chiếu bởi dbo.Products(CategoryId)'], rowCount: cats.length,
+            columns: [
+              { name: 'CategoryId', type: 'VARCHAR(30)', key: 'PK', desc: 'Mã danh mục chuẩn hóa (VD: LAPTOP, CPU, GPU)' },
+              { name: 'CategoryName', type: 'NVARCHAR(100)', key: 'NOT NULL', desc: 'Tên hiển thị tiếng Việt của danh mục' },
+              { name: 'IconClass', type: 'VARCHAR(50)', key: 'NULL', desc: 'Biểu tượng Font Awesome trên giao diện' },
+              { name: 'DisplayOrder', type: 'INT', key: 'DEFAULT 0', desc: 'Thứ tự ưu tiên hiển thị' },
+              { name: 'Description', type: 'NVARCHAR(255)', key: 'NULL', desc: 'Mô tả chi tiết nhóm thiết bị' }
+            ],
+            sampleRows: cats.map(c => ({ CategoryId: c.code, CategoryName: c.name, IconClass: c.iconClass, DisplayOrder: c.displayOrder, ProductCount_Agg: c.productCount, TotalStock_Agg: c.totalStock }))
+          },
+          {
+            id: 'sql_products', engine: 'SQL Server (TechStore_Transactions)', tableName: 'dbo.Products',
+            purpose: 'Lưu danh mục sản phẩm, giá bán, tổng tồn kho toàn quốc (TotalStock) & khóa lạc quan Version',
+            primaryKey: 'ProductId (VARCHAR 50)', foreignKeys: ['CategoryId -> dbo.Categories(CategoryId)', 'BrandId -> dbo.Brands(BrandId)'], rowCount: state.products.length,
+            columns: [
+              { name: 'ProductId', type: 'VARCHAR(50)', key: 'PK', desc: 'Khóa chính định danh sản phẩm' },
+              { name: 'ProductCode', type: 'VARCHAR(50)', key: 'UNIQUE', desc: 'Mã SKU chuẩn dùng để Import/Export Excel & CSV' },
+              { name: 'ProductName', type: 'NVARCHAR(255)', key: 'NOT NULL', desc: 'Tên sản phẩm / linh kiện đầy đủ' },
+              { name: 'CategoryId', type: 'VARCHAR(30)', key: 'FK', desc: 'Khóa ngoại tham chiếu dbo.Categories' },
+              { name: 'Price', type: 'DECIMAL(18,2)', key: 'CHECK >= 0', desc: 'Giá bán thực tế (VNĐ)' },
+              { name: 'TotalStock', type: 'INT', key: 'SYNCED', desc: 'Tổng tồn kho = SUM(PostgreSQL.warehouse_inventory.quantity)' },
+              { name: 'ReorderThreshold', type: 'INT', key: 'DEFAULT 10', desc: 'Ngưỡng cảnh báo sắp hết hàng' },
+              { name: 'Version', type: 'INT', key: 'OPT_LOCK', desc: 'Phiên bản Khóa lạc quan chống Race Condition khi cập nhật tồn' }
+            ],
+            sampleRows: state.products.slice(0, 15).map(p => ({ ProductId: p.id, ProductCode: p.code, ProductName: p.name, CategoryId: p.category, BrandId: p.brand, Price: Math.round(p.price), TotalStock: p.totalStock, ReorderThreshold: p.reorderThreshold, Version: p.version }))
+          },
+          {
+            id: 'sql_stock_movements', engine: 'SQL Server (TechStore_Transactions)', tableName: 'dbo.Stock_Movements',
+            purpose: 'Sổ cái truy vết mọi thao tác Nhập file, Điều chỉnh tồn, Điều chuyển kho & Trừ kho đơn hàng',
+            primaryKey: 'MovementId (VARCHAR 50)', foreignKeys: ['ProductId -> dbo.Products(ProductId)', 'WarehouseCode ~> pg.warehouses_gis(warehouse_code)'], rowCount: state.stockMovements.length,
+            columns: [
+              { name: 'MovementId', type: 'VARCHAR(50)', key: 'PK', desc: 'Mã phiếu biến động kho (STK-...)' },
+              { name: 'ProductId', type: 'VARCHAR(50)', key: 'FK', desc: 'Mã sản phẩm biến động' },
+              { name: 'WarehouseCode', type: 'VARCHAR(20)', key: 'CROSS_FK', desc: 'Mã kho tác động (WH-HN..WH-CT / ALL_5_WH)' },
+              { name: 'ChangeType', type: 'VARCHAR(30)', key: 'NOT NULL', desc: 'IMPORT_FILE | RESTOCK | EXPORT_OUT | TRANSFER | ORDER_DEDUCT' },
+              { name: 'QtyBefore / Change / After', type: 'INT', key: 'AUDIT', desc: 'Tồn trước, lượng biến động (+/-), tồn sau' },
+              { name: 'ReferenceBatch', type: 'VARCHAR(50)', key: 'INDEX', desc: 'Mã lô nhập Excel/CSV hoặc mã đơn hàng' },
+              { name: 'PerformedBy', type: 'NVARCHAR(50)', key: 'RBAC', desc: 'Tài khoản có thẩm quyền thực hiện' }
+            ],
+            sampleRows: state.stockMovements.slice(0, 15).map(m => ({ MovementId: m.id, ProductId: m.productId, WarehouseCode: m.warehouseCode, ChangeType: m.changeType, QtyBefore: m.quantityBefore, QtyChange: m.quantityChange, QtyAfter: m.quantityAfter, ReferenceBatch: m.referenceBatch, PerformedBy: m.performedBy, CreatedAt: m.createdAt }))
+          },
+          {
+            id: 'pg_warehouse_inventory', engine: 'PostgreSQL / PostGIS (techstore_logistics_gis)', tableName: 'warehouse_inventory',
+            purpose: 'Lưu chi tiết số lượng tồn thực tế của từng sản phẩm tại từng Kho tổng trong 5 miền',
+            primaryKey: 'inventory_id (SERIAL)', foreignKeys: ['warehouse_code -> warehouses_gis(warehouse_code)', 'product_id ~> sql.dbo.Products(ProductId)'], rowCount: totalPgInvRows,
+            columns: [
+              { name: 'inventory_id', type: 'SERIAL', key: 'PK', desc: 'Khóa chính tự tăng' },
+              { name: 'warehouse_code', type: 'VARCHAR(20)', key: 'FK + UQ', desc: 'Mã kho vùng (WH-HN, WH-HP, WH-DN, WH-HCM, WH-CT)' },
+              { name: 'product_id', type: 'VARCHAR(50)', key: 'CROSS_FK + UQ', desc: 'Khóa logic nối sang SQL Server dbo.Products' },
+              { name: 'quantity', type: 'INTEGER', key: 'CHECK >= 0', desc: 'Số lượng tồn thực tế tại kho (cấm giá trị âm)' },
+              { name: 'reorder_threshold', type: 'INTEGER', key: 'DEFAULT 10', desc: 'Mức tồn tối thiểu cần nhập bổ sung' },
+              { name: 'version', type: 'INTEGER', key: 'OPT_LOCK', desc: 'Version đồng bộ kiểm soát tranh chấp đồng thời' }
+            ],
+            sampleRows: pgInvSample
+          },
+          {
+            id: 'pg_warehouses_gis', engine: 'PostgreSQL / PostGIS (techstore_logistics_gis)', tableName: 'warehouses_gis',
+            purpose: 'Lưu tọa độ không gian GIS (Lat/Lng/WKT) & sức chứa Pallet của 5 Hub kho toàn quốc',
+            primaryKey: 'warehouse_code (VARCHAR 20)', foreignKeys: ['Được tham chiếu bởi warehouse_inventory & container_fleet_iot'], rowCount: state.warehouses.length,
+            columns: [
+              { name: 'warehouse_code', type: 'VARCHAR(20)', key: 'PK', desc: 'Mã định danh kho (WH-HN..WH-CT)' },
+              { name: 'name / region', type: 'VARCHAR', key: 'NOT NULL', desc: 'Tên kho & vùng phân phối' },
+              { name: 'latitude / longitude', type: 'DOUBLE PRECISION', key: 'GIS_IDX', desc: 'Tọa độ bản đồ Leaflet / PostGIS' },
+              { name: 'total_capacity / current_load', type: 'INTEGER', key: 'METRIC', desc: 'Sức chứa & mức lấp đầy Pallet thực tế' }
+            ],
+            sampleRows: state.warehouses.map(w => ({ warehouse_code: w.code, name: w.name, region: w.region, latitude: w.latitude, longitude: w.longitude, total_capacity: w.capacityPallets, current_load: w.occupiedPallets }))
+          }
+        ],
+        recentSqlStatements: recentSql
+      });
+    }
 
     // --- PRODUCTS ---
     if (path === '/api/products' && method === 'GET') {
@@ -646,15 +1120,6 @@
     }
 
     // --- WAREHOUSES & IOT (RBAC ENFORCED) ---
-    const reqHeaders = options.headers || {};
-    const userRole = (reqHeaders['X-User-Role'] || reqHeaders['x-user-role'] || '').toUpperCase();
-    const isIotAllowed = IOT_AUTHORIZED_ROLES.includes(userRole);
-    const forbiddenIoT = () => jsonRes({
-      success: false,
-      error: 'FORBIDDEN_IOT_ACCESS',
-      message: 'Truy cập bị từ chối (403): Phân hệ Đa kho nội bộ & Giám sát Cảm biến IoT chỉ dành cho Admin, Quản lý Kho và Điều phối Logistics.'
-    }, 403);
-
     if (!state.iotThresholds) {
       state.iotThresholds = { maxTempCelsius: 45.0, minTempCelsius: 5.0, maxHumidityPercent: 80.0, maxShockGForce: 3.5 };
     }
@@ -676,8 +1141,14 @@
       if (!p) return jsonRes({ success: false, message: 'Không tìm thấy sản phẩm!' }, 404);
       const fromStock = (p.warehouseStock && p.warehouseStock[fromWarehouseCode]) || 0;
       if (fromStock < qty) return jsonRes({ success: false, message: `Kho ${fromWarehouseCode} chỉ còn ${fromStock} sản phẩm, không đủ điều chuyển!` });
+      const toStock = (p.warehouseStock && p.warehouseStock[toWarehouseCode]) || 0;
       p.warehouseStock[fromWarehouseCode] = fromStock - qty;
-      p.warehouseStock[toWarehouseCode] = ((p.warehouseStock[toWarehouseCode]) || 0) + qty;
+      p.warehouseStock[toWarehouseCode] = toStock + qty;
+      p.version = (p.version || 1) + 1;
+      const batch = 'TRF-' + (Date.now() % 100000);
+      const ts = nowStr();
+      state.stockMovements.unshift({ id: 'STK-' + Math.random().toString(36).slice(2, 10).toUpperCase(), productId: p.id, productCode: p.code, productName: p.name, warehouseCode: toWarehouseCode, changeType: 'TRANSFER_IN', quantityBefore: toStock, quantityChange: qty, quantityAfter: toStock + qty, referenceBatch: batch, note: `Nhận hàng điều chuyển từ kho ${fromWarehouseCode}`, performedBy: userRole || 'warehouse_mgr', createdAt: ts });
+      state.stockMovements.unshift({ id: 'STK-' + Math.random().toString(36).slice(2, 10).toUpperCase(), productId: p.id, productCode: p.code, productName: p.name, warehouseCode: fromWarehouseCode, changeType: 'TRANSFER_OUT', quantityBefore: fromStock, quantityChange: -qty, quantityAfter: fromStock - qty, referenceBatch: batch, note: `Điều chuyển sang kho ${toWarehouseCode}`, performedBy: userRole || 'warehouse_mgr', createdAt: ts });
       saveState(state);
       return jsonRes({ success: true, message: 'Điều chuyển liên kho thành công & đã đồng bộ PostGIS' });
     }

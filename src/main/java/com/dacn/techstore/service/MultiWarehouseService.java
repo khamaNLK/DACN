@@ -1,11 +1,14 @@
 package com.dacn.techstore.service;
 
 import com.dacn.techstore.model.Product;
+import com.dacn.techstore.model.StockMovement;
 import com.dacn.techstore.model.Warehouse;
 import com.dacn.techstore.repository.DataStore;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 @Service
@@ -36,8 +39,25 @@ public class MultiWarehouseService {
         int currentFrom = stock.getOrDefault(fromWarehouseCode, 0);
         if (currentFrom < quantity) return false;
 
+        int currentTo = stock.getOrDefault(toWarehouseCode, 0);
         stock.put(fromWarehouseCode, currentFrom - quantity);
-        stock.put(toWarehouseCode, stock.getOrDefault(toWarehouseCode, 0) + quantity);
+        stock.put(toWarehouseCode, currentTo + quantity);
+        p.setVersion(p.getVersion() + 1);
+
+        String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"));
+        String batch = "TRF-" + System.currentTimeMillis() % 100000;
+        dataStore.getStockMovements().add(0, new StockMovement(
+                "STK-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(),
+                p.getId(), p.getCode(), p.getName(), fromWarehouseCode,
+                "TRANSFER_OUT", currentFrom, -quantity, currentFrom - quantity,
+                batch, "Điều chuyển sang kho " + toWarehouseCode, "warehouse_mgr", now
+        ));
+        dataStore.getStockMovements().add(0, new StockMovement(
+                "STK-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(),
+                p.getId(), p.getCode(), p.getName(), toWarehouseCode,
+                "TRANSFER_IN", currentTo, quantity, currentTo + quantity,
+                batch, "Nhận hàng điều chuyển từ kho " + fromWarehouseCode, "warehouse_mgr", now
+        ));
 
         // Update warehouse pallet occupancy metrics
         Warehouse fromWh = dataStore.getWarehouses().get(fromWarehouseCode);

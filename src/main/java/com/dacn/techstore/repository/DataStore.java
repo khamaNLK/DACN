@@ -11,6 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class DataStore {
 
     private final Map<String, User> users = new ConcurrentHashMap<>();
+    private final Map<String, Category> categories = new ConcurrentHashMap<>();
     private final Map<String, Product> products = new ConcurrentHashMap<>();
     private final Map<String, Order> orders = new ConcurrentHashMap<>();
     private final Map<String, Warehouse> warehouses = new ConcurrentHashMap<>();
@@ -18,6 +19,7 @@ public class DataStore {
     private final Map<String, TechNews> newsList = new ConcurrentHashMap<>();
     private final Map<String, Promotion> promotions = new ConcurrentHashMap<>();
     private final Map<String, List<Review>> productReviews = new ConcurrentHashMap<>();
+    private final List<StockMovement> stockMovements = Collections.synchronizedList(new ArrayList<>());
 
     // Container route simulation coordinates: North to South waypoints (Hà Nội -> Đà Nẵng -> TP.HCM -> Cần Thơ)
     private final List<double[]> routeHnToHcm = Arrays.asList(
@@ -74,12 +76,54 @@ public class DataStore {
     @PostConstruct
     public void init() {
         seedUsers();
+        seedCategories();
         seedWarehouses();
         seedContainers();
         seedProducts();
         seedNews();
         seedPromotions();
         seedOrders();
+        seedStockMovements();
+    }
+
+    private void seedCategories() {
+        String ts = "01/10/2026 08:00";
+        categories.put("LAPTOP", new Category("LAPTOP", "Laptop & MacBook", "Máy tính xách tay Gaming, Đồ họa, Văn phòng chính hãng", "fa-laptop", 1, ts));
+        categories.put("PC_DESKTOP", new Category("PC_DESKTOP", "PC Văn Phòng & Đồng Bộ", "Máy tính để bàn văn phòng, Workstation lắp ráp đồng bộ", "fa-desktop", 2, ts));
+        categories.put("MONITOR", new Category("MONITOR", "Màn Hình Máy Tính", "Màn hình Gaming 180Hz-240Hz, đồ họa chuẩn màu IPS/OLED", "fa-display", 3, ts));
+        categories.put("CPU", new Category("CPU", "Bộ Vi Xử Lý (CPU)", "Vi xử lý Intel Core Gen 12/13/14 & AMD Ryzen AM4/AM5", "fa-microchip", 4, ts));
+        categories.put("MAINBOARD", new Category("MAINBOARD", "Bo Mạch Chủ (Mainboard)", "Bo mạch chủ chipset B760, Z790, B650 hỗ trợ DDR4/DDR5", "fa-chess-board", 5, ts));
+        categories.put("RAM", new Category("RAM", "Bộ Nhớ Trong (RAM)", "Thanh nhớ DDR4 / DDR5 Bus cao cho PC & Workstation", "fa-memory", 6, ts));
+        categories.put("GPU", new Category("GPU", "Card Đồ Họa (VGA / GPU)", "Card màn hình NVIDIA GeForce RTX 4000 & AMD Radeon RX", "fa-vr-cardboard", 7, ts));
+        categories.put("STORAGE", new Category("STORAGE", "Ổ Cứng SSD / HDD", "Ổ cứng thể rắn NVMe PCIe Gen 4x4 tốc độ cao", "fa-hard-drive", 8, ts));
+        categories.put("PSU", new Category("PSU", "Nguồn Máy Tính (PSU)", "Bộ nguồn chuẩn 80 Plus Bronze / Gold ATX 3.0", "fa-bolt", 9, ts));
+        categories.put("CASE", new Category("CASE", "Vỏ Máy Tính (Case)", "Thùng máy Mid-Tower kính cường lực, hỗ trợ VGA dài", "fa-computer", 10, ts));
+        categories.put("COOLER", new Category("COOLER", "Tản Nhiệt Khí & Nước AIO", "Tản nhiệt tháp khí & tản nhiệt nước AIO 240/360mm", "fa-fan", 11, ts));
+        categories.put("ACCESSORY", new Category("ACCESSORY", "Gaming Gear & Phụ Kiện", "Chuột không dây, bàn phím cơ, tai nghe, thiết bị ngoại vi", "fa-headphones", 12, ts));
+    }
+
+    private void seedStockMovements() {
+        stockMovements.add(new StockMovement(
+                "STK-20261201-001", "LAP-001", "LAP-ASUS-G16",
+                "Laptop Gaming ASUS ROG Strix G16 G614JVR",
+                "WH-HCM", "IMPORT_FILE", 12, 13, 25,
+                "BATCH-INIT-2026", "Nhập lô hàng đầu kỳ từ file Excel nhà phân phối ASUS VN",
+                "admin", "01/12/2026 08:30"
+        ));
+        stockMovements.add(new StockMovement(
+                "STK-20261202-002", "CPU-001", "CPU-INT-13400F",
+                "CPU Intel Core i5-13400F",
+                "WH-HN", "RESTOCK", 20, 10, 30,
+                "RESTOCK-HN-1202", "Bổ sung định mức tồn kho an toàn Kho Tổng Miền Bắc",
+                "kho_hanoi", "02/12/2026 14:15"
+        ));
+        stockMovements.add(new StockMovement(
+                "STK-20261203-003", "PC-TS-006", "PC-TS-PRO-I50248",
+                "PC TechStore WorkPro MT I50248",
+                "WH-HCM", "ORDER_DEDUCT", 25, -1, 24,
+                "TS-20261110-002", "Trừ tồn kho tự động theo đơn hàng #TS-20261110-002 (BOPIS)",
+                "system", "03/12/2026 10:05"
+        ));
     }
 
     private void seedUsers() {
@@ -539,6 +583,7 @@ public class DataStore {
 
     // Accessors
     public Map<String, User> getUsers() { return users; }
+    public Map<String, Category> getCategories() { return categories; }
     public Map<String, Product> getProducts() { return products; }
     public Map<String, Order> getOrders() { return orders; }
     public Map<String, Warehouse> getWarehouses() { return warehouses; }
@@ -546,6 +591,7 @@ public class DataStore {
     public Map<String, TechNews> getNewsList() { return newsList; }
     public Map<String, Promotion> getPromotions() { return promotions; }
     public Map<String, List<Review>> getProductReviews() { return productReviews; }
+    public List<StockMovement> getStockMovements() { return stockMovements; }
     public List<double[]> getRouteHnToHcm() { return routeHnToHcm; }
 
     public List<double[]> getRouteForContainer(String code) {

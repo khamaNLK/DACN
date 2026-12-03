@@ -1784,9 +1784,11 @@ def build_report():
         ["Tên trường", "Kiểu dữ liệu", "Ràng buộc", "Mô tả ý nghĩa"],
         [
             ("inventory_id", "SERIAL", "PRIMARY KEY", "Khóa chính tự tăng của bản ghi tồn kho"),
-            ("warehouse_code", "VARCHAR(20)", "FOREIGN KEY", "Mã kho lưu trữ hàng hóa (tham chiếu Warehouses_GIS)"),
-            ("product_id", "VARCHAR(30)", "NOT NULL", "Mã sản phẩm đồng bộ với bảng Products trên SQL Server"),
-            ("quantity", "INTEGER", "CHECK (quantity >= 0)", "Số lượng tồn kho khả dụng tại kho vùng tương ứng"),
+            ("warehouse_code", "VARCHAR(20)", "FOREIGN KEY + UQ", "Mã kho lưu trữ hàng hóa (tham chiếu Warehouses_GIS)"),
+            ("product_id", "VARCHAR(50)", "CROSS-DB FK + UQ", "Mã sản phẩm đồng bộ logic với bảng dbo.Products trên SQL Server"),
+            ("quantity", "INTEGER", "CHECK (quantity >= 0)", "Số lượng tồn kho khả dụng tại kho vùng tương ứng (cấm giá trị âm)"),
+            ("reorder_threshold", "INTEGER", "DEFAULT 10", "Định mức tồn kho tối thiểu kích hoạt cảnh báo sắp hết hàng"),
+            ("version", "INTEGER", "DEFAULT 1 (OPT_LOCK)", "Phiên bản Khóa lạc quan ngăn chặn ghi đè tranh chấp đồng thời"),
             ("updated_at", "TIMESTAMP", "DEFAULT NOW()", "Thời điểm cập nhật tồn kho gần nhất")
         ],
         [Cm(3.4), Cm(3.4), Cm(2.9), Cm(6.3)],
@@ -1814,6 +1816,19 @@ def build_report():
         [Cm(3.4), Cm(3.4), Cm(2.9), Cm(6.3)],
         "Trích xuất từ tập tin kịch bản postgresql_schema_and_data.sql",
         center_cols=[]
+    )
+
+    add_body(
+        "Cách thể hiện nghiệp vụ Quản lý Danh mục, Nhập/Xuất tập tin hàng loạt và Quản lý Số lượng tồn kho trong kiến trúc Cơ sở dữ liệu Song song "
+        "(Dual-Database) được thiết kế chặt chẽ theo 4 tầng liên kết: (1) Bảng dbo.Categories trên SQL Server lưu danh mục chuẩn hóa (khóa chính CategoryId, "
+        "tên CategoryName, biểu tượng IconClass, thứ tự DisplayOrder) được ràng buộc khóa ngoại FK_Products_Categories (ON DELETE RESTRICT) với bảng dbo.Products, "
+        "đảm bảo không cho phép xóa danh mục khi vẫn còn mặt hàng tham chiếu; (2) Bảng dbo.Products lưu mã SKU duy nhất (ProductCode UNIQUE) dùng làm khóa khớp "
+        "khi nhập/xuất file Excel/CSV, cùng 3 trường tồn kho cốt lõi là TotalStock (tổng tồn toàn quốc), ReorderThreshold (ngưỡng cảnh báo sắp hết hàng) và "
+        "Version (Khóa lạc quan chống Race Condition); (3) Bảng warehouse_inventory trên PostgreSQL lưu chi tiết tồn kho theo cặp duy nhất UNIQUE(warehouse_code, product_id) "
+        "kèm ràng buộc CHECK (quantity >= 0) và tuân thủ bất biến toàn vẹn xuyên CSDL: SQLServer.dbo.Products.TotalStock = SUM(PostgreSQL.warehouse_inventory.quantity); "
+        "(4) Hai bảng sổ cái truy vết dbo.Stock_Movements / dbo.Import_Export_Batches (SQL Server) và inventory_audit_logs (PostgreSQL) tự động lưu đầy đủ "
+        "mã lô nhập file (ReferenceBatch), loại nghiệp vụ (IMPORT_FILE, RESTOCK, EXPORT_OUT, TRANSFER_IN/OUT, ORDER_DEDUCT), tồn trước – biến động (+/-) – tồn sau "
+        "và tài khoản thực hiện (PerformedBy) nhằm đảm bảo khả năng kiểm toán (Audit Trail) 100%."
     )
 
     add_h2("2.6. Thiết kế công cụ xây dựng cấu hình PC")
@@ -2075,6 +2090,18 @@ def build_report():
         "Ảnh chụp màn hình thực tế phân hệ Bản đồ Đa kho GIS & IoT Telematics trên TechStore"
     )
 
+    add_body(
+        "Bên cạnh phân hệ bản đồ GIS, Bảng điều khiển Quản trị ERP (lớp CategoryInventoryController.java, InventoryCategoryService.java và mô-đun giao diện "
+        "admin-erp.js tích hợp thư viện SheetJS) cung cấp trọn bộ chức năng nhập/xuất tập tin và quản trị tồn kho chuyên sâu cho nhân sự có thẩm quyền: "
+        "(i) Nhập dữ liệu hàng loạt từ tập tin Excel (.xlsx), CSV (UTF-8 BOM) và JSON cho 3 đối tượng: Mặt hàng mới/cập nhật, Danh mục sản phẩm và Phiếu điều chỉnh "
+        "tồn kho, đi kèm bảng xem trước (Preview) kiểm tra hợp lệ trước khi ghi CSDL và bộ nút tải tập tin mẫu chuẩn chỉ bằng 1 chạm; "
+        "(ii) Xuất báo cáo Excel/CSV/JSON cho toàn bộ danh sách mặt hàng, danh mục và tồn kho phân tán 5 miền; "
+        "(iii) Quản trị số lượng tồn kho trực quan trên lưới 5 kho (WH-HN, WH-HP, WH-DN, WH-HCM, WH-CT) với khả năng sửa trực tiếp, nhập nhanh (+10), lọc hàng "
+        "sắp hết/hết hàng và theo dõi Sổ cái biến động kho (dbo.Stock_Movements); "
+        "(iv) Trình duyệt Thể hiện Cơ sở dữ liệu trực tiếp (Live Dual-DB Inspector) cho phép quan sát cấu trúc bảng, khóa chính/khóa ngoại, dữ liệu bản ghi thực tế "
+        "của SQL Server lẫn PostgreSQL và câu lệnh SQL sinh tự động (MERGE, INSERT ON CONFLICT DO UPDATE, UPDATE Version) theo từng thao tác nghiệp vụ."
+    )
+
     add_h2("3.4. Cài đặt công cụ xây dựng cấu hình PC")
     add_body(
         "Công cụ Tự xây dựng cấu hình máy tính cá nhân (Build PC) được cài đặt tại lớp PCBuilderController.java, PCBuilderService.java "
@@ -2186,7 +2213,8 @@ def build_report():
         ("TC07", "Kiểm thử đặt hàng tự động trừ tồn kho vùng", "Đặt mua 02 máy PC-TS-006 giao tại TP.HCM (tồn kho WH-HCM ban đầu là 10 máy).", "Đơn hàng tạo thành công, tồn kho của PC-TS-006 tại kho WH-HCM giảm chính xác còn 8 máy.", "Đạt (Pass)"),
         ("TC08", "Kiểm thử hủy đơn hàng tự động hoàn trả tồn kho", "Khách hàng nhấn nút Hủy đơn & Hoàn kho đối với đơn hàng vừa đặt ở TC07.", "Trạng thái đơn chuyển sang DA_HUY, tồn kho của PC-TS-006 tại kho WH-HCM tăng lại lên 10 máy.", "Đạt (Pass)"),
         ("TC09", "Kiểm thử thanh toán trực tuyến VNPAY-QR", "Chọn thanh toán VNPAY, kiểm tra mã QR và xác nhận Callback giao dịch mã phản hồi 00.", "Chữ ký HMAC-SHA512 hợp lệ, trạng thái thanh toán đơn hàng chuyển sang DA_THANH_TOAN.", "Đạt (Pass)"),
-        ("TC10", "Kiểm thử điều chuyển tồn kho liên vùng & đối soát CSDL", "Chuyển 05 sản phẩm từ WH-HCM sang WH-CT; chạy đối soát đồng bộ Dual-Database.", "WH-HCM giảm 5, WH-CT tăng 5; báo cáo đồng bộ SQL Server – PostgreSQL đạt 100%.", "Đạt (Pass)")
+        ("TC10", "Kiểm thử điều chuyển tồn kho liên vùng & đối soát CSDL", "Chuyển 05 sản phẩm từ WH-HCM sang WH-CT; chạy đối soát đồng bộ Dual-Database.", "WH-HCM giảm 5, WH-CT tăng 5; báo cáo đồng bộ SQL Server – PostgreSQL đạt 100%.", "Đạt (Pass)"),
+        ("TC11", "Kiểm thử Nhập/Xuất file Excel/CSV & Cập nhật tồn kho Dual-DB", "Tải file mẫu CSV/XLSX, nhập 03 mặt hàng kèm danh mục mới NETWORKING; chỉnh tồn WH-HCM (+10); thử xóa danh mục LAPTOP đang có sản phẩm.", "Nhập thành công & tự tạo danh mục mới, tổng tồn và Version tăng chính xác, ghi Sổ cái Stock_Movements, chặn xóa danh mục LAPTOP (lỗi khóa ngoại FK), CSDL nhất quán 100%.", "Đạt (Pass)")
     ]
     add_styled_table(
         "Bảng 3.3",

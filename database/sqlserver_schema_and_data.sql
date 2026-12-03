@@ -50,6 +50,10 @@ CREATE TABLE dbo.Users (
 );
 
 -- 2. BẢNG DANH MỤC VÀ THƯƠNG HIỆU (CATEGORIES & BRANDS)
+IF OBJECT_ID('dbo.Stock_Movements', 'U') IS NOT NULL DROP TABLE dbo.Stock_Movements;
+IF OBJECT_ID('dbo.Import_Export_Batches', 'U') IS NOT NULL DROP TABLE dbo.Import_Export_Batches;
+IF OBJECT_ID('dbo.OrderItems', 'U') IS NOT NULL DROP TABLE dbo.OrderItems;
+IF OBJECT_ID('dbo.PCBuilds', 'U') IS NOT NULL DROP TABLE dbo.PCBuilds;
 IF OBJECT_ID('dbo.Products', 'U') IS NOT NULL DROP TABLE dbo.Products;
 IF OBJECT_ID('dbo.Categories', 'U') IS NOT NULL DROP TABLE dbo.Categories;
 IF OBJECT_ID('dbo.Brands', 'U') IS NOT NULL DROP TABLE dbo.Brands;
@@ -57,23 +61,26 @@ IF OBJECT_ID('dbo.Brands', 'U') IS NOT NULL DROP TABLE dbo.Brands;
 CREATE TABLE dbo.Categories (
     CategoryId VARCHAR(30) PRIMARY KEY,
     CategoryName NVARCHAR(100) NOT NULL,
+    Description NVARCHAR(255) NULL,
     IconClass VARCHAR(50) NULL,
-    DisplayOrder INT DEFAULT 0
+    DisplayOrder INT DEFAULT 0,
+    IsActive BIT DEFAULT 1,
+    CreatedAt DATETIME DEFAULT GETDATE()
 );
 
-INSERT INTO dbo.Categories (CategoryId, CategoryName, IconClass, DisplayOrder) VALUES
-('LAPTOP', N'Máy Tính Xách Tay (Laptop)', 'fa-laptop', 1),
-('PC_DESKTOP', N'Máy Tính Để Bàn & PC Văn Phòng', 'fa-desktop', 2),
-('CPU', N'Bộ Vi Xử Lý (CPU)', 'fa-cpu', 3),
-('MAINBOARD', N'Bo Mạch Chủ (Motherboard)', 'fa-chess-board', 4),
-('RAM', N'Bộ Nhớ Trong (RAM)', 'fa-memory', 5),
-('GPU', N'Card Màn Hình (VGA / GPU)', 'fa-vr-cardboard', 6),
-('STORAGE', N'Ổ Cứng SSD / HDD', 'fa-hard-drive', 7),
-('PSU', N'Nguồn Máy Tính (PSU)', 'fa-bolt', 8),
-('CASE', N'Vỏ Máy Tính (Case)', 'fa-computer', 9),
-('COOLER', N'Tản Nhiệt Khí & Nước AIO', 'fa-fan', 10),
-('MONITOR', N'Màn Hình Máy Tính', 'fa-desktop', 11),
-('ACCESSORY', N'Phụ Kiện Điện Tử', 'fa-headphones', 12);
+INSERT INTO dbo.Categories (CategoryId, CategoryName, Description, IconClass, DisplayOrder) VALUES
+('LAPTOP', N'Laptop & MacBook', N'Máy tính xách tay Gaming, Đồ họa, Văn phòng chính hãng', 'fa-laptop', 1),
+('PC_DESKTOP', N'PC Văn Phòng & Đồng Bộ', N'Máy tính để bàn văn phòng, Workstation lắp ráp đồng bộ', 'fa-desktop', 2),
+('MONITOR', N'Màn Hình Máy Tính', N'Màn hình Gaming 180Hz-240Hz, đồ họa chuẩn màu IPS/OLED', 'fa-display', 3),
+('CPU', N'Bộ Vi Xử Lý (CPU)', N'Vi xử lý Intel Core Gen 12/13/14 & AMD Ryzen AM4/AM5', 'fa-microchip', 4),
+('MAINBOARD', N'Bo Mạch Chủ (Mainboard)', N'Bo mạch chủ chipset B760, Z790, B650 hỗ trợ DDR4/DDR5', 'fa-chess-board', 5),
+('RAM', N'Bộ Nhớ Trong (RAM)', N'Thanh nhớ DDR4 / DDR5 Bus cao cho PC & Workstation', 'fa-memory', 6),
+('GPU', N'Card Đồ Họa (VGA / GPU)', N'Card màn hình NVIDIA GeForce RTX 4000 & AMD Radeon RX', 'fa-vr-cardboard', 7),
+('STORAGE', N'Ổ Cứng SSD / HDD', N'Ổ cứng thể rắn NVMe PCIe Gen 4x4 tốc độ cao', 'fa-hard-drive', 8),
+('PSU', N'Nguồn Máy Tính (PSU)', N'Bộ nguồn chuẩn 80 Plus Bronze / Gold ATX 3.0', 'fa-bolt', 9),
+('CASE', N'Vỏ Máy Tính (Case)', N'Thùng máy Mid-Tower kính cường lực, hỗ trợ VGA dài', 'fa-computer', 10),
+('COOLER', N'Tản Nhiệt Khí & Nước AIO', N'Tản nhiệt tháp khí & tản nhiệt nước AIO 240/360mm', 'fa-fan', 11),
+('ACCESSORY', N'Gaming Gear & Phụ Kiện', N'Chuột không dây, bàn phím cơ, tai nghe, thiết bị ngoại vi', 'fa-headphones', 12);
 
 CREATE TABLE dbo.Brands (
     BrandId VARCHAR(30) PRIMARY KEY,
@@ -111,7 +118,9 @@ CREATE TABLE dbo.Products (
     DiscountPercent INT DEFAULT 0,
     Description NVARCHAR(MAX) NULL,
     ImageUrl NVARCHAR(500) NULL,
-    TotalStock INT DEFAULT 0,
+    TotalStock INT DEFAULT 0 CHECK (TotalStock >= 0),
+    ReorderThreshold INT DEFAULT 10 CHECK (ReorderThreshold >= 0),
+    Version INT DEFAULT 1, -- Optimistic Locking đồng bộ 2 chiều với PostgreSQL warehouse_inventory
     Rating DECIMAL(3, 2) DEFAULT 5.0,
     ReviewsCount INT DEFAULT 0,
     
@@ -231,12 +240,50 @@ INSERT INTO dbo.Products (ProductId, ProductCode, ProductName, CategoryId, Brand
 ('PC-MSI-001', 'PC-MSI-CUBI-AI', N'PC MSI Cubi NUC AI 1UMG (Intel Core Ultra 5-125H AI NPU, 16GB DDR5, 512GB SSD)', 'PC_DESKTOP', 'MSI', 19990000, 23190000, 14, N'Mini PC văn phòng thông minh tích hợp AI NPU tăng tốc tác vụ họp trực tuyến.', 'https://images.unsplash.com/photo-1547082299-de196ea013d6?w=500', 16),
 ('PC-TS-004', 'PC-TS-HO-A30237', N'PC TechStore Home Office MT A30237 (AMD Ryzen 3 3200G, 8GB RAM, 256GB SSD, Free DOS)', 'PC_DESKTOP', 'TECHSTORE', 7290000, 10290000, 29, N'Bộ máy tính văn phòng giá rẻ quốc dân dưới 8 triệu đồng.', 'https://images.unsplash.com/photo-1587831990711-23ca6441447b?w=500', 35);
 
+-- 6B. BẢNG LỊCH SỬ NHẬP/XUẤT FILE & SỔ CÁI BIẾN ĐỘNG TỒN KHO (IMPORT_EXPORT_BATCHES & STOCK_MOVEMENTS)
+CREATE TABLE dbo.Import_Export_Batches (
+    BatchId VARCHAR(50) PRIMARY KEY,
+    OperationType VARCHAR(20) NOT NULL, -- IMPORT_PRODUCTS, IMPORT_CATEGORIES, IMPORT_STOCK, EXPORT_CSV
+    TargetEntity VARCHAR(30) NOT NULL,  -- PRODUCTS, CATEGORIES, INVENTORY
+    FileName NVARCHAR(255) NULL,
+    RecordsProcessed INT DEFAULT 0,
+    RecordsCreated INT DEFAULT 0,
+    RecordsUpdated INT DEFAULT 0,
+    RecordsSkipped INT DEFAULT 0,
+    PerformedBy NVARCHAR(50) NOT NULL,
+    CreatedAt DATETIME DEFAULT GETDATE()
+);
+
+CREATE TABLE dbo.Stock_Movements (
+    MovementId VARCHAR(50) PRIMARY KEY,
+    ProductId VARCHAR(50) NOT NULL FOREIGN KEY REFERENCES dbo.Products(ProductId),
+    WarehouseCode VARCHAR(20) NOT NULL, -- Cross-DB Logical FK -> PostgreSQL warehouses_gis(warehouse_code) hoặc ALL_5_WH
+    ChangeType VARCHAR(30) NOT NULL,    -- IMPORT_FILE, RESTOCK, EXPORT_OUT, ADJUST_MANUAL, TRANSFER_OUT, TRANSFER_IN, ORDER_DEDUCT
+    QtyBefore INT NOT NULL CHECK (QtyBefore >= 0),
+    QtyChange INT NOT NULL,
+    QtyAfter INT NOT NULL CHECK (QtyAfter >= 0),
+    ReferenceBatch VARCHAR(50) NULL,
+    Note NVARCHAR(500) NULL,
+    PerformedBy NVARCHAR(50) NOT NULL,
+    CreatedAt DATETIME DEFAULT GETDATE()
+);
+
 -- Chỉ mục tối ưu hiệu năng truy vấn
 CREATE NONCLUSTERED INDEX IX_Products_Category ON dbo.Products(CategoryId);
 CREATE NONCLUSTERED INDEX IX_Products_Brand ON dbo.Products(BrandId);
 CREATE NONCLUSTERED INDEX IX_Products_Price ON dbo.Products(Price);
+CREATE NONCLUSTERED INDEX IX_Products_Stock ON dbo.Products(TotalStock, ReorderThreshold);
+CREATE NONCLUSTERED INDEX IX_StockMovements_Product ON dbo.Stock_Movements(ProductId, CreatedAt DESC);
+CREATE NONCLUSTERED INDEX IX_StockMovements_Batch ON dbo.Stock_Movements(ReferenceBatch);
 CREATE NONCLUSTERED INDEX IX_Orders_UserId ON dbo.Orders(UserId);
 CREATE NONCLUSTERED INDEX IX_Orders_OrderCode ON dbo.Orders(OrderCode);
 
-PRINT N'✅ Khởi tạo CSDL SQL Server TechStore_Transactions thành công 100%!';
+INSERT INTO dbo.Import_Export_Batches (BatchId, OperationType, TargetEntity, FileName, RecordsProcessed, RecordsCreated, RecordsUpdated, RecordsSkipped, PerformedBy) VALUES
+('BATCH-INIT-2026', 'IMPORT_PRODUCTS', 'PRODUCTS', N'nhap_lo_hang_dau_ky_2026.xlsx', 10, 10, 0, 0, 'admin');
+
+INSERT INTO dbo.Stock_Movements (MovementId, ProductId, WarehouseCode, ChangeType, QtyBefore, QtyChange, QtyAfter, ReferenceBatch, Note, PerformedBy) VALUES
+('STK-20261201-001', 'PC-TS-001', 'WH-HCM', 'IMPORT_FILE', 12, 13, 25, 'BATCH-INIT-2026', N'Nhập lô hàng đầu kỳ từ file Excel nhà phân phối', 'admin'),
+('STK-20261202-002', 'PC-TS-002', 'WH-HN', 'RESTOCK', 20, 10, 30, 'RESTOCK-HN-1202', N'Bổ sung định mức tồn kho an toàn Kho Tổng Miền Bắc', 'kho_hanoi');
+
+PRINT N'✅ Khởi tạo CSDL SQL Server TechStore_Transactions (bao gồm Categories, Products, Stock_Movements & Import_Export_Batches) thành công 100%!';
 GO

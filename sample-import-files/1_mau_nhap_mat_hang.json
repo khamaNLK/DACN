@@ -1,0 +1,47 @@
+[
+  {
+    "ProductCode": "NET-ASUS-AX86U",
+    "ProductName": "Router WiFi 6 Gaming ASUS RT-AX86U Pro",
+    "CategoryId": "NETWORKING",
+    "BrandId": "ASUS",
+    "Price": 6490000,
+    "OriginalPrice": 7290000,
+    "WH-HN": 8,
+    "WH-HP": 4,
+    "WH-DN": 6,
+    "WH-HCM": 12,
+    "WH-CT": 5,
+    "ReorderThreshold": 10,
+    "Description": "Router WiFi 6 chuẩn AX5700 băng tần kép chuyên dụng cho phòng Game & doanh nghiệp"
+  },
+  {
+    "ProductCode": "LAP-MSI-CYBORG15",
+    "ProductName": "Laptop Gaming MSI Cyborg 15 A13VE (i7-13620H, RTX 4050, 16GB, 512GB)",
+    "CategoryId": "LAPTOP",
+    "BrandId": "MSI",
+    "Price": 24990000,
+    "OriginalPrice": 27990000,
+    "WH-HN": 5,
+    "WH-HP": 3,
+    "WH-DN": 4,
+    "WH-HCM": 10,
+    "WH-CT": 3,
+    "ReorderThreshold": 8,
+    "Description": "Thiết kế khung máy trong suốt Cyberpunk độc đáo, màn hình 144Hz"
+  },
+  {
+    "ProductCode": "CAM-LOGI-BRIO4K",
+    "ProductName": "Webcam Logitech Brio 4K Ultra HD Pro",
+    "CategoryId": "WEBCAM_AUDIO",
+    "BrandId": "LOGITECH",
+    "Price": 4290000,
+    "OriginalPrice": 4890000,
+    "WH-HN": 6,
+    "WH-HP": 2,
+    "WH-DN": 4,
+    "WH-HCM": 10,
+    "WH-CT": 2,
+    "ReorderThreshold": 6,
+    "Description": "Webcam 4K HDR hỗ trợ RightLight 3, Windows Hello cho họp trực tuyến & Stream"
+  }
+]

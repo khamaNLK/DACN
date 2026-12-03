@@ -35,6 +35,8 @@ public class Product {
 
     private double rating;
     private int reviewsCount;
+    private int reorderThreshold = 10;
+    private int version = 1; // Optimistic Locking version synced across SQL Server & PostgreSQL
 
     public Product() {}
 
@@ -136,4 +138,10 @@ public class Product {
 
     public int getReviewsCount() { return reviewsCount; }
     public void setReviewsCount(int reviewsCount) { this.reviewsCount = reviewsCount; }
+
+    public int getReorderThreshold() { return reorderThreshold; }
+    public void setReorderThreshold(int reorderThreshold) { this.reorderThreshold = reorderThreshold; }
+
+    public int getVersion() { return version; }
+    public void setVersion(int version) { this.version = version; }
 }

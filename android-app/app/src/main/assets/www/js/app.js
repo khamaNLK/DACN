@@ -30,6 +30,7 @@ const app = {
     this.bindHashRouting();
     this.updateUserUI();
     this.startFlashSaleTimer();
+    if (window.adminErp) adminErp.loadCategoriesAndSyncDropdowns();
 
     // Đóng hộp gợi ý tìm kiếm khi click ra ngoài
     document.addEventListener('click', (e) => {
@@ -947,6 +948,22 @@ const app = {
 
   // --- ADMIN VIEW ---
   async loadAdminDashboard() {
+    const deniedBox = document.getElementById('adminAccessDeniedBox');
+    const workspace = document.getElementById('adminAuthorizedWorkspace');
+    if (!this.isIoTAuthorized()) {
+      if (deniedBox) deniedBox.style.display = 'block';
+      if (workspace) workspace.style.display = 'none';
+      return;
+    }
+    if (deniedBox) deniedBox.style.display = 'none';
+    if (workspace) workspace.style.display = 'block';
+    if (window.adminErp) {
+      adminErp.init();
+      if (adminErp.activeTab && adminErp.activeTab !== 'overview') {
+        adminErp.switchTab(adminErp.activeTab);
+      }
+    }
+
     try {
       const statsRes = await fetch('/api/admin/dashboard');
       const stats = await statsRes.json();
@@ -1130,6 +1147,11 @@ const app = {
       this.showToast(`Đã lưu & phân bổ tồn kho 5 miền cho sản phẩm [${saved.code}] ${saved.name}!`);
       await this.loadHomeProducts();
       this.loadAdminDashboard();
+      if (window.adminErp) {
+        adminErp.loadCategoriesAndSyncDropdowns();
+        adminErp.loadInventory();
+        adminErp.loadDatabaseSchema();
+      }
     } catch (e) {
       console.error(e);
       this.showToast('Lỗi khi lưu sản phẩm!');
@@ -1210,10 +1232,14 @@ const app = {
     if (mobileIot) mobileIot.style.display = authorized ? 'flex' : 'none';
     if (mobileRepair) mobileRepair.style.display = authorized ? 'none' : 'flex';
 
-    // Re-evaluate access guard if user is currently on warehouses view
+    // Re-evaluate access guard if user is currently on warehouses or admin view
     const whView = document.getElementById('view-warehouses');
     if (whView && whView.style.display !== 'none' && window.warehouseMap) {
       warehouseMap.init();
+    }
+    const adminView = document.getElementById('view-admin');
+    if (adminView && adminView.style.display !== 'none') {
+      this.loadAdminDashboard();
     }
   },
 

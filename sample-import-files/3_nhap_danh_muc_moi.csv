@@ -1,0 +1,6 @@
+﻿CategoryId,CategoryName,IconClass,DisplayOrder,Description
+NETWORKING,Thiết Bị Mạng & Router WiFi,fa-wifi,13,"Router WiFi 6/7, Switch doanh nghiệp, Mesh WiFi tốc độ cao"
+WEBCAM_AUDIO,Webcam & Thiết Bị Stream,fa-camera,14,"Webcam 4K, Micro thu âm chuyên nghiệp cho Streamer & họp trực tuyến"
+TABLET_OFFICE,Máy Tính Bảng & Văn Phòng,fa-tablet-screen-button,15,"iPad, máy tính bảng đồ họa và thiết bị trình chiếu thông minh"
+GAMING_CHAIR,Ghế Gaming & Công Thái Học,fa-chair,16,Ghế công thái học hỗ trợ cột sống và ghế Gaming cao cấp
+UPS_POWER,Bộ Lưu Điện UPS & Ổ Cắm,fa-plug-circle-bolt,17,Bộ lưu điện UPS chống mất điện đột ngột và thiết bị bảo vệ nguồn

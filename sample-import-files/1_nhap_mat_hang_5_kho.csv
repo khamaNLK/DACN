@@ -1,0 +1,7 @@
+﻿ProductCode,ProductName,CategoryId,BrandId,Price,OriginalPrice,WH-HN,WH-HP,WH-DN,WH-HCM,WH-CT,ReorderThreshold,Description
+NET-ASUS-AX86U,Router WiFi 6 Gaming ASUS RT-AX86U Pro AX5700,NETWORKING,ASUS,6490000,7290000,8,4,6,12,5,10,Router WiFi 6 chuẩn AX5700 băng tần kép chuyên dụng cho phòng Game & doanh nghiệp
+LAP-MSI-CYBORG15,"Laptop Gaming MSI Cyborg 15 A13VE (i7-13620H, RTX 4050, 16GB, 512GB)",LAPTOP,MSI,24990000,27990000,5,3,4,10,3,8,"Thiết kế khung máy trong suốt Cyberpunk độc đáo, màn hình 144Hz IPS"
+CAM-LOGI-BRIO4K,Webcam Logitech Brio 4K Ultra HD Pro,WEBCAM_AUDIO,LOGITECH,4290000,4890000,6,2,4,10,2,6,"Webcam 4K HDR hỗ trợ RightLight 3, nhận diện khuôn mặt Windows Hello"
+MON-LG-OLED27,Màn Hình Gaming LG UltraGear 27GS95QE OLED 240Hz 0.03ms,MONITOR,LG,19990000,22490000,3,1,2,6,1,5,"Tấm nền OLED 2K QHD 240Hz phản hồi siêu tốc 0.03ms, chuẩn màu DCI-P3 98.5%"
+SSD-SAM-990PRO2TB,Ổ Cứng SSD Samsung 990 PRO 2TB M.2 NVMe PCIe Gen 4x4,STORAGE,SAMSUNG,4690000,5490000,15,8,10,22,6,12,"Tốc độ đọc 7450MB/s, ghi 6900MB/s, tích hợp tản nhiệt thông minh"
+KB-AKKO-MOD007,Bàn Phím Cơ Không Dây AKKO MOD007B-HE PC Santorini,ACCESSORY,AKKO,2890000,3390000,10,5,6,15,4,10,"Switch từ tính Hall Effect hỗ trợ Rapid Trigger, 3 chế độ kết nối"

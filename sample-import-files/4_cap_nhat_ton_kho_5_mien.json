@@ -1,0 +1,37 @@
+[
+  {
+    "ProductCode": "LAP-ASUS-G16",
+    "WarehouseCode": "WH-HCM",
+    "Quantity": 15,
+    "Mode": "ADD",
+    "Note": "Nhập bổ sung 15 Laptop ROG Strix về Kho Tổng Miền Nam"
+  },
+  {
+    "ProductCode": "PC-TS-PRO-I50231",
+    "WarehouseCode": "WH-HN",
+    "Quantity": 22,
+    "Mode": "SET",
+    "Note": "Chốt số lượng kiểm kê định kỳ cuối quý Kho Tổng Miền Bắc"
+  },
+  {
+    "ProductCode": "CPU-INT-13400F",
+    "WarehouseCode": "WH-DN",
+    "Quantity": 4,
+    "Mode": "SUBTRACT",
+    "Note": "Xuất kho nội bộ lắp ráp đơn hàng dự án chi nhánh Đà Nẵng"
+  },
+  {
+    "ProductCode": "MON-ASUS-27Q3A",
+    "WarehouseCode": "WH-HP",
+    "Quantity": 12,
+    "Mode": "ADD",
+    "Note": "Nhập lô màn hình từ cảng Hải Phòng vào kho WH-HP"
+  },
+  {
+    "ProductCode": "GPU-ASUS-4060",
+    "WarehouseCode": "WH-CT",
+    "Quantity": 10,
+    "Mode": "SET",
+    "Note": "Cập nhật tồn kho tiêu chuẩn Kho Phân Phối Cần Thơ"
+  }
+]

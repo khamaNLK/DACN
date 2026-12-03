@@ -1,0 +1,6 @@
+﻿ProductCode,WarehouseCode,Quantity,Mode,Note
+LAP-ASUS-G16,WH-HCM,15,ADD,Nhập bổ sung 15 Laptop ROG Strix về Kho Tổng Miền Nam
+PC-TS-PRO-I50231,WH-HN,22,SET,Chốt số lượng kiểm kê định kỳ cuối quý Kho Tổng Miền Bắc
+CPU-INT-13400F,WH-DN,4,SUBTRACT,Xuất kho nội bộ lắp ráp đơn hàng dự án chi nhánh Đà Nẵng
+MON-ASUS-27Q3A,WH-HP,12,ADD,Nhập lô màn hình từ cảng Hải Phòng vào kho WH-HP
+GPU-ASUS-4060,WH-CT,10,SET,Cập nhật tồn kho tiêu chuẩn Kho Phân Phối Cần Thơ

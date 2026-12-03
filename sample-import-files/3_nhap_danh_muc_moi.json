@@ -1,0 +1,37 @@
+[
+  {
+    "CategoryId": "NETWORKING",
+    "CategoryName": "Thiết Bị Mạng & Router WiFi",
+    "IconClass": "fa-wifi",
+    "DisplayOrder": 13,
+    "Description": "Router WiFi 6/7, Switch doanh nghiệp, Mesh WiFi tốc độ cao"
+  },
+  {
+    "CategoryId": "WEBCAM_AUDIO",
+    "CategoryName": "Webcam & Thiết Bị Stream",
+    "IconClass": "fa-camera",
+    "DisplayOrder": 14,
+    "Description": "Webcam 4K, Micro thu âm chuyên nghiệp cho Streamer & họp trực tuyến"
+  },
+  {
+    "CategoryId": "TABLET_OFFICE",
+    "CategoryName": "Máy Tính Bảng & Văn Phòng",
+    "IconClass": "fa-tablet-screen-button",
+    "DisplayOrder": 15,
+    "Description": "iPad, máy tính bảng đồ họa và thiết bị trình chiếu thông minh"
+  },
+  {
+    "CategoryId": "GAMING_CHAIR",
+    "CategoryName": "Ghế Gaming & Công Thái Học",
+    "IconClass": "fa-chair",
+    "DisplayOrder": 16,
+    "Description": "Ghế công thái học hỗ trợ cột sống và ghế Gaming cao cấp"
+  },
+  {
+    "CategoryId": "UPS_POWER",
+    "CategoryName": "Bộ Lưu Điện UPS & Ổ Cắm",
+    "IconClass": "fa-plug-circle-bolt",
+    "DisplayOrder": 17,
+    "Description": "Bộ lưu điện UPS chống mất điện đột ngột và thiết bị bảo vệ nguồn"
+  }
+]

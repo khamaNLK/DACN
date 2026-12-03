@@ -9,6 +9,9 @@ GVHD         : ThS. Nguyễn Thanh Truyền
 Đề tài       : Xây dựng ứng dụng thương mại điện tử kinh doanh thiết bị công nghệ,
                công cụ tự xây dựng cấu hình PC (AI Build PC) và giám sát mạng lưới
                đa kho GIS / Container IoT (TechStore)
+WebApp Live  : https://khamanlk.github.io/DACN/  (Hoạt động cố định 24/7 — Hỗ trợ cài PWA)
+Tải App APK  : https://khamanlk.github.io/DACN/downloads/TechStore-Android.apk
+GitHub Repo  : https://github.com/khamaNLK/DACN
 ================================================================================
 
 1. CẤU TRÚC THƯ MỤC NỘP BÀI

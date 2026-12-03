@@ -15,12 +15,18 @@ const app = {
   appliedVoucher: null,
   productsCache: [],
   compareList: [],
+  wishlist: [],
+  deferredInstallPrompt: null,
+  charts: {},
   selectedCarrierFee: null,
   flashTimerInterval: null,
   reviewsStore: {},
 
   init() {
+    this.initTheme();
     this.loadCartFromStorage();
+    this.loadWishlistFromStorage();
+    this.registerPWA();
     this.bindHashRouting();
     this.updateUserUI();
     this.startFlashSaleTimer();
@@ -79,10 +85,13 @@ const app = {
   },
 
   updateCartBadge() {
+    const totalQty = this.cart.reduce((sum, item) => sum + item.quantity, 0);
     const badge = document.getElementById('cartCountBadge');
-    if (badge) {
-      const totalQty = this.cart.reduce((sum, item) => sum + item.quantity, 0);
-      badge.textContent = totalQty;
+    if (badge) badge.textContent = totalQty;
+    const mobileBadge = document.getElementById('mobileCartBadge');
+    if (mobileBadge) {
+      mobileBadge.textContent = totalQty;
+      mobileBadge.style.display = totalQty > 0 ? 'flex' : 'none';
     }
   },
 
@@ -113,8 +122,11 @@ const app = {
     // Hide all view sections
     document.querySelectorAll('.view-section').forEach(el => el.style.display = 'none');
 
-    // Update active nav links
+    // Update active nav links (desktop & mobile app bottom bar)
     document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('#mobileBottomNav .mobile-nav-item').forEach(el => {
+      el.classList.toggle('active', el.dataset.view === viewName);
+    });
 
     const target = document.getElementById('view-' + viewName);
     if (target) {
@@ -376,12 +388,16 @@ const app = {
       </div>
     ` : '';
 
+    const isWished = this.wishlist.includes(p.id);
     return `
       <div class="product-card">
         <div class="product-badge-corner">
           ${discountBadge}
           ${clearanceBadge}
         </div>
+        <button class="wishlist-heart-btn ${isWished ? 'active' : ''}" onclick="event.stopPropagation(); app.toggleWishlist('${p.id}')" title="${isWished ? 'Bỏ khỏi yêu thích' : 'Thêm vào yêu thích'}">
+          <i class="fa-${isWished ? 'solid' : 'regular'} fa-heart"></i>
+        </button>
         <div class="product-image-wrap" onclick="app.openProductDetail('${p.id}')" style="cursor: pointer;">
           <img src="${p.imageUrl}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=500'">
         </div>
@@ -560,7 +576,7 @@ const app = {
         <div style="background: var(--bg-input); padding: 14px; border-radius: 8px; border: 1px solid var(--border-color);">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
             <h4 style="font-size: 0.9rem; color: #0f172a; margin: 0;"><i class="fa-solid fa-comments text-warning"></i> Đánh Giá & Nhận Xét Thực Tế (${reviewsList.length} nhận xét hiển thị)</h4>
-            <span style="font-size: 0.74rem; color: #10b981;"><i class="fa-solid fa-shield-check"></i> Kiểm duyệt 1 đánh giá / tài khoản / sản phẩm</span>
+            <span style="font-size: 0.74rem; color: #10b981;"><i class="fa-solid fa-shield-halved"></i> Kiểm duyệt 1 đánh giá / tài khoản / sản phẩm</span>
           </div>
           <div id="productReviewsList" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; max-height: 175px; overflow-y: auto;">
             ${reviewsList.map(r => `
@@ -890,7 +906,7 @@ const app = {
               ${n.category} • Tác giả: ${n.author} • ${n.publishedDate}
             </div>
             <h3 style="font-size: 1.15rem; color: #0f172a; margin-bottom: 10px; line-height: 1.4;">${n.title}</h3>
-            <p style="font-size: 0.88rem; color: #cbd5e1; line-height: 1.6; margin-bottom: 15px;">${n.content}</p>
+            <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 15px;">${n.content}</p>
             <div style="font-size: 0.78rem; color: var(--text-muted);"><i class="fa-solid fa-eye"></i> ${n.viewsCount} lượt xem</div>
           </div>
         </div>
@@ -958,6 +974,7 @@ const app = {
 
       const ordRes = await fetch('/api/orders');
       const orders = await ordRes.json();
+      this.renderAdminCharts();
       const tableWrap = document.getElementById('adminOrdersTableContainer');
       if (tableWrap) {
         tableWrap.innerHTML = `
@@ -1147,27 +1164,56 @@ const app = {
     this.showToast(`Đã đăng nhập phiên làm việc: ${this.currentUser.fullName}`);
   },
 
+  isIoTAuthorized() {
+    if (!this.currentUser || !this.currentUser.id) return false;
+    const role = (this.currentUser.role || '').toUpperCase();
+    return role === 'ROLE_ADMIN' || role === 'ROLE_WAREHOUSE_MANAGER' || role === 'ROLE_LOGISTICS';
+  },
+
+  getAuthHeaders(extra = {}) {
+    const role = (this.currentUser && this.currentUser.role) ? this.currentUser.role : 'ROLE_GUEST';
+    return Object.assign({ 'X-User-Role': role }, extra);
+  },
+
   updateUserUI() {
     const pill = document.getElementById('currentUserPill');
     const authBtn = document.getElementById('authButtonText');
     const adminTab = document.getElementById('adminNavTab');
+    const iotTab = document.getElementById('iotNavTab');
+    const headerIot = document.getElementById('headerIotBtn');
+    const heroIot = document.getElementById('heroIotBtn');
+    const mobileIot = document.getElementById('mobileIotBtn');
+    const mobileRepair = document.getElementById('mobileRepairBtn');
+
     const roleLabels = {
       'ROLE_CUSTOMER': 'Khách Hàng Thành Viên',
       'ROLE_ADMIN': 'Quản Trị ERP',
       'ROLE_WAREHOUSE_MANAGER': 'Quản Lý Kho Tổng',
       'ROLE_LOGISTICS': 'Điều Phối Logistics'
     };
+
+    const authorized = this.isIoTAuthorized();
+
     if (!this.currentUser || !this.currentUser.id) {
       if (pill) pill.textContent = 'Khách vãng lai';
       if (authBtn) authBtn.textContent = 'Đăng Nhập';
-      if (adminTab) adminTab.style.display = 'none';
-      return;
+    } else {
+      const role = this.currentUser.role || 'ROLE_CUSTOMER';
+      if (pill) pill.textContent = roleLabels[role] || 'Thành Viên';
+      if (authBtn) authBtn.textContent = this.currentUser.fullName;
     }
-    const role = this.currentUser.role || 'ROLE_CUSTOMER';
-    if (pill) pill.textContent = roleLabels[role] || 'Thành Viên';
-    if (authBtn) authBtn.textContent = this.currentUser.fullName;
-    if (adminTab) {
-      adminTab.style.display = (role === 'ROLE_ADMIN' || role === 'ROLE_WAREHOUSE_MANAGER' || role === 'ROLE_LOGISTICS') ? 'flex' : 'none';
+
+    if (adminTab) adminTab.style.display = authorized ? 'flex' : 'none';
+    if (iotTab) iotTab.style.display = authorized ? 'flex' : 'none';
+    if (headerIot) headerIot.style.display = authorized ? 'flex' : 'none';
+    if (heroIot) heroIot.style.display = authorized ? 'inline-flex' : 'none';
+    if (mobileIot) mobileIot.style.display = authorized ? 'flex' : 'none';
+    if (mobileRepair) mobileRepair.style.display = authorized ? 'none' : 'flex';
+
+    // Re-evaluate access guard if user is currently on warehouses view
+    const whView = document.getElementById('view-warehouses');
+    if (whView && whView.style.display !== 'none' && window.warehouseMap) {
+      warehouseMap.init();
     }
   },
 
@@ -1273,7 +1319,7 @@ const app = {
                   <strong style="color: #38bdf8; font-size: 0.92rem;">#${o.orderCode}</strong>
                   <span class="role-badge-pill" style="background: ${o.orderStatus === 'DA_HUY' ? '#ef4444' : '#10b981'}; font-size: 0.7rem;">${o.orderStatus}</span>
                 </div>
-                <div style="color: #cbd5e1; margin-bottom: 4px;">Tổng thanh toán: <strong style="color: #38bdf8;">${this.formatMoney(o.totalAmount)}</strong> • Phương thức: <strong>${o.paymentMethod}</strong> (${o.paymentStatus})</div>
+                <div style="color: var(--text-main); margin-bottom: 4px;">Tổng thanh toán: <strong style="color: #0284c7;">${this.formatMoney(o.totalAmount)}</strong> • Phương thức: <strong>${o.paymentMethod}</strong> (${o.paymentStatus})</div>
                 <div style="color: var(--text-muted); font-size: 0.76rem; margin-bottom: 8px;">Kho xuất: ${o.pickupWarehouseName || 'Kho Tổng Miền Nam (TP.HCM)'}</div>
                 <div style="display: flex; gap: 6px; flex-wrap: wrap;">
                   <button class="btn btn-outline btn-sm" style="padding: 3px 8px; font-size: 0.74rem;" onclick="app.closeModal('authModal'); app.trackOrder('${o.orderCode}')">
@@ -1578,41 +1624,41 @@ const app = {
     if (m) m.classList.remove('active');
   },
 
-  showToast(msg) {
+  showToast(msg, type = 'success') {
+    const colors = {
+      success: { bg: '#0284c7', icon: 'fa-circle-check' },
+      error: { bg: '#dc2626', icon: 'fa-circle-xmark' },
+      warning: { bg: '#d97706', icon: 'fa-triangle-exclamation' },
+      info: { bg: '#4f46e5', icon: 'fa-circle-info' }
+    };
+    const cfg = colors[type] || colors.success;
     const toast = document.createElement('div');
-    toast.style.position = 'fixed';
-    toast.style.bottom = '25px';
-    toast.style.left = '50%';
-    toast.style.transform = 'translateX(-50%)';
-    toast.style.background = '#0284c7';
-    toast.style.color = 'white';
-    toast.style.padding = '12px 24px';
-    toast.style.borderRadius = '25px';
-    toast.style.boxShadow = '0 10px 25px rgba(0,0,0,0.5)';
-    toast.style.zIndex = '9999';
-    toast.style.fontWeight = '600';
-    toast.style.fontSize = '0.9rem';
-    toast.style.display = 'flex';
-    toast.style.alignItems = 'center';
-    toast.style.gap = '8px';
-    toast.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span>${msg}</span>`;
+    toast.className = 'app-toast-notification';
+    toast.style.background = cfg.bg;
+    toast.innerHTML = `<i class="fa-solid ${cfg.icon}"></i> <span>${msg}</span>`;
     document.body.appendChild(toast);
+    requestAnimationFrame(() => toast.classList.add('show'));
     setTimeout(() => {
-      toast.style.transition = 'opacity 0.5s ease';
-      toast.style.opacity = '0';
+      toast.classList.remove('show');
       setTimeout(() => {
         if (toast.parentNode) toast.parentNode.removeChild(toast);
-      }, 500);
+      }, 350);
     }, 3000);
   },
 
   // --- INVOICE, TRACKING & SYNC (WEEKS 11-13) ---
-  viewInvoice(orderCode) {
+  async viewInvoice(orderCode) {
     const iframe = document.getElementById('invoiceIframe');
-    if (iframe) {
-      iframe.src = '/api/orders/' + orderCode + '/invoice';
-    }
     this.openModal('invoiceModal');
+    if (iframe) {
+      try {
+        const res = await fetch('/api/orders/' + encodeURIComponent(orderCode) + '/invoice');
+        const html = await res.text();
+        iframe.srcdoc = html;
+      } catch (e) {
+        iframe.src = '/api/orders/' + encodeURIComponent(orderCode) + '/invoice';
+      }
+    }
   },
 
   printInvoice() {
@@ -1640,8 +1686,8 @@ const app = {
             <div style="font-size: 1.1rem; color: #38bdf8; font-weight: bold; margin-bottom: 4px;">
               <i class="fa-solid fa-barcode"></i> Mã vận đơn: ${data.trackingCode}
             </div>
-            <div style="font-size: 0.82rem; color: #cbd5e1;">
-              Đơn vị vận chuyển: <strong>${data.carrier}</strong> | Shipper: <strong>${data.shipperName}</strong> (${data.shipperPhone})
+            <div style="font-size: 0.82rem; color: var(--text-muted);">
+              Đơn vị vận chuyển: <strong style="color: var(--text-main);">${data.carrier}</strong> | Shipper: <strong style="color: var(--text-main);">${data.shipperName}</strong> (${data.shipperPhone})
             </div>
           </div>
 
@@ -1850,11 +1896,11 @@ const app = {
       if (!res.ok) {
         if (resultBox) {
           resultBox.innerHTML = `
-            <div style="background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; border-radius: 8px; padding: 16px; color: #fca5a5; display: flex; align-items: center; gap: 12px;">
+            <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 16px; color: #b91c1c; display: flex; align-items: center; gap: 12px;">
               <i class="fa-solid fa-circle-xmark" style="font-size: 1.5rem;"></i>
               <div>
                 <strong>Không tìm thấy phiếu sửa chữa [${code}]</strong>
-                <p style="margin: 4px 0 0 0; font-size: 0.85rem; color: #fecaca;">Vui lòng kiểm tra lại mã in trên biên nhận hoặc thử với mã mẫu: <strong>RP-20261029-101</strong> / <strong>RP-20261029-102</strong>.</p>
+                <p style="margin: 4px 0 0 0; font-size: 0.85rem; color: #991b1b;">Vui lòng kiểm tra lại mã in trên biên nhận hoặc thử với mã mẫu: <strong>RP-20261029-101</strong> / <strong>RP-20261029-102</strong>.</p>
               </div>
             </div>
           `;
@@ -2062,7 +2108,7 @@ const app = {
         <tr>
           <th>Thông số phần cứng</th>
           ${cols.map(p => `
-            <td style="font-size: 0.8rem; line-height: 1.6; color: #cbd5e1;">
+            <td style="font-size: 0.8rem; line-height: 1.6; color: var(--text-main);">
               ${p.socket ? `<div>• Socket: <strong>${p.socket}</strong></div>` : ''}
               ${p.ramType ? `<div>• Chuẩn RAM: <strong>${p.ramType}</strong></div>` : ''}
               ${p.formFactor ? `<div>• Form Factor: <strong>${p.formFactor}</strong></div>` : ''}
@@ -2178,6 +2224,220 @@ const app = {
         </div>
       </div>
     `;
+  },
+
+  // --- PWA INSTALL, THEME TOGGLE, WISHLIST & ADMIN CHARTS ---
+  registerPWA() {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      this.deferredInstallPrompt = e;
+      const btn = document.getElementById('btnInstallApp');
+      if (btn) btn.classList.add('pwa-ready');
+    });
+    window.addEventListener('appinstalled', () => {
+      this.deferredInstallPrompt = null;
+      this.showToast('Đã cài đặt Ứng dụng TechStore thành công!', 'success');
+    });
+  },
+
+  async installPWA() {
+    if (window.TechStoreAndroid) {
+      this.openServerLinkModal();
+      return;
+    }
+    if (this.deferredInstallPrompt) {
+      this.deferredInstallPrompt.prompt();
+      const choice = await this.deferredInstallPrompt.userChoice;
+      if (choice.outcome === 'accepted') {
+        this.showToast('Đang cài đặt TechStore App lên thiết bị của bạn...', 'success');
+      }
+      this.deferredInstallPrompt = null;
+    } else {
+      this.openModal('pwaInstallModal');
+    }
+  },
+
+  openServerLinkModal() {
+    const inp = document.getElementById('serverLinkInput');
+    const st = document.getElementById('serverLinkStatusText');
+    if (inp && window.techStoreCloud) {
+      inp.value = window.techStoreCloud.getApiBase() || '';
+    }
+    if (st && window.techStoreCloud) {
+      const mode = window.techStoreCloud.getMode();
+      st.innerHTML = mode === 'spring-boot'
+        ? '<span style="color:#10b981;font-weight:700;"><i class="fa-solid fa-circle-check"></i> Đang kết nối trực tiếp Spring Boot Backend!</span>'
+        : '<span style="color:#0284c7;font-weight:700;"><i class="fa-solid fa-cloud"></i> Đang chạy chế độ Cloud WebApp 24/7 độc lập (Offline-Ready).</span>';
+    }
+    this.openModal('serverLinkModal');
+  },
+
+  async saveServerLink() {
+    const inp = document.getElementById('serverLinkInput');
+    const url = inp ? inp.value.trim() : '';
+    if (window.techStoreCloud) {
+      const mode = await window.techStoreCloud.setApiBase(url);
+      if (mode === 'spring-boot') {
+        this.showToast('Kết nối thành công tới Spring Boot Backend!', 'success');
+      } else if (url) {
+        this.showToast('Không kết nối được server vừa nhập — tự động dùng Cloud 24/7!', 'warning');
+      } else {
+        this.showToast('Đã chuyển sang chế độ Cloud WebApp 24/7!', 'info');
+      }
+      this.closeModal('serverLinkModal');
+      this.loadHome();
+    }
+  },
+
+  initTheme() {
+    const saved = localStorage.getItem('techstore_theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+    this.updateThemeIcon(saved);
+  },
+
+  toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme') || 'light';
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('techstore_theme', next);
+    this.updateThemeIcon(next);
+    this.showToast(next === 'dark' ? 'Đã chuyển sang Chế độ Tối (Dark Mode)' : 'Đã chuyển sang Chế độ Sáng (Light Mode)', 'info');
+  },
+
+  updateThemeIcon(theme) {
+    const icon = document.getElementById('themeToggleIcon');
+    if (icon) {
+      icon.className = theme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+    }
+  },
+
+  loadWishlistFromStorage() {
+    try {
+      const raw = localStorage.getItem('techstore_wishlist');
+      this.wishlist = raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      this.wishlist = [];
+    }
+    this.updateWishlistBadge();
+  },
+
+  saveWishlistToStorage() {
+    localStorage.setItem('techstore_wishlist', JSON.stringify(this.wishlist));
+    this.updateWishlistBadge();
+  },
+
+  updateWishlistBadge() {
+    const badge = document.getElementById('wishlistCountBadge');
+    if (badge) badge.textContent = this.wishlist.length;
+  },
+
+  toggleWishlist(productId) {
+    const idx = this.wishlist.indexOf(productId);
+    if (idx >= 0) {
+      this.wishlist.splice(idx, 1);
+      this.showToast('Đã xóa sản phẩm khỏi danh sách Yêu thích.', 'info');
+    } else {
+      this.wishlist.push(productId);
+      this.showToast('Đã lưu vào danh sách Yêu thích ❤️', 'success');
+    }
+    this.saveWishlistToStorage();
+    // Update visible heart icons immediately
+    document.querySelectorAll(`.wishlist-heart-btn`).forEach(btn => {
+      const onClickAttr = btn.getAttribute('onclick') || '';
+      if (onClickAttr.includes(`'${productId}'`)) {
+        const active = this.wishlist.includes(productId);
+        btn.classList.toggle('active', active);
+        const ic = btn.querySelector('i');
+        if (ic) ic.className = `fa-${active ? 'solid' : 'regular'} fa-heart`;
+      }
+    });
+  },
+
+  async openWishlistModal() {
+    const body = document.getElementById('wishlistModalBody');
+    if (!body) return;
+    if (this.wishlist.length === 0) {
+      body.innerHTML = `<div style="text-align: center; padding: 36px 20px; color: var(--text-muted);"><i class="fa-regular fa-heart" style="font-size: 2.5rem; margin-bottom: 12px; color: #ef4444; display: block;"></i>Bạn chưa lưu sản phẩm yêu thích nào.<br>Nhấn biểu tượng trái tim trên thẻ sản phẩm để lưu nhanh!</div>`;
+      this.openModal('wishlistModal');
+      return;
+    }
+    if (!this.productsCache || this.productsCache.length === 0) {
+      try {
+        const r = await fetch('/api/products');
+        this.productsCache = await r.json();
+      } catch (e) {}
+    }
+    const items = this.productsCache.filter(p => this.wishlist.includes(p.id));
+    body.innerHTML = `<div style="display: flex; flex-direction: column; gap: 10px;">
+      ${items.map(p => `
+        <div style="display: flex; align-items: center; gap: 14px; padding: 12px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-subtle);">
+          <img src="${p.imageUrl}" alt="${p.name}" style="width: 60px; height: 60px; border-radius: 8px; object-fit: cover;">
+          <div style="flex: 1; min-width: 0;">
+            <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main); cursor: pointer;" onclick="app.closeModal('wishlistModal'); app.openProductDetail('${p.id}')">${p.name}</div>
+            <div style="color: #0284c7; font-weight: 800; margin-top: 4px;">${this.formatMoney(p.price)}</div>
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <button class="btn btn-primary btn-sm" onclick="app.addToCart('${p.id}', 1)"><i class="fa-solid fa-cart-plus"></i> Mua</button>
+            <button class="btn btn-outline btn-sm" style="color: #ef4444; border-color: #fecaca;" onclick="app.toggleWishlist('${p.id}'); app.openWishlistModal();"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>
+      `).join('')}
+    </div>`;
+    this.openModal('wishlistModal');
+  },
+
+  clearWishlist() {
+    this.wishlist = [];
+    this.saveWishlistToStorage();
+    this.openWishlistModal();
+  },
+
+  async renderAdminCharts() {
+    if (typeof Chart === 'undefined') return;
+    try {
+      const [whRes, prodRes] = await Promise.all([fetch('/api/warehouses'), fetch('/api/products')]);
+      const warehouses = await whRes.json();
+      const products = await prodRes.json();
+
+      const whCtx = document.getElementById('warehouseOccupancyChart');
+      if (whCtx) {
+        if (this.charts.wh) this.charts.wh.destroy();
+        this.charts.wh = new Chart(whCtx, {
+          type: 'bar',
+          data: {
+            labels: warehouses.map(w => w.code),
+            datasets: [{
+              label: 'Tỷ lệ lấp đầy (%)',
+              data: warehouses.map(w => w.occupancyRate || Math.round((w.occupiedPallets * 100) / w.capacityPallets)),
+              backgroundColor: ['#0284c7', '#6366f1', '#10b981', '#0ea5e9', '#f59e0b'],
+              borderRadius: 6
+            }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100 } } }
+        });
+      }
+
+      const catCtx = document.getElementById('categoryInventoryChart');
+      if (catCtx) {
+        const catCounts = {};
+        products.forEach(p => { catCounts[p.category] = (catCounts[p.category] || 0) + (p.totalStock || 0); });
+        if (this.charts.cat) this.charts.cat.destroy();
+        this.charts.cat = new Chart(catCtx, {
+          type: 'doughnut',
+          data: {
+            labels: Object.keys(catCounts),
+            datasets: [{
+              data: Object.values(catCounts),
+              backgroundColor: ['#0284c7', '#10b981', '#6366f1', '#f59e0b', '#ef4444', '#06b6d4', '#8b5cf6', '#ec4899', '#14b8a6', '#84cc16', '#f97316']
+            }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } } } }
+        });
+      }
+    } catch (e) {}
   }
 };
 

@@ -113,11 +113,11 @@ const payment = {
               <rect x="78" y="78" width="12" height="8" fill="#004a99"/>
             </svg>
           </div>
-          <small style="color: #cbd5e1; font-size: 0.82rem;">Mở ứng dụng Mobile Banking của bạn để quét mã <strong>VNPAY-QR</strong></small>
+          <small style="color: var(--text-muted); font-size: 0.82rem;">Mở ứng dụng Mobile Banking của bạn để quét mã <strong style="color: var(--text-main);">VNPAY-QR</strong></small>
         </div>
 
-        <div style="background: rgba(2, 132, 199, 0.1); border: 1px dashed #0284c7; padding: 10px; border-radius: 8px; font-size: 0.78rem; color: #93c5fd; margin-bottom: 15px;">
-          <i class="fa-solid fa-shield-check"></i> Xác thực chữ ký điện tử mật HMAC-SHA512 checksum an toàn chuẩn ngân hàng.
+        <div style="background: #f0f9ff; border: 1px dashed #0284c7; padding: 10px; border-radius: 8px; font-size: 0.78rem; color: #0369a1; margin-bottom: 15px;">
+          <i class="fa-solid fa-shield-halved"></i> Xác thực chữ ký điện tử mật HMAC-SHA512 checksum an toàn chuẩn ngân hàng.
         </div>
 
         <button class="btn btn-primary" style="width: 100%;" onclick="payment.confirmSimulatedPayment('${order.orderCode}', 'VNPAY', '${data.transactionRef}')">
@@ -149,10 +149,10 @@ const payment = {
       modalTitle.innerHTML = `<span style="color: #d82d8b; font-weight: bold;"><i class="fa-solid fa-wallet"></i> Cổng Thanh Toán Ví Điện Tử MoMo</span>`;
 
       modalBody.innerHTML = `
-        <div style="background: #180514; padding: 18px; border-radius: 10px; margin-bottom: 16px; border: 1px solid #701a4e;">
-          <div style="color: var(--text-muted); font-size: 0.82rem;">Đơn hàng: <strong style="color: #0f172a;">${order.orderCode}</strong></div>
-          <div style="font-size: 1.6rem; font-weight: 800; color: #d82d8b; margin: 8px 0;">${app.formatMoney(order.totalAmount)}</div>
-          <div style="font-size: 0.75rem; color: #f472b6;">Giao dịch: ${data.transactionRef}</div>
+        <div style="background: #fdf2f8; padding: 18px; border-radius: 10px; margin-bottom: 16px; border: 1px solid #fbcfe8;">
+          <div style="color: #831843; font-size: 0.82rem;">Đơn hàng: <strong style="color: #0f172a;">${order.orderCode}</strong></div>
+          <div style="font-size: 1.6rem; font-weight: 800; color: #be185d; margin: 8px 0;">${app.formatMoney(order.totalAmount)}</div>
+          <div style="font-size: 0.75rem; color: #9d174d;">Giao dịch: ${data.transactionRef}</div>
         </div>
 
         <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 18px;">
@@ -175,7 +175,7 @@ const payment = {
               <rect x="44" y="76" width="14" height="6" fill="#a50064"/>
             </svg>
           </div>
-          <small style="color: #cbd5e1; font-size: 0.82rem;">Quét mã QR bằng ứng dụng <strong>Ví MoMo</strong></small>
+          <small style="color: var(--text-muted); font-size: 0.82rem;">Quét mã QR bằng ứng dụng <strong style="color: #be185d;">Ví MoMo</strong></small>
         </div>
 
         <button class="btn btn-primary" style="width: 100%; background: #d82d8b; border-color: #d82d8b;" onclick="payment.confirmSimulatedPayment('${order.orderCode}', 'MOMO', '${data.transactionRef}')">

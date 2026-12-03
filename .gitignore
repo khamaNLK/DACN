@@ -5,4 +5,33 @@ cloudflared
 .DS_Store
 .idea/
 *.iml
+*.bak
+__pycache__/
+
+# Android build artifacts & signing keys
+android-app/build_out/
+android-app/*.jks
+*.keystore
+
+# Temporary Word/PDF verification artifacts
 test_hf.docx
+test.pdf
+word_export.pdf
+final_verification.pdf
+test_hyperlink.docx
+test_hyperlink.pdf
+test_hyperlink_page-*.png
+page_preview-*.png
+pdf_pages.txt
+word_export_pages.txt
+final_pages.txt
+final_submit_pages.txt
+deploy-web.zip
+build_perfect_mapping.py
+calculate_exact_pages_from_word.py
+exact_pages.json
+update_h2.py
+update_insertion.py
+update_labels.py
+verify_and_map.py
+android-app/*.idsig

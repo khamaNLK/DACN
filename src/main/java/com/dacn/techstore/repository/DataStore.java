@@ -101,25 +101,25 @@ public class DataStore {
         Container c1 = new Container("CONT-01", "CONT-HN-HCM-01", "29C-882.19", "Nguyễn Văn Hùng", "0908111222",
                 "WH-HN", "WH-HCM", "Tuyến Bắc - Nam (Hà Nội -> TP.HCM)",
                 16.0544, 108.2022, 68.5, "IN_TRANSIT", 52,
-                23.8, 55.0, 0.35, true,
+                26.4, 58.0, 0.38, true,
                 "450 Laptops Gaming Asus ROG & 200 Card ASUS RTX 4070 Ti Super", 14500000000.0);
 
         Container c2 = new Container("CONT-02", "CONT-HP-DN-02", "15B-452.90", "Trần Bá Đạt", "0912444555",
                 "WH-HP", "WH-DN", "Hải Phòng -> Đà Nẵng (Tuyến Duyên Hải)",
                 18.6800, 105.6800, 72.0, "IN_TRANSIT", 38,
-                35.6, 68.0, 0.42, true, // Overheat alert test
+                47.8, 66.0, 0.45, true, // Overheat alert test (> 45°C)
                 "1,200 CPU Intel Core i7-14700K & 800 Thanh RAM Corsair DDR5", 9800000000.0);
 
         Container c3 = new Container("CONT-03", "CONT-HCM-CT-03", "51D-938.12", "Lý Gia Hào", "0933777888",
                 "WH-HCM", "WH-CT", "TP.HCM -> Cần Thơ (Cao tốc Trung Lương - Mỹ Thuận)",
                 10.3500, 106.1000, 80.0, "IN_TRANSIT", 75,
-                22.0, 50.0, 2.45, true, // Shock impact alert test
+                27.2, 55.0, 4.15, true, // Shock impact alert test (> 3.5G)
                 "350 Màn hình Gaming ASUS 27 inch 180Hz & 500 Bộ nguồn Corsair RM850e", 3200000000.0);
 
         Container c4 = new Container("CONT-04", "CONT-HCM-DN-04", "51C-712.34", "Đặng Văn Nam", "0977222333",
                 "WH-HCM", "WH-DN", "TP.HCM -> Đà Nẵng",
                 11.9500, 109.1500, 65.0, "IN_TRANSIT", 22,
-                24.5, 52.0, 0.28, true,
+                28.5, 61.0, 0.32, true,
                 "600 Vỏ Case NZXT & 400 Tản nhiệt nước AIO DeepCool", 2100000000.0);
 
         containers.put(c1.getCode(), c1);

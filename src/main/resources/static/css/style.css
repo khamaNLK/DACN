@@ -1224,3 +1224,308 @@ body {
   border-color: #0284c7;
   color: #0284c7;
 }
+
+
+/* ===================================================================
+   PROFESSIONAL WEBAPP & PWA ENHANCEMENTS (v2.0)
+   - Topbar Pills, Runtime Badge, Wishlist Heart, Modern Toast
+   - Mobile Native-Style Bottom Navigation Bar
+   - Sleek Dark Mode Theme Support
+   =================================================================== */
+
+.topbar-pill-btn {
+  padding: 3px 10px !important;
+  font-size: 0.74rem !important;
+  border-radius: 999px !important;
+  border-color: #bae6fd !important;
+  color: #0284c7 !important;
+  background: #f0f9ff !important;
+}
+.topbar-pill-btn:hover {
+  background: #0284c7 !important;
+  color: #ffffff !important;
+}
+.topbar-pill-btn.pwa-ready {
+  background: linear-gradient(135deg, #0284c7, #4f46e5) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  animation: pwaPulse 2.2s infinite;
+}
+@keyframes pwaPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.45); }
+  50% { box-shadow: 0 0 0 6px rgba(2, 132, 199, 0); }
+}
+
+.runtime-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.73rem;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+}
+
+/* Product Card Wishlist Heart Button */
+.wishlist-heart-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 6;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  background: rgba(255, 255, 255, 0.92);
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  backdrop-filter: blur(6px);
+}
+.wishlist-heart-btn:hover {
+  transform: scale(1.1);
+  color: #ef4444;
+  border-color: #fecaca;
+}
+.wishlist-heart-btn.active {
+  color: #ef4444;
+  background: #fef2f2;
+  border-color: #fca5a5;
+}
+
+/* Modern Toast Notification */
+.app-toast-notification {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translate(-50%, 20px);
+  opacity: 0;
+  color: #ffffff;
+  padding: 12px 22px;
+  border-radius: 999px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.28);
+  z-index: 10000;
+  font-weight: 600;
+  font-size: 0.88rem;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  max-width: calc(100vw - 32px);
+}
+.app-toast-notification.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Mobile App Bottom Navigation Bar */
+.mobile-bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 300;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border-color);
+  box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px)) 4px;
+  justify-content: space-around;
+  align-items: center;
+}
+.mobile-nav-item {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 5px 2px;
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+.mobile-nav-item i {
+  font-size: 1.15rem;
+}
+.mobile-nav-item.active {
+  color: var(--primary);
+}
+.mobile-badge {
+  position: absolute;
+  top: 0;
+  right: calc(50% - 18px);
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #ffffff;
+  font-style: normal;
+  font-size: 0.64rem;
+  font-weight: 800;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 768px) {
+  .hide-mobile { display: none !important; }
+  .mobile-bottom-nav { display: flex; }
+  body { padding-bottom: 68px; }
+  .floating-ai-trigger { bottom: 80px !important; right: 16px !important; }
+  .app-toast-notification { bottom: 82px; }
+  .floating-compare-bar { bottom: 64px; }
+}
+
+/* Sleek Dark Mode Theme Support */
+html[data-theme="dark"] {
+  --bg-dark: #0b1120;
+  --bg-body: #0b1120;
+  --bg-card: #111827;
+  --bg-card-hover: #1e293b;
+  --bg-input: #0f172a;
+  --bg-subtle: #1e293b;
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --text-subtle: #64748b;
+  --border-color: #1e293b;
+}
+html[data-theme="dark"] body {
+  background-color: #0b1120;
+  color: #f1f5f9;
+}
+html[data-theme="dark"] .topbar,
+html[data-theme="dark"] .main-header,
+html[data-theme="dark"] .main-nav,
+html[data-theme="dark"] .site-footer,
+html[data-theme="dark"] .mobile-bottom-nav,
+html[data-theme="dark"] .modal-window,
+html[data-theme="dark"] .product-card,
+html[data-theme="dark"] .quick-cat-card,
+html[data-theme="dark"] .builder-sidebar,
+html[data-theme="dark"] .component-row,
+html[data-theme="dark"] .wattage-meter-box,
+html[data-theme="dark"] .container-telemetry-card,
+html[data-theme="dark"] .floating-compare-bar,
+html[data-theme="dark"] .search-suggestions-box,
+html[data-theme="dark"] .chat-window {
+  background: #111827 !important;
+  border-color: #1e293b !important;
+  color: #f1f5f9;
+}
+html[data-theme="dark"] .hero-banner {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #0c4a6e 100%) !important;
+  border-color: #1e293b !important;
+}
+html[data-theme="dark"] .hero-text h1,
+html[data-theme="dark"] .section-title,
+html[data-theme="dark"] .logo-brand,
+html[data-theme="dark"] .product-title,
+html[data-theme="dark"] .quick-cat-card span,
+html[data-theme="dark"] .footer-col h3,
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] h4 {
+  color: #f8fafc !important;
+}
+html[data-theme="dark"] .search-input,
+html[data-theme="dark"] .role-select,
+html[data-theme="dark"] .form-input,
+html[data-theme="dark"] .chat-input {
+  background: #0f172a !important;
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+html[data-theme="dark"] .topbar-pill-btn {
+  background: #1e293b !important;
+  color: #38bdf8 !important;
+  border-color: #334155 !important;
+}
+html[data-theme="dark"] .flash-sale-box {
+  background: linear-gradient(135deg, #2a1215 0%, #1f1218 60%, #111827 100%) !important;
+  border-color: #7f1d1d !important;
+}
+html[data-theme="dark"] .nav-link {
+  color: #cbd5e1;
+}
+html[data-theme="dark"] .nav-link:hover,
+html[data-theme="dark"] .nav-link.active {
+  color: #38bdf8;
+}
+html[data-theme="dark"] .btn-header-action {
+  color: #e2e8f0;
+}
+html[data-theme="dark"] .wishlist-heart-btn {
+  background: rgba(15, 23, 42, 0.85);
+  border-color: #334155;
+  color: #94a3b8;
+}
+
+/* QA Visual Polish (Header responsiveness, Flash progress readability, Dark mode pills) */
+.header-container {
+  gap: 14px;
+}
+.search-box {
+  flex: 1 1 260px;
+  min-width: 220px;
+}
+.header-actions {
+  gap: 8px;
+  flex-shrink: 0;
+}
+.btn-header-action {
+  white-space: nowrap;
+  padding: 6px 9px;
+}
+@media (max-width: 1180px) {
+  .btn-header-action span {
+    font-size: 0.74rem;
+  }
+  .header-container {
+    flex-wrap: wrap;
+  }
+  .search-box {
+    order: 3;
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+}
+.flash-progress-bar {
+  background: #fda4af;
+}
+.flash-progress-text {
+  text-shadow: 0 1px 3px rgba(127, 29, 29, 0.75);
+}
+.floating-ai-trigger {
+  width: 52px;
+  height: 52px;
+  bottom: 20px;
+  right: 20px;
+}
+html[data-theme="dark"] .btn-outline,
+html[data-theme="dark"] .badge-tag,
+html[data-theme="dark"] .role-badge-pill {
+  background: #1e293b !important;
+  color: #e2e8f0 !important;
+  border-color: #334155 !important;
+}
+html[data-theme="dark"] .btn-outline:hover {
+  background: #334155 !important;
+  color: #38bdf8 !important;
+  border-color: #38bdf8 !important;
+}

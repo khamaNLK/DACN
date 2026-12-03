@@ -5,7 +5,7 @@
 
 const pcBuilder = {
   slots: [
-    { key: 'CPU', label: 'Vi Xử Lý (CPU)', icon: 'fa-cpu', prop: 'cpuId' },
+    { key: 'CPU', label: 'Vi Xử Lý (CPU)', icon: 'fa-microchip', prop: 'cpuId' },
     { key: 'MAINBOARD', label: 'Bo Mạch Chủ (Mainboard)', icon: 'fa-chess-board', prop: 'mainboardId' },
     { key: 'RAM', label: 'Bộ Nhớ RAM', icon: 'fa-memory', prop: 'ramId' },
     { key: 'GPU', label: 'Card Màn Hình (VGA / GPU)', icon: 'fa-vr-cardboard', prop: 'gpuId' },
@@ -415,7 +415,7 @@ const pcBuilder = {
 
         <table style="width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-bottom: 18px;">
           <thead>
-            <tr style="background: #0284c7; color: #0f172a;">
+            <tr style="background: #0284c7; color: #ffffff;">
               <th style="border: 1px solid #0284c7; padding: 8px; text-align: center;">STT</th>
               <th style="border: 1px solid #0284c7; padding: 8px; text-align: left;">Hạng Mục</th>
               <th style="border: 1px solid #0284c7; padding: 8px; text-align: left;">Mã SKU & Tên Linh Kiện Chính Hãng</th>

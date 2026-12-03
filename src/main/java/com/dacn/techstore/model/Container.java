@@ -1,6 +1,12 @@
 package com.dacn.techstore.model;
 
 public class Container {
+    // Ngưỡng cảnh báo chuẩn thực tế vận tải đường bộ Việt Nam (JEDEC / IEC 60068-2 & Pin Li-Ion)
+    public static volatile double MAX_TEMP_CELSIUS = 45.0;
+    public static volatile double MIN_TEMP_CELSIUS = 5.0;
+    public static volatile double MAX_HUMIDITY_PERCENT = 80.0;
+    public static volatile double MAX_SHOCK_GFORCE = 3.5;
+
     private String id;
     private String code;              // e.g. "CONT-HN-HCM-01"
     private String licensePlate;      // e.g. "29C-882.19"
@@ -14,7 +20,7 @@ public class Container {
     private double speedKmH;
     private String status;            // "IN_TRANSIT", "LOADING", "UNLOADING", "ARRIVED"
     private int progressPercent;
-    
+
     // IoT Sensors Telematics
     private double temperatureCelsius;
     private double humidityPercent;
@@ -23,7 +29,7 @@ public class Container {
     private String lastUpdated;
     private boolean alertTriggered;
     private String alertMessage;
-    
+
     // Cargo
     private String cargoDescription;
     private double cargoValueVnd;
@@ -58,18 +64,36 @@ public class Container {
     }
 
     public void checkSensors() {
-        if (temperatureCelsius > 34.0) {
+        if (temperatureCelsius > MAX_TEMP_CELSIUS) {
             this.alertTriggered = true;
-            this.alertMessage = "CẢNH BÁO IoT: Nhiệt độ thùng xe vượt ngưỡng an toàn (" + temperatureCelsius + "°C > 34°C)! Nguy cơ hỏng linh kiện điện tử.";
-        } else if (shockGForce > 2.0) {
+            this.alertMessage = String.format(
+                    "CẢNH BÁO QUÁ NHIỆT IoT: Nhiệt độ khoang hàng %.1f°C vượt ngưỡng an toàn (> %.1f°C)! Nguy cơ giảm tuổi thọ pin Li-Ion và linh kiện.",
+                    temperatureCelsius, MAX_TEMP_CELSIUS
+            );
+        } else if (temperatureCelsius < MIN_TEMP_CELSIUS) {
             this.alertTriggered = true;
-            this.alertMessage = "CẢNH BÁO IoT: Va đập chấn động mạnh (" + shockGForce + "G > 2.0G)! Cần kiểm tra thùng hàng vi mạch.";
+            this.alertMessage = String.format(
+                    "CẢNH BÁO NHIỆT ĐỘ THẤP IoT: Nhiệt độ khoang hàng %.1f°C xuống dưới ngưỡng (< %.1f°C)! Nguy cơ ngưng tụ hơi ẩm.",
+                    temperatureCelsius, MIN_TEMP_CELSIUS
+            );
+        } else if (humidityPercent > MAX_HUMIDITY_PERCENT) {
+            this.alertTriggered = true;
+            this.alertMessage = String.format(
+                    "CẢNH BÁO ĐỘ ẨM CAO IoT: Độ ẩm khoang hàng %.1f%% vượt ngưỡng (> %.1f%% RH)! Nguy cơ oxy hóa bo mạch PCB.",
+                    humidityPercent, MAX_HUMIDITY_PERCENT
+            );
+        } else if (shockGForce > MAX_SHOCK_GFORCE) {
+            this.alertTriggered = true;
+            this.alertMessage = String.format(
+                    "CẢNH BÁO VA ĐẬP MẠNH IoT: Gia tốc rung chấn %.2fG vượt ngưỡng an toàn (> %.1fG)! Cần kiểm tra niêm phong kiện hàng.",
+                    shockGForce, MAX_SHOCK_GFORCE
+            );
         } else if (!doorLocked && "IN_TRANSIT".equals(status)) {
             this.alertTriggered = true;
-            this.alertMessage = "CẢNH BÁO IoT: Cửa container chưa được khóa chốt khi xe đang lăn bánh!";
+            this.alertMessage = "CẢNH BÁO AN NINH IoT: Chốt khóa cửa điện tử container bị mở trái phép khi xe đang di chuyển!";
         } else {
             this.alertTriggered = false;
-            this.alertMessage = "Tình trạng bình thường. Cảm biến hoạt động ổn định.";
+            this.alertMessage = "Tình trạng an toàn. Mọi cảm biến nằm trong ngưỡng chuẩn vận tải.";
         }
     }
 
@@ -120,7 +144,10 @@ public class Container {
     }
 
     public double getHumidityPercent() { return humidityPercent; }
-    public void setHumidityPercent(double humidityPercent) { this.humidityPercent = humidityPercent; }
+    public void setHumidityPercent(double humidityPercent) {
+        this.humidityPercent = humidityPercent;
+        checkSensors();
+    }
 
     public double getShockGForce() { return shockGForce; }
     public void setShockGForce(double shockGForce) {
@@ -145,6 +172,8 @@ public class Container {
 
     public String getCargoDescription() { return cargoDescription; }
     public void setCargoDescription(String cargoDescription) { this.cargoDescription = cargoDescription; }
+
+    public String getCargoManifest() { return cargoDescription; }
 
     public double getCargoValueVnd() { return cargoValueVnd; }
     public void setCargoValueVnd(double cargoValueVnd) { this.cargoValueVnd = cargoValueVnd; }

@@ -35,6 +35,7 @@ public class IoTContainerService {
         int active = 0;
         int alerts = 0;
         for (Container c : ctList) {
+            c.checkSensors();
             if ("IN_TRANSIT".equals(c.getStatus())) active++;
             if (c.isAlertTriggered()) alerts++;
         }
@@ -50,6 +51,32 @@ public class IoTContainerService {
 
     public Container getContainerByCode(String code) {
         return dataStore.getContainers().get(code);
+    }
+
+    public Map<String, Object> getThresholds() {
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("maxTempCelsius", Container.MAX_TEMP_CELSIUS);
+        map.put("minTempCelsius", Container.MIN_TEMP_CELSIUS);
+        map.put("maxHumidityPercent", Container.MAX_HUMIDITY_PERCENT);
+        map.put("maxShockGForce", Container.MAX_SHOCK_GFORCE);
+        return map;
+    }
+
+    public Map<String, Object> updateThresholds(double maxTemp, double maxHumidity, double maxShock) {
+        if (maxTemp >= 25.0 && maxTemp <= 70.0) {
+            Container.MAX_TEMP_CELSIUS = Math.round(maxTemp * 10.0) / 10.0;
+        }
+        if (maxHumidity >= 50.0 && maxHumidity <= 98.0) {
+            Container.MAX_HUMIDITY_PERCENT = Math.round(maxHumidity * 10.0) / 10.0;
+        }
+        if (maxShock >= 1.5 && maxShock <= 10.0) {
+            Container.MAX_SHOCK_GFORCE = Math.round(maxShock * 10.0) / 10.0;
+        }
+        for (Container c : dataStore.getContainers().values()) {
+            c.checkSensors();
+            dbPersistenceService.syncContainerTelemetry(c);
+        }
+        return getThresholds();
     }
 
     public Container stepSimulation(String containerCode) {
@@ -74,11 +101,11 @@ public class IoTContainerService {
         c.setSpeedKmH(Math.round((60.0 + Math.random() * 22.0) * 10.0) / 10.0);
         c.setLastUpdated(LocalDateTime.now().format(FORMATTER));
 
-        // Slightly vary sensors if no critical alert is active
+        // Realistic Vietnam highway container telemetry when nominal (25-33°C, 52-68% RH, 0.25-0.85G)
         if (!c.isAlertTriggered()) {
-            double temp = 22.0 + Math.random() * 4.0;
-            double hum = 50.0 + Math.random() * 10.0;
-            double shock = 0.2 + Math.random() * 0.3;
+            double temp = 25.0 + Math.random() * 8.0;
+            double hum = 52.0 + Math.random() * 16.0;
+            double shock = 0.25 + Math.random() * 0.6;
             c.setTemperatureCelsius(Math.round(temp * 10.0) / 10.0);
             c.setHumidityPercent(Math.round(hum * 10.0) / 10.0);
             c.setShockGForce(Math.round(shock * 100.0) / 100.0);
@@ -95,15 +122,18 @@ public class IoTContainerService {
 
         c.setLastUpdated(LocalDateTime.now().format(FORMATTER));
         if ("OVERHEAT".equalsIgnoreCase(anomalyType)) {
-            c.setTemperatureCelsius(38.5); // Dangerous temp for silicon chips
+            c.setTemperatureCelsius(Math.round((Container.MAX_TEMP_CELSIUS + 3.5) * 10.0) / 10.0);
+        } else if ("HIGH_HUMIDITY".equalsIgnoreCase(anomalyType)) {
+            c.setHumidityPercent(Math.round((Container.MAX_HUMIDITY_PERCENT + 6.5) * 10.0) / 10.0);
         } else if ("SHOCK_IMPACT".equalsIgnoreCase(anomalyType)) {
-            c.setShockGForce(3.2); // Severe shock
+            c.setShockGForce(Math.round((Container.MAX_SHOCK_GFORCE + 0.8) * 100.0) / 100.0);
         } else if ("DOOR_OPEN".equalsIgnoreCase(anomalyType)) {
             c.setDoorLocked(false);
             c.setStatus("IN_TRANSIT");
         } else if ("RESOLVE".equalsIgnoreCase(anomalyType)) {
-            c.setTemperatureCelsius(23.5);
-            c.setShockGForce(0.3);
+            c.setTemperatureCelsius(27.5);
+            c.setHumidityPercent(58.0);
+            c.setShockGForce(0.35);
             c.setDoorLocked(true);
             c.setAlertTriggered(false);
             c.setAlertMessage("Trạng thái an toàn. Đã giải quyết cảnh báo.");

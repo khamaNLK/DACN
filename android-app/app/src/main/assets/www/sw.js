@@ -2,7 +2,7 @@
  * TechStore Progressive Web App Service Worker (v4.0)
  * Supports root hosting (localhost / Render / Netlify) AND subpath hosting (GitHub Pages /DACN/).
  */
-const CACHE_NAME = 'techstore-pwa-v5';
+const CACHE_NAME = 'techstore-pwa-v6';
 const CORE_ASSETS = [
   './',
   './index.html',

@@ -927,4 +927,110 @@ public class InventoryCategoryService {
         result.put("recentSqlStatements", recentSql);
         return result;
     }
+
+    // ==================== 5. SMART AUTO-REORDER PURCHASE ORDER (AUTO-PO) ====================
+
+    public Map<String, Object> getReorderSuggestions() {
+        List<Map<String, Object>> suggestions = new ArrayList<>();
+        int totalSuggestedUnits = 0;
+        double estimatedCostVnd = 0;
+
+        for (Product p : dataStore.getProducts().values()) {
+            ensureAllWarehousesPresent(p);
+            int total = p.getWarehouseStock().values().stream().mapToInt(Integer::intValue).sum();
+            p.setTotalStock(total);
+            int threshold = Math.max(1, p.getReorderThreshold());
+            boolean hasEmptyHub = p.getWarehouseStock().values().stream().anyMatch(v -> v <= 1);
+            if (total <= threshold || hasEmptyHub) {
+                int targetTotal = Math.max(threshold * 2, 20);
+                int needTotal = Math.max(5, targetTotal - total);
+                Map<String, Integer> addPerWh = distributeStockEvenly(needTotal);
+                double unitCost = Math.round(p.getPrice() * 0.72); // Wholesale procurement estimate (~72% retail)
+                double lineCost = unitCost * needTotal;
+                totalSuggestedUnits += needTotal;
+                estimatedCostVnd += lineCost;
+
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("productId", p.getId());
+                row.put("productCode", p.getCode());
+                row.put("productName", p.getName());
+                row.put("category", p.getCategory());
+                row.put("currentStock", total);
+                row.put("reorderThreshold", threshold);
+                row.put("priority", total <= 0 ? "URGENT_OUT_OF_STOCK" : (total <= threshold ? "HIGH_LOW_STOCK" : "MEDIUM_HUB_IMBALANCE"));
+                row.put("suggestedAddQty", needTotal);
+                row.put("suggestedDistribution", addPerWh);
+                row.put("estimatedUnitCost", unitCost);
+                row.put("estimatedLineCost", lineCost);
+                suggestions.add(row);
+            }
+        }
+        suggestions.sort(Comparator.comparingInt(a -> (Integer) a.get("currentStock")));
+
+        return Map.of(
+                "poCode", "PO-AUTO-" + (System.currentTimeMillis() % 100000),
+                "generatedAt", nowStr(),
+                "totalSkusNeedingRestock", suggestions.size(),
+                "totalSuggestedUnits", totalSuggestedUnits,
+                "estimatedProcurementCostVnd", estimatedCostVnd,
+                "suggestions", suggestions
+        );
+    }
+
+    public Map<String, Object> executeAutoRestock(List<String> productIds, String performedBy) {
+        Map<String, Object> plan = getReorderSuggestions();
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> suggestions = (List<Map<String, Object>>) plan.get("suggestions");
+        String poCode = (String) plan.get("poCode");
+        String actor = (performedBy == null || performedBy.isEmpty()) ? "admin" : performedBy;
+        String ts = nowStr();
+
+        int restockedSkus = 0;
+        int totalAdded = 0;
+        Set<String> filterSet = (productIds != null && !productIds.isEmpty()) ? new HashSet<>(productIds) : null;
+
+        for (Map<String, Object> s : suggestions) {
+            String pid = (String) s.get("productId");
+            if (filterSet != null && !filterSet.contains(pid)) continue;
+            Product p = dataStore.getProducts().get(pid);
+            if (p == null) continue;
+            ensureAllWarehousesPresent(p);
+            int beforeTotal = p.getTotalStock();
+            @SuppressWarnings("unchecked")
+            Map<String, Integer> addDist = (Map<String, Integer>) s.get("suggestedDistribution");
+            int addedHere = 0;
+            for (String wh : WAREHOUSE_CODES) {
+                int add = addDist.getOrDefault(wh, 0);
+                if (add > 0) {
+                    p.getWarehouseStock().put(wh, p.getWarehouseStock().getOrDefault(wh, 0) + add);
+                    addedHere += add;
+                }
+            }
+            if (addedHere > 0) {
+                int afterTotal = p.getWarehouseStock().values().stream().mapToInt(Integer::intValue).sum();
+                p.setTotalStock(afterTotal);
+                p.setVersion(p.getVersion() + 1);
+                dataStore.getStockMovements().add(0, new StockMovement(
+                        "STK-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(),
+                        p.getId(), p.getCode(), p.getName(), "ALL_5_WH", "RESTOCK",
+                        beforeTotal, addedHere, afterTotal, poCode,
+                        "Nhập bổ sung tự động theo Phiếu đề xuất nhập hàng (" + poCode + ")", actor, ts
+                ));
+                restockedSkus++;
+                totalAdded += addedHere;
+            }
+        }
+
+        if (restockedSkus > 0) syncAsync();
+
+        return Map.of(
+                "success", true,
+                "poCode", poCode,
+                "restockedSkus", restockedSkus,
+                "totalUnitsAdded", totalAdded,
+                "message", restockedSkus > 0
+                        ? String.format("Đã duyệt Phiếu Nhập Hàng Tự Động [%s]: Nhập bổ sung %d chiếc cho %d mặt hàng trên 5 kho & đồng bộ Dual-DB!", poCode, totalAdded, restockedSkus)
+                        : "Tất cả mặt hàng hiện đang đủ định mức tồn kho an toàn!"
+        );
+    }
 }

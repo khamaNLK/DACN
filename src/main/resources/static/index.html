@@ -858,10 +858,11 @@
             <div>
               <label>Mã Voucher giảm giá:</label>
               <div style="display: flex; gap: 6px; margin-top: 4px;">
-                <input type="text" id="checkoutVoucherInput" class="search-input" style="border-radius: 6px; padding: 6px 10px; text-transform: uppercase;" placeholder="VD: TECH2026">
-                <button class="btn btn-outline btn-sm" onclick="app.applyCheckoutVoucher()">Áp dụng</button>
+                <input type="text" id="checkoutVoucherInput" class="search-input" style="border-radius: 6px; padding: 6px 10px; text-transform: uppercase;" placeholder="VD: TECH2026, VNPAY50">
+                <button class="btn btn-outline btn-sm" style="white-space: nowrap;" onclick="app.applyCheckoutVoucher()">Áp dụng</button>
               </div>
-              <small id="voucherMessage" style="color: #10b981; display: block; margin-top: 4px;"></small>
+              <small id="voucherMessage" style="color: #10b981; display: block; margin-top: 4px; font-weight: 600;"></small>
+              <div id="checkoutQuickVouchers" style="margin-top: 8px;"></div>
             </div>
 
             <!-- Payment Method -->
@@ -942,6 +943,9 @@
           <button class="admin-subtab-btn" data-tab="database" onclick="adminErp.switchTab('database')">
             <i class="fa-solid fa-database"></i> Thể Hiện Cơ Sở Dữ Liệu (Dual-DB)
           </button>
+          <button class="admin-subtab-btn" data-tab="promotions-users" onclick="adminErp.switchTab('promotions-users')">
+            <i class="fa-solid fa-ticket"></i> Voucher & Phân Quyền RBAC
+          </button>
         </div>
 
         <div id="adminSyncResultPanel" style="display: none; background: rgba(245, 158, 11, 0.12); border: 1px solid #f59e0b; border-radius: var(--radius-md); padding: 15px; margin-bottom: 20px; font-size: 0.85rem;">
@@ -965,7 +969,13 @@
             </div>
           </div>
           <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 20px; margin-bottom: 25px;">
-            <h3 style="margin-bottom: 14px;"><i class="fa-solid fa-list-check text-primary"></i> Quản Lý Đơn Hàng, Hóa Đơn VAT & Vận Đơn Bưu Cục</h3>
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+              <h3 style="margin: 0;"><i class="fa-solid fa-list-check text-primary"></i> Quản Lý Đơn Hàng, Hóa Đơn VAT & Vận Đơn Bưu Cục</h3>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button class="btn btn-outline btn-sm" onclick="adminErp.exportOrdersReport('xlsx')"><i class="fa-solid fa-file-excel text-accent"></i> Xuất Doanh Thu (.XLSX)</button>
+                <button class="btn btn-outline btn-sm" onclick="adminErp.exportOrdersReport('csv')"><i class="fa-solid fa-file-csv text-primary"></i> Xuất Sổ Đơn (.CSV)</button>
+              </div>
+            </div>
             <div id="adminOrdersTableContainer" style="overflow-x: auto;">
               <!-- Injected via JS -->
             </div>
@@ -1146,6 +1156,15 @@
             <button class="btn btn-primary btn-sm" onclick="app.adminCreateOrUpdateProduct()">
               <i class="fa-solid fa-plus-circle"></i> Lưu / Nhập Sản Phẩm Vào Hệ Thống 5 Kho
             </button>
+
+            <!-- Live Product Catalog Quick Edit / Clearance / Delete Table -->
+            <div style="margin-top: 18px; border-top: 1px solid var(--border-color); padding-top: 16px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+                <h4 style="margin: 0; font-size: 0.94rem;"><i class="fa-solid fa-list-ul text-primary"></i> Danh Sách Mặt Hàng ERP (Chỉnh Sửa Giá / Gắn Thanh Lý / Xóa)</h4>
+                <input type="text" id="erpProdSearchInput" class="search-input" style="max-width: 260px; border-radius: 6px; padding: 6px 10px; font-size: 0.8rem;" placeholder="Lọc nhanh SKU hoặc tên SP..." oninput="adminErp.renderErpProductsTable()">
+              </div>
+              <div id="adminErpProductsTableWrap" style="overflow-x: auto; max-height: 300px;"></div>
+            </div>
           </div>
         </div>
 
@@ -1160,10 +1179,14 @@
                 <small style="color: var(--text-muted);">Chỉnh sửa trực tiếp số lượng tại từng kho → Hệ thống tự tính <code>TotalStock = SUM(5 kho)</code>, tăng khóa lạc quan <code>Version</code> và ghi Sổ cái <code>dbo.Stock_Movements</code>.</small>
               </div>
               <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button class="btn btn-warning btn-sm" onclick="adminErp.loadReorderSuggestions()"><i class="fa-solid fa-wand-magic-sparkles"></i> Đề Xuất Nhập Hàng (Auto-PO)</button>
                 <button class="btn btn-outline btn-sm" onclick="adminErp.switchTab('import-export')"><i class="fa-solid fa-file-import text-primary"></i> Nhập File Tồn Kho</button>
                 <button class="btn btn-primary btn-sm" onclick="adminErp.exportFile('inventory', 'xlsx')"><i class="fa-solid fa-file-excel"></i> Xuất Excel Tồn Kho</button>
               </div>
             </div>
+
+            <!-- Smart Auto-PO Reorder Assistant Box (Shown on demand) -->
+            <div id="autoPoPanelBox" style="display: none; margin-bottom: 16px; background: rgba(245, 158, 11, 0.08); border: 1.5px solid #f59e0b; border-radius: 10px; padding: 14px;"></div>
 
             <!-- Filter Bar -->
             <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
@@ -1220,6 +1243,36 @@
               Mọi thao tác thêm danh mục, nhập file Excel/CSV hoặc điều chỉnh số lượng tồn trên giao diện được ánh xạ trực tiếp sang các câu lệnh SQL bảo toàn ràng buộc (<code>MERGE</code>, <code>ON CONFLICT DO UPDATE</code>, <code>CHECK (quantity &gt;= 0)</code> và <code>Optimistic Locking</code>):
             </p>
             <div id="dbLiveSqlBox" style="display: flex; flex-direction: column; gap: 10px;"></div>
+          </div>
+        </div>
+
+        <!-- TAB 5: VOUCHER / PROMOTIONS CRUD & USER RBAC MANAGEMENT -->
+        <div id="adminTab-promotions-users" class="admin-tab-pane" style="display: none;">
+          <!-- A. Voucher / Promotions Management -->
+          <div class="erp-card" style="margin-bottom: 22px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
+              <h3 style="font-size: 1.02rem; margin: 0;"><i class="fa-solid fa-ticket text-primary"></i> Quản Lý Mã Giảm Giá & Chương Trình Khuyến Mãi (Bảng <code>dbo.Promotions</code>)</h3>
+              <small style="color: var(--text-muted);">Mã mới tạo sẽ tự động đồng bộ ngay vào trang Khuyến Mãi & Giỏ Hàng 1-click</small>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px;">
+              <input type="text" id="promoCodeInput" class="search-input" style="border-radius: 6px; padding: 7px 10px; font-size: 0.82rem; text-transform: uppercase;" placeholder="Mã Voucher (VD: SALE1212)">
+              <input type="text" id="promoTitleInput" class="search-input" style="border-radius: 6px; padding: 7px 10px; font-size: 0.82rem;" placeholder="Tiêu đề chương trình">
+              <input type="number" id="promoPercentInput" class="search-input" style="border-radius: 6px; padding: 7px 10px; font-size: 0.82rem;" placeholder="% Giảm (VD: 15)" value="10">
+              <input type="number" id="promoMaxDiscInput" class="search-input" style="border-radius: 6px; padding: 7px 10px; font-size: 0.82rem;" placeholder="Giảm tối đa (VNĐ)" value="1000000">
+              <input type="number" id="promoMinOrderInput" class="search-input" style="border-radius: 6px; padding: 7px 10px; font-size: 0.82rem;" placeholder="Đơn tối thiểu (VNĐ)" value="5000000">
+              <input type="text" id="promoValidUntilInput" class="search-input" style="border-radius: 6px; padding: 7px 10px; font-size: 0.82rem;" placeholder="Hạn dùng (dd/mm/yyyy)" value="31/12/2026">
+              <button type="button" class="btn btn-primary btn-sm" onclick="adminErp.savePromotion()"><i class="fa-solid fa-plus-circle"></i> Lưu Voucher</button>
+            </div>
+            <div id="adminPromotionsTableWrap" style="overflow-x: auto;"></div>
+          </div>
+
+          <!-- B. Users & RBAC Role Assignment -->
+          <div class="erp-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
+              <h3 style="font-size: 1.02rem; margin: 0;"><i class="fa-solid fa-users-gear text-accent"></i> Quản Lý Tài Khoản & Phân Quyền RBAC (Bảng <code>dbo.Users</code> & <code>dbo.Roles</code>)</h3>
+              <span class="role-badge-pill" style="background: #eef2ff; color: #4338ca; font-size: 0.72rem;">Chỉ ROLE_ADMIN được thay đổi quyền</span>
+            </div>
+            <div id="adminUsersTableWrap" style="overflow-x: auto;"></div>
           </div>
         </div>
       </div>

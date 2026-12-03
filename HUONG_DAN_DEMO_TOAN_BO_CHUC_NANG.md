@@ -53,6 +53,7 @@
    - Giới thiệu hỗ trợ đăng nhập bằng tài khoản/mật khẩu, đăng ký tài khoản mới, đăng nhập nhanh **OAuth 2.0 (Google / Facebook)** mô phỏng, và cập nhật hồ sơ cá nhân.
 2. Bấm mở **Chi tiết 1 sản phẩm bất kỳ**:
    - Chỉ bảng **Tồn kho khả dụng tại 5 kho tổng Bắc – Trung – Nam** (`WH-HN`, `WH-HP`, `WH-DN`, `WH-HCM`, `WH-CT`).
+   - Demo **Công cụ Tính Trả Góp 0% Lãi Suất** ngay trong cửa sổ chi tiết: thử chọn Trả trước (`0% / 20% / 30% / 50%`) và Kỳ hạn (`3 / 6 / 9 / 12 tháng`) → tự động tính tiền trả trước và số tiền góp mỗi tháng.
    - Kéo xuống phần **Đánh giá khách hàng**: chọn số sao, nhập nhận xét và bấm **Gửi Đánh Giá** → hệ thống tính lại điểm sao trung bình ngay lập tức.
    - Thử gửi đánh giá **lần thứ 2** trên cùng sản phẩm → hệ thống **chặn cứng** và thông báo *"Mỗi tài khoản chỉ được đánh giá 1 lần duy nhất cho mỗi sản phẩm"* (chống spam đánh giá ảo).
 
@@ -82,7 +83,7 @@
    - Đổi **Phương thức nhận hàng** giữa:
      - **Giao hàng tận nơi:** tự động so sánh phí & thời gian giao của **GHTK Express / GHN / Viettel Post** theo tỉnh thành (đơn từ 15 triệu tự động **Miễn phí vận chuyển**).
      - **Nhận trực tiếp tại Kho (BOPIS):** chọn 1 trong 5 kho gần nhất → miễn phí ship 0đ.
-   - Nhập mã voucher `TECH2026` → bấm **Áp dụng** → thấy tiền giảm giá cập nhật ngay.
+   - **Chọn nhanh Voucher (1-Click):** bên dưới ô nhập mã hiển thị sẵn các mã khuyến mãi khả dụng kèm số tiền giảm dự tính (`TECH2026`, `VNPAY50`, `MOMOFIRST`, `BUILDPCFREE`) → bấm 1 chạm để áp dụng ngay (tự kiểm tra đơn tối thiểu & tự tính lại khi đổi số lượng giỏ hàng).
 2. Chọn phương thức **Cổng VNPAY-QR** (hoặc **Ví MoMo**) → bấm **Tiến Hành Đặt Hàng & Thanh Toán**:
    - Hiển thị cửa sổ mã QR thanh toán kèm chữ ký số **HMAC-SHA512 / HMAC-SHA256** → bấm **Xác Nhận Đã Thanh Toán** → Đơn hàng chuyển `DA_THANH_TOAN` và **tự động trừ tồn kho tại đúng kho xuất hàng**.
 3. Bấm nút **Tra cứu Đơn hàng & Bảo hành** trên header (biểu tượng chiếc khiên):
@@ -122,8 +123,9 @@
 ### BƯỚC 9: Quản trị ERP — Nhập/Xuất File (`.xlsx` / `.csv` / `.json`) & Quản lý Danh mục (2 phút)
 > *Phân hệ mới nâng cấp chuyên sâu cho nghiệp vụ kho & danh mục.*
 1. Vào **Quản Trị ERP** (`#/admin`):
-   - **Tab 1 — Tổng Quan & Đơn Hàng:** chỉ KPI doanh thu, **2 biểu đồ Chart.js** (Tỷ lệ lấp đầy 5 kho PostGIS & Cơ cấu tồn kho danh mục), bảng duyệt trạng thái đơn hàng, Nhật ký Email SMTP và Phiếu sửa chữa.
+   - **Tab 1 — Tổng Quan & Đơn Hàng:** chỉ KPI doanh thu, **2 biểu đồ Chart.js** (Tỷ lệ lấp đầy 5 kho PostGIS & Cơ cấu tồn kho danh mục), bảng duyệt trạng thái đơn hàng, nút **Xuất Báo cáo Doanh Thu & Đơn Hàng (`.xlsx` / `.csv`)**, Nhật ký Email SMTP và Phiếu sửa chữa.
 2. Chuyển sang **Tab 2 — Nhập/Xuất File & Danh Mục**:
+   - **Demo Quản lý Sản phẩm ERP trực tiếp:** bảng Danh sách Mặt hàng cho phép tìm nhanh, bấm **Sửa giá**, bấm **Bật/Tắt nhãn Hàng Thanh Lý** hoặc **Xóa mặt hàng**.
    - **Demo Nhập Danh mục mới từ Excel:**
      - Chọn radio **Danh mục (Categories)** → kéo thả file `sample-import-files/3_nhap_danh_muc_moi.xlsx` vào khung tải lên.
      - Chỉ bảng **Xem trước (Preview)** → bấm **Xác Nhận Nhập Vào CSDL** → 5 danh mục mới (`NETWORKING`, `WEBCAM_AUDIO`, `TABLET_OFFICE`, `GAMING_CHAIR`, `UPS_POWER`) lập tức xuất hiện trong bảng `dbo.Categories` và tự đồng bộ sang bộ lọc cửa hàng!
@@ -144,7 +146,9 @@
      - Tổng tồn `TotalStock` tự động cộng lại từ 5 kho.
      - Chỉ số khóa lạc quan **Version** tự động tăng (`v1 → v2`).
    - Quay lại Tab 2 nhập thêm file `sample-import-files/4_cap_nhat_ton_kho_5_mien.xlsx` (chọn radio **Cập nhật Tồn kho**) để trình diễn 3 chế độ `ADD` (nhập kho), `SET` (kiểm kê), `SUBTRACT` (xuất kho).
-   - Kéo xuống bảng **Sổ Cái Biến Động Tồn Kho (`dbo.Stock_Movements`)**: chỉ từng bản ghi kiểm toán lưu đủ *Mã phiếu, Thời gian, Sản phẩm, Kho, Nghiệp vụ (`IMPORT_FILE` / `RESTOCK` / `EXPORT_OUT` / `TRANSFER`), Tồn trước → Biến động (+/-) → Tồn sau, Mã lô, Người thực hiện*.
+   - **Demo Đề Xuất Nhập Hàng Tự Động (Smart Auto-PO):** bấm nút **Đề Xuất Nhập Hàng (Auto-PO)** → hệ thống tự quét các sản phẩm sắp hết / mất cân bằng kho, tính số lượng cần bổ sung cho 5 kho và tổng vốn dự kiến → cho phép **Xuất Excel Phiếu PO** hoặc bấm **Duyệt Nhập Kho 1-Click** (tự tăng tồn 5 kho, tăng `Version` và ghi Sổ cái).
+   - Kéo xuống bảng **Sổ Cái Biến Động Tồn Kho (`dbo.Stock_Movements`)**: chỉ từng bản ghi kiểm toán lưu đủ *Mã phiếu, Thời gian, Sản phẩm, Kho, Nghiệp vụ (`IMPORT_FILE` / `RESTOCK` / `EXPORT_OUT` / `TRANSFER` / `ORDER_DEDUCT` / `ORDER_RESTORE`), Tồn trước → Biến động (+/-) → Tồn sau, Mã lô, Người thực hiện*.
+   - **Tab 5 — Voucher & Phân Quyền RBAC:** cho phép Admin tạo mới / bật-tắt / xóa mã giảm giá (`dbo.Promotions`) và xem danh sách tài khoản, phân công vai trò RBAC (`ROLE_CUSTOMER`, `ROLE_WAREHOUSE_MANAGER`, `ROLE_LOGISTICS`, `ROLE_ADMIN`) trực tiếp trên bảng `dbo.Users`.
 
 ---
 

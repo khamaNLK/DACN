@@ -10,7 +10,7 @@
  */
 (function () {
   const nativeFetch = window.fetch.bind(window);
-  const STORAGE_KEY = 'techstore_cloud_state_v4';
+  const STORAGE_KEY = 'techstore_cloud_state_v5';
   const API_BASE_KEY = 'techstore_api_base_url';
   const IOT_AUTHORIZED_ROLES = ['ROLE_ADMIN', 'ROLE_WAREHOUSE_MANAGER', 'ROLE_LOGISTICS'];
   const WAREHOUSE_CODES = ['WH-HN', 'WH-HP', 'WH-DN', 'WH-HCM', 'WH-CT'];
@@ -232,8 +232,8 @@
     const reviews = {};
     products.forEach(p => {
       reviews[p.id] = [
-        { id: `REV-${p.id}-1`, productId: p.id, userId: 'USR-009', username: 'minhquan_it', fullName: 'Trần Minh Quân', rating: 5, comment: 'Sản phẩm chính hãng nguyên seal, đóng gói chống sốc rất kỹ. Hiệu năng thực tế vượt mong đợi và nhiệt độ mát mẻ.', verifiedPurchase: true, createdAt: '10/11/2026' },
-        { id: `REV-${p.id}-2`, productId: p.id, userId: 'USR-010', username: 'hoangnam_dev', fullName: 'Lê Hoàng Nam', rating: 5, comment: 'Giao hàng từ kho tổng cực nhanh, tra cứu mã Serial bảo hành điện tử 36 tháng đầy đủ trên TechStore.', verifiedPurchase: true, createdAt: '05/11/2026' }
+        { id: `REV-${p.id}-1`, productId: p.id, userId: 'USR-009', username: 'minhquan_it', userFullName: 'Trần Minh Quân', fullName: 'Trần Minh Quân', rating: 5, comment: 'Sản phẩm chính hãng nguyên seal, đóng gói chống sốc rất kỹ. Hiệu năng thực tế vượt mong đợi và nhiệt độ mát mẻ.', verifiedPurchase: true, createdAt: '10/11/2026' },
+        { id: `REV-${p.id}-2`, productId: p.id, userId: 'USR-010', username: 'hoangnam_dev', userFullName: 'Lê Hoàng Nam', fullName: 'Lê Hoàng Nam', rating: 5, comment: 'Giao hàng từ kho tổng cực nhanh, tra cứu mã Serial bảo hành điện tử 36 tháng đầy đủ trên TechStore.', verifiedPurchase: true, createdAt: '05/11/2026' }
       ];
     });
 
@@ -244,10 +244,10 @@
     ];
 
     const promotions = [
-      { id: 'PRM-001', code: 'TECH2026', title: 'Siêu Hội Công Nghệ - Giảm 10%', description: 'Áp dụng cho mọi đơn hàng laptop và linh kiện từ 5.000.000đ', discountPercent: 10, maxDiscountAmount: 1500000, minOrderValue: 5000000, validUntil: '31/12/2026', active: true, bannerUrl: 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=600' },
-      { id: 'PRM-002', code: 'VNPAY50', title: 'Ưu Đãi Thanh Toán VNPay - Giảm 500K', description: 'Nhập mã khi thanh toán qua cổng VNPAY-QR đơn từ 10.000.000đ', discountPercent: 5, maxDiscountAmount: 500000, minOrderValue: 10000000, validUntil: '31/12/2026', active: true, bannerUrl: 'https://images.unsplash.com/photo-1556742049-0a67e5572293?w=600' },
-      { id: 'PRM-003', code: 'MOMOFIRST', title: 'MoMo Tech Day - Giảm 200K', description: 'Áp dụng cho khách hàng thanh toán qua ví MoMo lần đầu', discountPercent: 5, maxDiscountAmount: 200000, minOrderValue: 3000000, validUntil: '31/12/2026', active: true, bannerUrl: 'https://images.unsplash.com/photo-1563013544-824ae1b704d3?w=600' },
-      { id: 'PRM-004', code: 'BUILDPCFREE', title: 'Miễn Phí Lắp Ráp & Giao Hàng Toàn Quốc Cho Dàn PC', description: 'Tặng voucher trị giá 300K phí vận chuyển khi build trọn bộ PC', discountPercent: 100, maxDiscountAmount: 300000, minOrderValue: 15000000, validUntil: '31/12/2026', active: true, bannerUrl: 'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=600' }
+      { id: 'PRM-001', code: 'TECH2026', title: 'Siêu Hội Công Nghệ - Giảm 10%', description: 'Áp dụng cho mọi đơn hàng laptop và linh kiện từ 5.000.000đ', discountPercent: 10, maxDiscountAmount: 1500000, minOrderAmount: 5000000, minOrderValue: 5000000, validUntil: '31/12/2026', active: true, bannerUrl: 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=600' },
+      { id: 'PRM-002', code: 'VNPAY50', title: 'Ưu Đãi Thanh Toán VNPay - Giảm 500K', description: 'Nhập mã khi thanh toán qua cổng VNPAY-QR đơn từ 10.000.000đ', discountPercent: 5, maxDiscountAmount: 500000, minOrderAmount: 10000000, minOrderValue: 10000000, validUntil: '31/12/2026', active: true, bannerUrl: 'https://images.unsplash.com/photo-1556742049-0a67e5572293?w=600' },
+      { id: 'PRM-003', code: 'MOMOFIRST', title: 'MoMo Tech Day - Giảm 200K', description: 'Áp dụng cho khách hàng thanh toán qua ví MoMo đơn từ 3.000.000đ', discountPercent: 5, maxDiscountAmount: 200000, minOrderAmount: 3000000, minOrderValue: 3000000, validUntil: '31/12/2026', active: true, bannerUrl: 'https://images.unsplash.com/photo-1563013544-824ae1b704d3?w=600' },
+      { id: 'PRM-004', code: 'BUILDPCFREE', title: 'Miễn Phí Lắp Ráp & Giảm 300K Dàn PC', description: 'Tặng voucher trị giá 300K khi mua đơn hàng hoặc build PC từ 15.000.000đ', discountPercent: 100, maxDiscountAmount: 300000, minOrderAmount: 15000000, minOrderValue: 15000000, validUntil: '31/12/2026', active: true, bannerUrl: 'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=600' }
     ];
 
     const orders = [
@@ -293,8 +293,8 @@
     ];
 
     const repairTickets = [
-      { id: 'RP-20261029-101', customerName: 'Trần Văn Hưng', phoneNumber: '0912345678', email: 'hung.tran@gmail.com', deviceType: 'LAPTOP', deviceBrandModel: 'Laptop ASUS TUF Gaming F15', packageId: 'PKG-01', packageName: 'Vệ Sinh Laptop & Tra Keo Tản Nhiệt MX-4', estimatedCost: 150000, issueDescription: 'Máy dùng 2 năm chưa vệ sinh, quạt kêu to và nhiệt độ chơi game lên 95°C.', receiveMethod: 'TAI_SHOWROOM', customerAddress: 'Showroom TechStore Quận 10, TP.HCM', appointmentDate: '29/10/2026', appointmentSlot: '09:30 - 11:30', status: 'KIEM_THU_QA', diagnosticResult: 'Đã vệ sinh sạch bụi, tra keo MX-4 xịn. Nhiệt độ Furmark giảm từ 95°C xuống 73°C cực mát.', assignedTechnician: 'KTV. Lê Hoàng Nam', technicianNotes: 'Linh kiện nguyên bản. Đã bàn giao tem bảo hành 3 tháng.', createdAt: '29/10/2026 09:35', estimatedCompletion: '29/10/2026 11:15' },
-      { id: 'RP-20261029-102', customerName: 'Nguyễn Thị Mai', phoneNumber: '0987654321', email: 'mai.nguyen@company.vn', deviceType: 'PC_DESKTOP', deviceBrandModel: 'PC Đồ Họa Core i7 12700 / RTX 3060', packageId: 'PKG-05', packageName: 'Sửa Chữa Mainboard Laptop / PC Mất Nguồn', estimatedCost: 550000, issueDescription: 'Máy bật không lên nguồn sau khi bị chập điện văn phòng.', receiveMethod: 'TAN_NOI', customerAddress: 'Số 45 Điện Biên Phủ, Phường Đa Kao, Quận 1, TP.HCM', appointmentDate: '29/10/2026', appointmentSlot: '14:00 - 16:00', status: 'DANG_SUA_CHUA', diagnosticResult: 'Phát hiện chập tụ 12V trên đường cấp nguồn CPU của Mainboard B660. Đang thay SMD.', assignedTechnician: 'KTV. Nguyễn Vũ Long', technicianNotes: 'Cần kiểm tra lại bộ nguồn trước khi cấp điện thử nghiệm.', createdAt: '29/10/2026 14:10', estimatedCompletion: '30/10/2026 10:00' }
+      { id: 'RP-20261029-101', customerName: 'Trần Văn Hưng', phoneNumber: '0912345678', email: 'hung.tran@gmail.com', deviceType: 'LAPTOP', deviceBrandModel: 'Laptop ASUS TUF Gaming F15', packageId: 'PKG-01', packageName: 'Vệ Sinh Laptop & Tra Keo Tản Nhiệt MX-4', estimatedCost: 150000, issueDescription: 'Máy dùng 2 năm chưa vệ sinh, quạt kêu to và nhiệt độ chơi game lên 95°C.', receiveMethod: 'TAI_SHOWROOM', customerAddress: 'Showroom TechStore Quận 10, TP.HCM', appointmentDate: '29/10/2026', appointmentSlot: '09:30 - 11:30', status: 'KIEM_THU_QA', statusMessage: 'Đã vệ sinh sạch bụi, tra keo MX-4 xịn. Nhiệt độ Furmark giảm từ 95°C xuống 73°C cực mát.', diagnosticResult: 'Đã vệ sinh sạch bụi, tra keo MX-4 xịn. Nhiệt độ Furmark giảm từ 95°C xuống 73°C cực mát.', technicianName: 'KTV. Lê Hoàng Nam', assignedTechnician: 'KTV. Lê Hoàng Nam', technicianNotes: 'Linh kiện nguyên bản. Đã bàn giao tem bảo hành 3 tháng.', createdAt: '29/10/2026 09:35', estimatedCompletion: '29/10/2026 11:15' },
+      { id: 'RP-20261029-102', customerName: 'Nguyễn Thị Mai', phoneNumber: '0987654321', email: 'mai.nguyen@company.vn', deviceType: 'PC_DESKTOP', deviceBrandModel: 'PC Đồ Họa Core i7 12700 / RTX 3060', packageId: 'PKG-05', packageName: 'Sửa Chữa Mainboard Laptop / PC Mất Nguồn', estimatedCost: 550000, issueDescription: 'Máy bật không lên nguồn sau khi bị chập điện văn phòng.', receiveMethod: 'TAN_NOI', customerAddress: 'Số 45 Điện Biên Phủ, Phường Đa Kao, Quận 1, TP.HCM', appointmentDate: '29/10/2026', appointmentSlot: '14:00 - 16:00', status: 'DANG_SUA_CHUA', statusMessage: 'Phát hiện chập tụ 12V trên đường cấp nguồn CPU của Mainboard B660. Đang thay SMD.', diagnosticResult: 'Phát hiện chập tụ 12V trên đường cấp nguồn CPU của Mainboard B660. Đang thay SMD.', technicianName: 'KTV. Nguyễn Vũ Long', assignedTechnician: 'KTV. Nguyễn Vũ Long', technicianNotes: 'Cần kiểm tra lại bộ nguồn trước khi cấp điện thử nghiệm.', createdAt: '29/10/2026 14:10', estimatedCompletion: '30/10/2026 10:00' }
     ];
 
     const categories = [
@@ -1013,15 +1013,91 @@
       });
     }
 
+    // --- SMART AUTO-REORDER PURCHASE ORDER (AUTO-PO) ---
+    if (path === '/api/inventory/reorder-suggestions' && method === 'GET') {
+      if (!isIotAllowed) return forbiddenIoT();
+      const suggestions = [];
+      let totalSuggestedUnits = 0, estimatedProcurementCostVnd = 0;
+      state.products.forEach(p => {
+        ensureProductStockStruct(p);
+        const total = p.totalStock;
+        const th = Math.max(1, p.reorderThreshold || 10);
+        const hasEmptyHub = WAREHOUSE_CODES.some(w => (p.warehouseStock[w] || 0) <= 1);
+        if (total <= th || hasEmptyHub) {
+          const targetTotal = Math.max(th * 2, 20);
+          const needTotal = Math.max(5, targetTotal - total);
+          const addPerWh = distribute5Wh(needTotal);
+          const unitCost = Math.round((p.price || 0) * 0.72);
+          const lineCost = unitCost * needTotal;
+          totalSuggestedUnits += needTotal;
+          estimatedProcurementCostVnd += lineCost;
+          suggestions.push({
+            productId: p.id, productCode: p.code, productName: p.name, category: p.category,
+            currentStock: total, reorderThreshold: th,
+            priority: total <= 0 ? 'URGENT_OUT_OF_STOCK' : (total <= th ? 'HIGH_LOW_STOCK' : 'MEDIUM_HUB_IMBALANCE'),
+            suggestedAddQty: needTotal, suggestedDistribution: addPerWh,
+            estimatedUnitCost: unitCost, estimatedLineCost: lineCost
+          });
+        }
+      });
+      suggestions.sort((a, b) => a.currentStock - b.currentStock);
+      return jsonRes({
+        poCode: 'PO-AUTO-' + (Date.now() % 100000),
+        generatedAt: nowStr(),
+        totalSkusNeedingRestock: suggestions.length,
+        totalSuggestedUnits,
+        estimatedProcurementCostVnd,
+        suggestions
+      });
+    }
+    if (path === '/api/inventory/auto-restock' && method === 'POST') {
+      if (!isIotAllowed) return forbiddenIoT();
+      const poCode = 'PO-AUTO-' + (Date.now() % 100000);
+      const actor = body.performedBy || userRole || 'admin';
+      const ts = nowStr();
+      const filterIds = Array.isArray(body.productIds) && body.productIds.length ? new Set(body.productIds) : null;
+      let restockedSkus = 0, totalUnitsAdded = 0;
+      state.products.forEach(p => {
+        if (filterIds && !filterIds.has(p.id)) return;
+        ensureProductStockStruct(p);
+        const total = p.totalStock;
+        const th = Math.max(1, p.reorderThreshold || 10);
+        const hasEmptyHub = WAREHOUSE_CODES.some(w => (p.warehouseStock[w] || 0) <= 1);
+        if (total <= th || hasEmptyHub) {
+          const needTotal = Math.max(5, Math.max(th * 2, 20) - total);
+          const addPerWh = distribute5Wh(needTotal);
+          const beforeTotal = p.totalStock;
+          WAREHOUSE_CODES.forEach(w => { p.warehouseStock[w] = (p.warehouseStock[w] || 0) + (addPerWh[w] || 0); });
+          p.totalStock = WAREHOUSE_CODES.reduce((s, w) => s + (p.warehouseStock[w] || 0), 0);
+          p.version = (p.version || 1) + 1;
+          state.stockMovements.unshift({
+            id: 'STK-' + Math.random().toString(36).slice(2, 10).toUpperCase(),
+            productId: p.id, productCode: p.code, productName: p.name, warehouseCode: 'ALL_5_WH', changeType: 'RESTOCK',
+            quantityBefore: beforeTotal, quantityChange: p.totalStock - beforeTotal, quantityAfter: p.totalStock,
+            referenceBatch: poCode, note: `Nhập bổ sung tự động theo Phiếu đề xuất nhập hàng (${poCode})`, performedBy: actor, createdAt: ts
+          });
+          restockedSkus++;
+          totalUnitsAdded += (p.totalStock - beforeTotal);
+        }
+      });
+      saveState(state);
+      return jsonRes({
+        success: true, poCode, restockedSkus, totalUnitsAdded,
+        message: restockedSkus > 0
+          ? `Đã duyệt Phiếu Nhập Hàng Tự Động [${poCode}]: Nhập bổ sung ${totalUnitsAdded} chiếc cho ${restockedSkus} mặt hàng trên 5 kho & đồng bộ Dual-DB!`
+          : 'Tất cả mặt hàng hiện đang đủ định mức tồn kho an toàn!'
+      });
+    }
+
     // --- PRODUCTS ---
     if (path === '/api/products' && method === 'GET') {
       const cat = url.searchParams.get('category');
       const brand = url.searchParams.get('brand');
-      const q = (url.searchParams.get('q') || '').toLowerCase();
+      const q = (url.searchParams.get('query') || url.searchParams.get('q') || '').trim().toLowerCase();
       let list = state.products;
-      if (cat && cat !== 'ALL') list = list.filter(p => p.category === cat);
-      if (brand && brand !== 'ALL') list = list.filter(p => p.brand === brand);
-      if (q) list = list.filter(p => p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || p.code.toLowerCase().includes(q));
+      if (cat && cat !== 'ALL') list = list.filter(p => (p.category || '').toUpperCase() === cat.toUpperCase());
+      if (brand && brand !== 'ALL') list = list.filter(p => (p.brand || '').toUpperCase() === brand.toUpperCase());
+      if (q) list = list.filter(p => (p.name || '').toLowerCase().includes(q) || (p.brand || '').toLowerCase().includes(q) || (p.code || '').toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q));
       return jsonRes(list);
     }
     if (path === '/api/products/clearance' && method === 'GET') {
@@ -1032,12 +1108,45 @@
       return jsonRes(state.products.filter(p => p.category === cat));
     }
     if (path === '/api/products' && method === 'POST') {
-      const id = body.id || ('PRD-' + Date.now().toString().slice(-5));
-      const prod = makeProduct(id, body.code || id, body.name || 'Sản phẩm mới', body.category || 'LAPTOP', body.brand || 'TECHSTORE', Number(body.price) || 1000000, Number(body.originalPrice) || Number(body.price) || 1000000, body.description || 'Sản phẩm chính hãng TechStore.', body.imageUrl || 'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=500', Number(body.totalStock) || 20, false);
-      const idx = state.products.findIndex(p => p.code === prod.code || p.id === prod.id);
-      if (idx >= 0) state.products[idx] = prod; else state.products.unshift(prod);
+      const existing = state.products.find(p => (body.id && p.id === body.id) || (body.code && (p.code || '').toUpperCase() === String(body.code).toUpperCase()));
+      const id = existing ? existing.id : (body.id || ('PRD-' + Date.now().toString().slice(-5)));
+      const price = Number(body.price) || (existing ? existing.price : 1000000);
+      const origPrice = Number(body.originalPrice) || (existing ? existing.originalPrice : Math.round(price * 1.15));
+      const isClr = Boolean(body.isClearance || body.clearance);
+      const totalStock = body.totalStock !== undefined ? Number(body.totalStock) : (existing ? existing.totalStock : 20);
+      const ws = (body.warehouseStock && Object.keys(body.warehouseStock).length) ? body.warehouseStock : (existing && existing.totalStock === totalStock ? existing.warehouseStock : distribute5Wh(totalStock));
+      const exactTotal = WAREHOUSE_CODES.reduce((s, w) => s + (Number(ws[w]) || 0), 0);
+      const prod = makeProduct(
+        id, body.code || (existing ? existing.code : id), body.name || (existing ? existing.name : 'Sản phẩm mới'),
+        (body.category || (existing ? existing.category : 'LAPTOP')).toUpperCase(),
+        (body.brand || (existing ? existing.brand : 'TECHSTORE')).toUpperCase(),
+        price, origPrice, body.description || (existing ? existing.description : 'Sản phẩm chính hãng TechStore.'),
+        body.imageUrl || (existing ? existing.imageUrl : 'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=500'),
+        exactTotal, isClr,
+        {
+          warehouseStock: ws, totalStock: exactTotal,
+          reorderThreshold: Number(body.reorderThreshold) || (existing ? existing.reorderThreshold : 10),
+          version: existing ? ((existing.version || 1) + 1) : 1,
+          clearanceCondition: body.clearanceCondition || (isClr ? 'Hàng xả kho chính hãng 99%' : null),
+          clearanceWarrantyMonths: Number(body.clearanceWarrantyMonths) || (isClr ? 12 : 36)
+        }
+      );
+      if (existing) {
+        Object.assign(existing, prod);
+      } else {
+        state.products.unshift(prod);
+      }
       saveState(state);
-      return jsonRes(prod);
+      return jsonRes(existing || prod);
+    }
+    if (/^\/api\/products\/[^/]+$/.test(path) && method === 'DELETE') {
+      if (!isIotAllowed) return forbiddenIoT();
+      const pid = decodeURIComponent(path.split('/')[3]);
+      const idx = state.products.findIndex(p => p.id === pid || p.code === pid);
+      if (idx < 0) return jsonRes({ success: false, message: 'Không tìm thấy sản phẩm cần xóa!' }, 404);
+      const removed = state.products.splice(idx, 1)[0];
+      saveState(state);
+      return jsonRes({ success: true, id: removed.id, message: `Đã xóa sản phẩm [${removed.code}] khỏi hệ thống!` });
     }
     if (/^\/api\/products\/[^/]+\/reviews$/.test(path)) {
       const pid = decodeURIComponent(path.split('/')[3]);
@@ -1046,25 +1155,28 @@
         const uid = url.searchParams.get('userId') || '';
         const uname = url.searchParams.get('username') || '';
         const already = list.some(r => (uid && r.userId === uid) || (uname && r.username === uname));
-        const avg = list.length ? list.reduce((s, r) => s + r.rating, 0) / list.length : 4.9;
-        return jsonRes({ reviews: list, alreadyReviewed: already, rating: avg, reviewsCount: list.length });
+        const avg = list.length ? Math.round((list.reduce((s, r) => s + r.rating, 0) / list.length) * 10) / 10 : 4.9;
+        const normalized = list.map(r => Object.assign({}, r, { userFullName: r.userFullName || r.fullName || 'Khách hàng TechStore' }));
+        return jsonRes({ reviews: normalized, alreadyReviewed: already, rating: avg, reviewsCount: list.length });
       }
       if (method === 'POST') {
         const uid = body.userId || '';
         const uname = body.username || '';
         if (list.some(r => (uid && r.userId === uid) || (uname && r.username === uname))) {
-          return jsonRes({ success: false, message: 'Mỗi tài khoản chỉ được gửi tối đa 1 đánh giá cho mỗi sản phẩm!' }, 400);
+          return jsonRes({ success: false, alreadyReviewed: true, message: 'Mỗi tài khoản chỉ được gửi tối đa 1 đánh giá cho mỗi sản phẩm!' }, 400);
         }
-        const rev = { id: 'REV-' + Date.now(), productId: pid, userId: uid, username: uname, fullName: body.fullName || 'Khách hàng', rating: Number(body.rating) || 5, comment: body.comment || '', verifiedPurchase: true, createdAt: nowStr().split(' ')[0] };
+        const displayName = body.userFullName || body.fullName || 'Khách hàng TechStore';
+        const rev = { id: 'REV-' + Date.now(), productId: pid, userId: uid, username: uname, userFullName: displayName, fullName: displayName, rating: Number(body.rating) || 5, comment: body.comment || '', verifiedPurchase: true, createdAt: nowStr().split(' ')[0] };
         list.unshift(rev);
         state.reviews[pid] = list;
+        const avg = Math.round((list.reduce((s, r) => s + r.rating, 0) / list.length) * 10) / 10;
         const prod = state.products.find(p => p.id === pid);
         if (prod) {
           prod.reviewsCount = list.length;
-          prod.rating = list.reduce((s, r) => s + r.rating, 0) / list.length;
+          prod.rating = avg;
         }
         saveState(state);
-        return jsonRes({ success: true, message: 'Cảm ơn bạn đã gửi đánh giá xác thực!', review: rev });
+        return jsonRes({ success: true, message: 'Cảm ơn bạn đã gửi đánh giá xác thực!', review: rev, rating: avg, reviewsCount: list.length, reviews: list });
       }
     }
     if (/^\/api\/products\/[^/]+$/.test(path) && method === 'GET') {
@@ -1225,6 +1337,12 @@
     if (path === '/api/orders/email-logs' && method === 'GET') {
       return jsonRes(state.emailLogs);
     }
+    if (path === '/api/orders/export' && method === 'GET') {
+      if (!isIotAllowed) return forbiddenIoT();
+      const lines = ['OrderCode,CreatedAt,CustomerName,CustomerPhone,ShippingMethod,Warehouse,Subtotal,ShippingFee,DiscountAmount,TotalAmount,VoucherCode,PaymentMethod,PaymentStatus,OrderStatus'];
+      state.orders.forEach(o => lines.push([o.orderCode, o.createdAt, o.customerName, o.customerPhone, o.shippingMethod, o.pickupWarehouseName, Math.round(o.subtotal || 0), Math.round(o.shippingFee || 0), Math.round(o.discountAmount || 0), Math.round(o.totalAmount || 0), o.voucherCode || '', o.paymentMethod, o.paymentStatus, o.orderStatus].map(csvCell).join(',')));
+      return csvRes(lines.join('\n'), 'techstore_bao_cao_don_hang_doanh_thu.csv');
+    }
     if (path.startsWith('/api/orders/user/') && method === 'GET') {
       const uid = decodeURIComponent(path.split('/').pop());
       return jsonRes(state.orders.filter(o => o.userId === uid));
@@ -1238,7 +1356,23 @@
       const code = decodeURIComponent(path.split('/')[3]);
       const ord = state.orders.find(o => o.orderCode === code);
       if (ord) {
-        ord.orderStatus = body.status || ord.orderStatus;
+        const nextStatus = body.status || ord.orderStatus;
+        if (nextStatus === 'DA_HUY' && ord.orderStatus !== 'DA_HUY') {
+          const whCode = ord.pickupWarehouseId || 'WH-HCM';
+          (ord.items || []).forEach(it => {
+            const p = state.products.find(x => x.id === it.productId);
+            if (p) {
+              ensureProductStockStruct(p);
+              const before = p.warehouseStock[whCode] || 0;
+              p.warehouseStock[whCode] = before + (it.quantity || 1);
+              p.totalStock = WAREHOUSE_CODES.reduce((s, w) => s + (p.warehouseStock[w] || 0), 0);
+              p.version = (p.version || 1) + 1;
+              state.stockMovements.unshift({ id: 'STK-' + Math.random().toString(36).slice(2, 10).toUpperCase(), productId: p.id, productCode: p.code, productName: p.name, warehouseCode: whCode, changeType: 'ORDER_RESTORE', quantityBefore: before, quantityChange: it.quantity || 1, quantityAfter: p.warehouseStock[whCode], referenceBatch: ord.orderCode, note: `Hoàn trả tồn kho do hủy đơn #${ord.orderCode}`, performedBy: userRole || 'admin', createdAt: nowStr() });
+            }
+          });
+        }
+        if (nextStatus === 'HOAN_THANH') ord.paymentStatus = 'DA_THANH_TOAN';
+        ord.orderStatus = nextStatus;
         saveState(state);
         return jsonRes(ord);
       }
@@ -1248,11 +1382,28 @@
       const code = decodeURIComponent(path.split('/')[3]);
       const ord = state.orders.find(o => o.orderCode === code);
       if (ord) {
+        if (ord.orderStatus === 'HOAN_THANH' || ord.orderStatus === 'DANG_VAN_CHUYEN') {
+          return jsonRes({ success: false, message: 'Đơn hàng đã bàn giao vận chuyển hoặc hoàn thành, không thể hủy trực tiếp!' });
+        }
+        if (ord.orderStatus !== 'DA_HUY') {
+          const whCode = ord.pickupWarehouseId || 'WH-HCM';
+          (ord.items || []).forEach(it => {
+            const p = state.products.find(x => x.id === it.productId);
+            if (p) {
+              ensureProductStockStruct(p);
+              const before = p.warehouseStock[whCode] || 0;
+              p.warehouseStock[whCode] = before + (it.quantity || 1);
+              p.totalStock = WAREHOUSE_CODES.reduce((s, w) => s + (p.warehouseStock[w] || 0), 0);
+              p.version = (p.version || 1) + 1;
+              state.stockMovements.unshift({ id: 'STK-' + Math.random().toString(36).slice(2, 10).toUpperCase(), productId: p.id, productCode: p.code, productName: p.name, warehouseCode: whCode, changeType: 'ORDER_RESTORE', quantityBefore: before, quantityChange: it.quantity || 1, quantityAfter: p.warehouseStock[whCode], referenceBatch: ord.orderCode, note: `Hoàn trả tồn kho do khách hủy đơn #${ord.orderCode}`, performedBy: 'customer', createdAt: nowStr() });
+            }
+          });
+        }
         ord.orderStatus = 'DA_HUY';
         saveState(state);
-        return jsonRes({ success: true, message: `Đã hủy đơn ${code} và hoàn lại tồn kho!` });
+        return jsonRes({ success: true, message: `Đã hủy đơn ${code} và hoàn trả tồn kho về hệ thống thành công!` });
       }
-      return jsonRes({ success: false }, 404);
+      return jsonRes({ success: false, message: 'Không tìm thấy đơn hàng!' }, 404);
     }
     if (path === '/api/orders' && method === 'GET') {
       return jsonRes(state.orders);
@@ -1267,33 +1418,67 @@
       }));
       const subtotal = items.reduce((s, i) => s + i.price * i.quantity, 0);
       const isPickup = body.shippingMethod === 'NHAN_TAI_KHO';
-      const shippingFee = isPickup || subtotal >= 15000000 ? 0 : 35000;
+      const shippingFee = isPickup || subtotal >= 15000000 ? 0 : (Number(body.shippingFee) || 35000);
       let discountAmount = 0;
       if (body.voucherCode) {
-        const promo = state.promotions.find(p => p.code.toUpperCase() === body.voucherCode.toUpperCase());
-        if (promo && subtotal >= promo.minOrderValue) {
+        const promo = state.promotions.find(p => p.code.toUpperCase() === body.voucherCode.toUpperCase() && p.active !== false);
+        const minReq = promo ? (promo.minOrderAmount ?? promo.minOrderValue ?? 0) : 0;
+        if (promo && subtotal >= minReq) {
           discountAmount = Math.min(promo.maxDiscountAmount, Math.round(subtotal * promo.discountPercent / 100));
         }
       }
       const d = new Date();
       const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
       const orderCode = `TS-${ymd}-${Math.floor(100 + Math.random() * 899)}`;
-      const wh = state.warehouses.find(w => w.code === body.pickupWarehouseId);
+      let primaryWh = body.pickupWarehouseId;
+      if (!primaryWh || !WAREHOUSE_CODES.includes(primaryWh)) {
+        const cLow = (body.shippingCity || '').toLowerCase();
+        primaryWh = cLow.includes('hà nội') ? 'WH-HN' : (cLow.includes('hải phòng') ? 'WH-HP' : (cLow.includes('đà nẵng') ? 'WH-DN' : (cLow.includes('cần thơ') ? 'WH-CT' : 'WH-HCM')));
+      }
+      const wh = state.warehouses.find(w => w.code === primaryWh);
       const newOrder = {
         id: 'ORD-' + Date.now().toString().slice(-4), orderCode,
         userId: body.userId || 'USR-001', customerName: body.customerName || 'Khách hàng TechStore',
         customerPhone: body.customerPhone || '0909123456', customerEmail: body.customerEmail || 'khachhang@techstore.vn',
         shippingAddress: body.shippingAddress || 'TP. Hồ Chí Minh', shippingCity: body.shippingCity || 'TP. Hồ Chí Minh',
         shippingMethod: body.shippingMethod || 'GIAO_TAN_NOI',
+        pickupWarehouseId: primaryWh,
         pickupWarehouseName: wh ? wh.name : 'Kho Tổng Miền Nam (TP. Hồ Chí Minh)',
+        voucherCode: body.voucherCode || null,
         items, subtotal, shippingFee, discountAmount, totalAmount: Math.max(0, subtotal + shippingFee - discountAmount),
-        paymentMethod: body.paymentMethod || 'COD', paymentStatus: 'CHUA_THANH_TOAN',
+        paymentMethod: body.paymentMethod || 'COD', paymentStatus: 'CHO_THANH_TOAN',
         orderStatus: 'CHO_XAC_NHAN', createdAt: nowStr()
       };
-      // Deduct stock
+      // Deduct stock properly from warehouseStock + maintain Dual-DB invariant + log StockMovement
       items.forEach(it => {
         const p = state.products.find(x => x.id === it.productId);
-        if (p) p.totalStock = Math.max(0, p.totalStock - it.quantity);
+        if (p) {
+          ensureProductStockStruct(p);
+          const beforeTotal = p.totalStock;
+          let remaining = it.quantity;
+          const availPrimary = p.warehouseStock[primaryWh] || 0;
+          if (availPrimary >= remaining) {
+            p.warehouseStock[primaryWh] = availPrimary - remaining;
+            remaining = 0;
+          } else {
+            remaining -= availPrimary;
+            p.warehouseStock[primaryWh] = 0;
+            for (const w of WAREHOUSE_CODES) {
+              if (remaining <= 0) break;
+              const take = Math.min(p.warehouseStock[w] || 0, remaining);
+              p.warehouseStock[w] = (p.warehouseStock[w] || 0) - take;
+              remaining -= take;
+            }
+          }
+          p.totalStock = WAREHOUSE_CODES.reduce((s, w) => s + (p.warehouseStock[w] || 0), 0);
+          p.version = (p.version || 1) + 1;
+          state.stockMovements.unshift({
+            id: 'STK-' + Math.random().toString(36).slice(2, 10).toUpperCase(),
+            productId: p.id, productCode: p.code, productName: p.name, warehouseCode: primaryWh,
+            changeType: 'ORDER_DEDUCT', quantityBefore: beforeTotal, quantityChange: p.totalStock - beforeTotal, quantityAfter: p.totalStock,
+            referenceBatch: orderCode, note: `Trừ tồn kho tự động theo đơn hàng #${orderCode}`, performedBy: newOrder.customerName, createdAt: nowStr()
+          });
+        }
       });
       state.orders.unshift(newOrder);
       state.emailLogs.unshift({ recipient: newOrder.customerEmail, subject: `[TechStore] Xác nhận đơn hàng #${orderCode}`, status: 'DELIVERED (Cloud SMTP)', orderCode, sentAt: nowStr() });
@@ -1331,11 +1516,11 @@
       const isLocal = city.includes('Hồ Chí Minh') || city.includes('TP.HCM');
       const opts = [];
       if (val >= 15000000) {
-        opts.push({ carrierCode: 'TECHSTORE_VIP', carrierName: 'TechStore Express Logistics', serviceName: 'Giao Hỏa Tốc Đảm Bảo Linh Kiện', fee: 0, estimatedHours: 12, note: 'Miễn phí 100% đơn từ 15 triệu / trọn bộ PC' });
+        opts.push({ carrierCode: 'TECHSTORE_VIP', carrierName: 'TechStore Express Logistics', serviceType: 'Giao Hỏa Tốc Đảm Bảo', serviceName: 'Giao Hỏa Tốc Đảm Bảo Linh Kiện', totalFee: 0, fee: 0, estimatedDelivery: 'Trong ngày (12h)', estimatedHours: 12, note: 'Miễn phí 100% đơn từ 15 triệu / trọn bộ PC' });
       }
-      opts.push({ carrierCode: 'GHTK', carrierName: 'Giao Hàng Tiết Kiệm (GHTK Express)', serviceName: 'Tiết Kiệm Chuẩn', fee: isLocal ? 25000 : 45000, estimatedHours: isLocal ? 24 : 48, note: 'Bảo hiểm linh kiện đệm khí chống sốc' });
-      opts.push({ carrierCode: 'GHN', carrierName: 'Giao Hàng Nhanh (GHN Logistics)', serviceName: 'Giao Hàng Nhanh Siêu Tốc', fee: isLocal ? 28000 : 50000, estimatedHours: isLocal ? 12 : 36, note: 'Cam kết đúng hẹn, đồng kiểm trước khi nhận' });
-      opts.push({ carrierCode: 'VIETTEL_POST', carrierName: 'Viettel Post', serviceName: 'Chuyển Phát Nhanh Bay', fee: isLocal ? 22000 : 42000, estimatedHours: isLocal ? 24 : 48, note: 'Phủ sóng 100% xã/phường toàn quốc' });
+      opts.push({ carrierCode: 'GHTK', carrierName: 'Giao Hàng Tiết Kiệm (GHTK Express)', serviceType: 'Tiết Kiệm Chuẩn', serviceName: 'Tiết Kiệm Chuẩn', totalFee: isLocal ? 25000 : 45000, fee: isLocal ? 25000 : 45000, estimatedDelivery: isLocal ? '1 ngày' : '2 - 3 ngày', estimatedHours: isLocal ? 24 : 48, note: 'Bảo hiểm linh kiện đệm khí chống sốc' });
+      opts.push({ carrierCode: 'GHN', carrierName: 'Giao Hàng Nhanh (GHN Logistics)', serviceType: 'Giao Nhanh Siêu Tốc', serviceName: 'Giao Hàng Nhanh Siêu Tốc', totalFee: isLocal ? 28000 : 50000, fee: isLocal ? 28000 : 50000, estimatedDelivery: isLocal ? '4 - 12 giờ' : '1 - 2 ngày', estimatedHours: isLocal ? 12 : 36, note: 'Cam kết đúng hẹn, đồng kiểm trước khi nhận' });
+      opts.push({ carrierCode: 'VIETTEL_POST', carrierName: 'Viettel Post', serviceType: 'Chuyển Phát Nhanh Bay', serviceName: 'Chuyển Phát Nhanh Bay', totalFee: isLocal ? 22000 : 42000, fee: isLocal ? 22000 : 42000, estimatedDelivery: isLocal ? '1 ngày' : '2 ngày', estimatedHours: isLocal ? 24 : 48, note: 'Phủ sóng 100% xã/phường toàn quốc' });
       return jsonRes(opts);
     }
     if (path.startsWith('/api/shipping/tracking/') && method === 'GET') {
@@ -1361,6 +1546,7 @@
       const d = new Date();
       const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
       const id = `RP-${ymd}-${Math.floor(105 + Math.random() * 890)}`;
+      const msg = 'Yêu cầu đã tiếp nhận thành công. Kỹ thuật viên TechStore sẽ liên hệ xác nhận trong 15 phút.';
       const ticket = {
         id, customerName: body.customerName || 'Khách hàng', phoneNumber: body.phoneNumber || '', email: body.email || '',
         deviceType: body.deviceType || 'LAPTOP', deviceBrandModel: body.deviceBrandModel || 'Máy tính cá nhân',
@@ -1368,8 +1554,8 @@
         estimatedCost: pkg ? pkg.price : 150000, issueDescription: body.issueDescription || '',
         receiveMethod: body.receiveMethod || 'TAI_SHOWROOM', customerAddress: body.customerAddress || 'Showroom TechStore TP.HCM',
         appointmentDate: body.appointmentDate || 'Hôm nay', appointmentSlot: body.appointmentSlot || '08:30 - 10:30',
-        status: 'TIEP_NHAN', diagnosticResult: 'Yêu cầu đã tiếp nhận thành công. Kỹ thuật viên TechStore sẽ liên hệ xác nhận trong 15 phút.',
-        assignedTechnician: 'KTV Trực Showroom', technicianNotes: 'Đã khởi tạo phiếu sửa chữa online.', createdAt: nowStr(), estimatedCompletion: 'Trong vòng 24h'
+        status: 'TIEP_NHAN', statusMessage: msg, diagnosticResult: msg,
+        technicianName: 'KTV Trực Showroom', assignedTechnician: 'KTV Trực Showroom', technicianNotes: 'Đã khởi tạo phiếu sửa chữa online.', createdAt: nowStr(), estimatedCompletion: 'Trong vòng 24h'
       };
       state.repairTickets.unshift(ticket);
       saveState(state);
@@ -1383,24 +1569,87 @@
     if (/^\/api\/repair\/tickets\/[^/]+\/status$/.test(path) && method === 'PUT') {
       const id = decodeURIComponent(path.split('/')[4]);
       const tk = state.repairTickets.find(t => t.id === id);
-      if (tk) { tk.status = body.status || tk.status; saveState(state); return jsonRes(tk); }
+      if (tk) {
+        tk.status = body.status || tk.status;
+        if (body.statusMessage) { tk.statusMessage = body.statusMessage; tk.diagnosticResult = body.statusMessage; }
+        saveState(state);
+        return jsonRes(tk);
+      }
       return jsonRes({}, 404);
     }
 
-    // --- NEWS & PROMOTIONS ---
+    // --- NEWS & PROMOTIONS (CRUD + FIXED VOUCHER APPLY) ---
     if (path === '/api/news' && method === 'GET') return jsonRes(state.news);
-    if (path === '/api/promotions' && method === 'GET') return jsonRes(state.promotions);
+    if (path === '/api/promotions' && method === 'GET') {
+      const inc = url.searchParams.get('includeInactive') === 'true';
+      return jsonRes(inc ? state.promotions : state.promotions.filter(p => p.active !== false));
+    }
+    if (path === '/api/promotions' && method === 'POST') {
+      if (!isIotAllowed) return forbiddenIoT();
+      const code = String(body.code || '').trim().toUpperCase().replace(/[^A-Z0-9_\-]/g, '');
+      if (!code) return jsonRes({ success: false, message: 'Mã voucher không được để trống!' }, 400);
+      const ex = state.promotions.find(x => x.code.toUpperCase() === code);
+      const minAmt = Math.max(0, Number(body.minOrderAmount ?? body.minOrderValue ?? 0));
+      const promo = {
+        id: ex ? ex.id : ('PRM-' + (Date.now() % 100000)),
+        code,
+        title: (body.title || `Ưu đãi mã ${code}`).trim(),
+        description: (body.description || 'Mã ưu đãi áp dụng toàn hệ thống TechStore').trim(),
+        discountPercent: Math.max(1, Math.min(100, Number(body.discountPercent) || 10)),
+        maxDiscountAmount: Math.max(10000, Number(body.maxDiscountAmount) || 500000),
+        minOrderAmount: minAmt, minOrderValue: minAmt,
+        validUntil: (body.validUntil || '31/12/2026').trim(),
+        active: body.active !== undefined ? Boolean(body.active) : true,
+        bannerUrl: body.bannerUrl || 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=600'
+      };
+      if (ex) Object.assign(ex, promo); else state.promotions.unshift(promo);
+      saveState(state);
+      return jsonRes({ success: true, message: `${ex ? 'Đã cập nhật' : 'Đã tạo mới'} mã khuyến mãi [${code}] thành công!`, promotion: promo });
+    }
+    if (/^\/api\/promotions\/[^/]+$/.test(path) && method === 'DELETE') {
+      if (!isIotAllowed) return forbiddenIoT();
+      const code = decodeURIComponent(path.split('/').pop()).trim().toUpperCase();
+      const idx = state.promotions.findIndex(x => x.code.toUpperCase() === code);
+      if (idx < 0) return jsonRes({ success: false, message: `Không tìm thấy mã voucher [${code}]!` }, 404);
+      state.promotions.splice(idx, 1);
+      saveState(state);
+      return jsonRes({ success: true, message: `Đã xóa mã voucher [${code}] khỏi hệ thống!` });
+    }
     if (path === '/api/promotions/apply' && method === 'POST') {
       const code = (body.code || '').trim().toUpperCase();
-      const total = Number(body.orderTotal) || 0;
-      const p = state.promotions.find(x => x.code.toUpperCase() === code);
-      if (!p) return jsonRes({ valid: false, message: 'Mã giảm giá không tồn tại!' });
-      if (total < p.minOrderValue) return jsonRes({ valid: false, message: `Đơn tối thiểu ${fmtMoney(p.minOrderValue)} mới áp dụng được mã ${code}!` });
+      const total = Number(body.subtotal !== undefined ? body.subtotal : body.orderTotal) || 0;
+      const p = state.promotions.find(x => x.code.toUpperCase() === code && x.active !== false);
+      if (!p) return jsonRes({ valid: false, message: `Mã giảm giá [${code}] không tồn tại hoặc đã tạm ngưng!` });
+      const minReq = Number(p.minOrderAmount !== undefined ? p.minOrderAmount : p.minOrderValue) || 0;
+      if (total < minReq) {
+        return jsonRes({ valid: false, minOrderAmount: minReq, message: `Đơn hàng tối thiểu từ ${fmtMoney(minReq)} mới áp dụng được mã ${p.code} (cần mua thêm ${fmtMoney(minReq - total)})!` });
+      }
       const discountAmount = Math.min(p.maxDiscountAmount, Math.round(total * p.discountPercent / 100));
-      return jsonRes({ valid: true, code: p.code, discountAmount, message: `Áp dụng thành công mã ${p.code}: giảm ${fmtMoney(discountAmount)}!` });
+      return jsonRes({
+        valid: true, code: p.code, voucherCode: p.code,
+        discountPercent: p.discountPercent, maxDiscountAmount: p.maxDiscountAmount, minOrderAmount: minReq,
+        discountAmount, message: `Áp dụng mã [${p.code}] thành công! Giảm ngay ${fmtMoney(discountAmount)}.`
+      });
     }
 
-    // --- ADMIN ---
+    // --- ADMIN (USERS RBAC + SYNC MATCHING JAVA SCHEMA) ---
+    if (path === '/api/admin/users' && method === 'GET') {
+      if (!isIotAllowed) return forbiddenIoT();
+      return jsonRes(state.users.map(u => ({ id: u.id, username: u.username, fullName: u.fullName, email: u.email, phone: u.phone, address: u.address, role: u.role, avatarUrl: u.avatarUrl })));
+    }
+    if (/^\/api\/admin\/users\/[^/]+\/role$/.test(path) && method === 'PUT') {
+      if (userRole !== 'ROLE_ADMIN') return jsonRes({ success: false, message: 'Chỉ Quản Trị Viên tối cao (ROLE_ADMIN) mới có quyền thay đổi phân quyền RBAC!' }, 403);
+      const uid = decodeURIComponent(path.split('/')[4]);
+      const u = state.users.find(x => x.id === uid);
+      if (!u) return jsonRes({ success: false, message: 'Không tìm thấy tài khoản!' }, 404);
+      const nr = String(body.role || 'ROLE_CUSTOMER').toUpperCase();
+      if (!['ROLE_CUSTOMER', 'ROLE_ADMIN', 'ROLE_WAREHOUSE_MANAGER', 'ROLE_LOGISTICS'].includes(nr)) {
+        return jsonRes({ success: false, message: 'Vai trò RBAC không hợp lệ!' }, 400);
+      }
+      u.role = nr;
+      saveState(state);
+      return jsonRes({ success: true, message: `Đã cập nhật quyền RBAC của [${u.username}] thành ${nr}!`, user: u });
+    }
     if (path === '/api/admin/dashboard' && method === 'GET') {
       const paidOrders = state.orders.filter(o => o.paymentStatus === 'DA_THANH_TOAN');
       const totalRevenue = paidOrders.reduce((s, o) => s + (o.totalAmount || 0), 0);
@@ -1418,7 +1667,7 @@
         warehouseTotalCapacityPallets: totalPallets,
         warehouseOccupiedPallets: occPallets,
         nationalOccupancyRate: Math.round((occPallets / totalPallets) * 100),
-        lowStockProducts: state.products.filter(p => p.totalStock <= 10)
+        lowStockProducts: state.products.filter(p => p.totalStock <= (p.reorderThreshold || 10))
       });
     }
     if (path === '/api/admin/system-info' && method === 'GET') {
@@ -1430,20 +1679,31 @@
       });
     }
     if (path === '/api/admin/database/sync' && method === 'POST') {
+      let reconciled = 0;
+      const syncLogs = ['[INIT] Bắt đầu phiên đối soát tính toàn vẹn 2 chiều giữa SQL Server và PostgreSQL PostGIS...'];
+      state.products.forEach(p => {
+        ensureProductStockStruct(p);
+        const sum = WAREHOUSE_CODES.reduce((s, w) => s + (p.warehouseStock[w] || 0), 0);
+        if (sum !== p.totalStock) {
+          p.totalStock = sum;
+          reconciled++;
+          syncLogs.push(`[RECONCILE] Sản phẩm [${p.code}]: Đồng bộ TotalStock SQL Server = ${sum} khớp với 5 kho PostgreSQL.`);
+        }
+      });
+      state.warehouses.forEach(w => {
+        syncLogs.push(`[AUDIT GIS] Kho [${w.code} - ${w.name}]: Sức chứa ${w.capacityPallets} pallets | Đã dùng ${w.occupiedPallets} pallets (${w.occupancyRate}%).`);
+      });
+      syncLogs.push(`[SUCCESS] Hoàn tất đối soát: Đã quét ${state.products.length} mặt hàng (${state.products.length * 5} bản ghi warehouse_inventory), cân bằng ${reconciled} bản ghi lệch. Độ toàn vẹn đạt 100.0%.`);
+      saveState(state);
       return jsonRes({
         syncTimestamp: nowStr(),
-        status: 'SYNCHRONIZED_100_PERCENT',
-        sqlServerRecordsChecked: state.products.length + state.orders.length + state.users.length,
-        postgresRecordsChecked: state.products.length * 5 + state.warehouses.length + state.containers.length,
-        discrepanciesFound: 0,
-        discrepanciesAutoResolved: 0,
-        summaryMessage: 'Đối soát song song SQL Server ⇄ PostgreSQL/PostGIS hoàn tất: 100% nhất quán dữ liệu toàn hệ thống 5 kho!',
-        auditLogs: [
-          `[${nowStr()}] Kiểm tra ${state.products.length} sản phẩm trên SQL Server dbo.Products -> OK`,
-          `[${nowStr()}] Kiểm tra ${state.products.length * 5} bản ghi tồn kho trên PostgreSQL warehouse_inventory -> OK`,
-          `[${nowStr()}] Xác thực tọa độ GPS & cảm biến ${state.containers.length} xe Container IoT -> OK`,
-          `[${nowStr()}] Kết quả đối soát Dual-DB: 0 sai lệch (100% Consistent).`
-        ]
+        sqlServerStatus: 'CONNECTED_ONLINE (TechStore_Transactions · Cloud Mirror)',
+        postgreSqlStatus: 'CONNECTED_ONLINE (techstore_logistics_gis · PostGIS Mirror)',
+        totalProductsChecked: state.products.length,
+        totalWarehousesAudited: state.warehouses.length,
+        synchronizedDiscrepancies: reconciled,
+        dataIntegrityScorePercent: 100.0,
+        syncLogs
       });
     }
 

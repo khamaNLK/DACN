@@ -4,12 +4,14 @@ import com.dacn.techstore.model.Order;
 import com.dacn.techstore.service.EmailNotificationService;
 import com.dacn.techstore.service.OrderService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-import java.util.Map;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
 
 @RestController
 @RequestMapping("/api/orders")
@@ -70,5 +72,18 @@ public class CartOrderController {
     @GetMapping("/email-logs")
     public ResponseEntity<List<Map<String, String>>> getEmailLogs() {
         return ResponseEntity.ok(emailNotificationService.getSentEmailLogs());
+    }
+
+    @GetMapping("/export")
+    public ResponseEntity<?> exportOrdersCsv(
+            @RequestHeader(value = "X-User-Role", required = false) String role) {
+        if (role == null || !Set.of("ROLE_ADMIN", "ROLE_WAREHOUSE_MANAGER", "ROLE_LOGISTICS").contains(role.trim().toUpperCase(Locale.ROOT))) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("success", false, "message", "Chỉ nhân sự quản trị mới có quyền xuất báo cáo đơn hàng & doanh thu (403)!"));
+        }
+        byte[] bytes = orderService.exportOrdersCsv().getBytes(StandardCharsets.UTF_8);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"techstore_bao_cao_don_hang_doanh_thu.csv\"")
+                .contentType(MediaType.parseMediaType("text/csv; charset=UTF-8"))
+                .body(bytes);
     }
 }

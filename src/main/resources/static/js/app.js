@@ -539,8 +539,29 @@ const app = {
               ${p.originalPrice > p.price ? `<span style="text-decoration: line-through; color: #64748b;">${this.formatMoney(p.originalPrice)}</span>` : ''}
               ${p.discountPercent > 0 ? `<span class="badge-discount">Tiết kiệm ${p.discountPercent}%</span>` : ''}
             </div>
-            <div style="background: #f0f9ff; border: 1px dashed #0284c7; border-radius: 6px; padding: 8px 12px; font-size: 0.8rem; color: #0369a1; margin-bottom: 12px;">
-              <i class="fa-solid fa-credit-card text-primary"></i> Hỗ trợ <strong>Trả góp 0% lãi suất</strong> chỉ từ <strong>${this.formatMoney(monthlyInstallment)}/tháng</strong> (Kỳ hạn 6 tháng qua VNPAY / Thẻ tín dụng)
+            <div style="background: rgba(2,132,199,0.08); border: 1px dashed #0284c7; border-radius: 8px; padding: 10px 12px; font-size: 0.8rem; color: var(--text-main); margin-bottom: 12px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;">
+                <span style="color: #0284c7; font-weight: 700;"><i class="fa-solid fa-credit-card"></i> Công Cụ Tính Trả Góp 0% Lãi Suất:</span>
+                <div style="display: flex; gap: 6px; align-items: center;">
+                  <select id="instDownPct" class="role-select" style="padding: 2px 6px; font-size: 0.74rem;" onchange="app.updateInstallmentCalc(${p.price})">
+                    <option value="0">Trả trước 0%</option>
+                    <option value="20" selected>Trả trước 20%</option>
+                    <option value="30">Trả trước 30%</option>
+                    <option value="50">Trả trước 50%</option>
+                  </select>
+                  <select id="instMonths" class="role-select" style="padding: 2px 6px; font-size: 0.74rem;" onchange="app.updateInstallmentCalc(${p.price})">
+                    <option value="3">3 tháng</option>
+                    <option value="6" selected>6 tháng</option>
+                    <option value="9">9 tháng</option>
+                    <option value="12">12 tháng</option>
+                  </select>
+                </div>
+              </div>
+              <div id="instCalcResult" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; background: var(--bg-card); padding: 8px; border-radius: 6px; border: 1px solid var(--border-color);">
+                <div><small style="color: var(--text-muted); display: block;">Trả trước</small><strong id="instDownVal">${this.formatMoney(Math.round(p.price * 0.2))}</strong></div>
+                <div><small style="color: var(--text-muted); display: block;">Góp 0% / tháng</small><strong id="instMonthlyVal" style="color: #0284c7;">${this.formatMoney(Math.round((p.price * 0.8) / 6))}</strong></div>
+                <div><small style="color: var(--text-muted); display: block;">Tổng trả góp</small><strong id="instTotalVal" style="color: #059669;">${this.formatMoney(p.price)}</strong></div>
+              </div>
             </div>
             <p style="font-size: 0.85rem; color: #334155; line-height: 1.5; margin-bottom: 14px;">${p.description}</p>
 
@@ -615,6 +636,20 @@ const app = {
     }
   },
 
+  updateInstallmentCalc(price) {
+    const downPct = Number(document.getElementById('instDownPct')?.value || 0);
+    const months = Math.max(1, Number(document.getElementById('instMonths')?.value || 6));
+    const downAmt = Math.round(price * downPct / 100);
+    const loanAmt = Math.max(0, price - downAmt);
+    const monthly = Math.round(loanAmt / months);
+    const elDown = document.getElementById('instDownVal');
+    const elMon = document.getElementById('instMonthlyVal');
+    const elTot = document.getElementById('instTotalVal');
+    if (elDown) elDown.textContent = this.formatMoney(downAmt);
+    if (elMon) elMon.textContent = this.formatMoney(monthly);
+    if (elTot) elTot.textContent = this.formatMoney(price);
+  },
+
   async submitProductReview(productId) {
     if (!this.currentUser || !this.currentUser.id) {
       this.showToast('Vui lòng đăng nhập tài khoản trước khi gửi đánh giá!');
@@ -680,15 +715,26 @@ const app = {
   },
 
   _executeAddToCart(p, qty) {
+    const maxAvail = typeof p.totalStock === 'number' ? p.totalStock : 99;
+    if (maxAvail <= 0) {
+      this.showToast(`Sản phẩm "${p.name}" hiện tạm hết hàng trên 5 kho!`, 'warning');
+      return;
+    }
     const existing = this.cart.find(item => item.productId === p.id);
     if (existing) {
+      if (existing.quantity + qty > maxAvail) {
+        existing.quantity = maxAvail;
+        this.saveCartToStorage();
+        this.showToast(`Chỉ còn tối đa ${maxAvail} chiếc "${p.name}" trong hệ thống 5 kho!`, 'warning');
+        return;
+      }
       existing.quantity += qty;
     } else {
       this.cart.push({
         productId: p.id,
         productName: p.name,
         price: p.price,
-        quantity: qty,
+        quantity: Math.min(qty, maxAvail),
         imageUrl: p.imageUrl,
         category: p.category
       });
@@ -706,6 +752,14 @@ const app = {
   updateCartQty(productId, delta) {
     const item = this.cart.find(x => x.productId === productId);
     if (item) {
+      if (delta > 0) {
+        const cached = this.productsCache.find(p => p.id === productId);
+        const maxAvail = cached && typeof cached.totalStock === 'number' ? cached.totalStock : 99;
+        if (item.quantity + delta > maxAvail) {
+          this.showToast(`Đã đạt giới hạn tồn kho khả dụng (${maxAvail} chiếc) cho "${item.productName}"!`, 'warning');
+          return;
+        }
+      }
       item.quantity += delta;
       if (item.quantity <= 0) {
         this.removeFromCart(productId);
@@ -757,6 +811,48 @@ const app = {
     `).join('');
 
     this.recalculateCartShipping();
+    this.renderCheckoutQuickVouchers();
+  },
+
+  async renderCheckoutQuickVouchers() {
+    const box = document.getElementById('checkoutQuickVouchers');
+    if (!box) return;
+    const subtotal = this.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    try {
+      const res = await fetch('/api/promotions');
+      const list = await res.json();
+      if (!Array.isArray(list) || !list.length) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = `
+        <div style="font-size: 0.74rem; color: var(--text-muted); margin-bottom: 5px; font-weight: 600;">
+          <i class="fa-solid fa-ticket text-primary"></i> Chọn nhanh Voucher khả dụng (1-click):
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+          ${list.map(p => {
+            const minReq = Number(p.minOrderAmount !== undefined ? p.minOrderAmount : p.minOrderValue) || 0;
+            const ok = subtotal >= minReq && subtotal > 0;
+            const estDisc = ok ? Math.min(p.maxDiscountAmount, Math.round(subtotal * p.discountPercent / 100)) : 0;
+            const active = this.appliedVoucher && this.appliedVoucher.code === p.code;
+            return `
+              <button type="button"
+                onclick="app.quickApplyVoucher('${p.code}')"
+                style="padding: 4px 9px; border-radius: 6px; font-size: 0.72rem; font-weight: 600; cursor: pointer; border: 1px solid ${active ? '#10b981' : (ok ? '#0284c7' : 'var(--border-color)')}; background: ${active ? '#ecfdf5' : (ok ? 'rgba(2,132,199,0.08)' : 'var(--bg-subtle)')}; color: ${active ? '#047857' : (ok ? '#0369a1' : 'var(--text-muted)')};"
+                title="${p.title} (Đơn tối thiểu ${this.formatMoney(minReq)})">
+                <strong>${p.code}</strong> ${ok ? `(-${this.formatMoney(estDisc)})` : `(Từ ${this.formatMoney(minReq)})`}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    } catch (e) {}
+  },
+
+  quickApplyVoucher(code) {
+    const inp = document.getElementById('checkoutVoucherInput');
+    if (inp) inp.value = code;
+    this.applyCheckoutVoucher();
   },
 
   handleShippingMethodChange() {
@@ -801,24 +897,25 @@ const app = {
         const rates = await res.json();
         if (rates && rates.length > 0 && carrierOptionsEl) {
           if (this.selectedCarrierFee === null) {
-            this.selectedCarrierFee = subtotal >= 15000000 ? 0 : rates[0].totalFee;
+            this.selectedCarrierFee = subtotal >= 15000000 ? 0 : (rates[0].totalFee ?? rates[0].fee ?? 35000);
           }
           carrierOptionsEl.innerHTML = rates.map((r, idx) => {
-            const feeDisplay = subtotal >= 15000000 ? 'Miễn phí (Đơn > 15Tr)' : this.formatMoney(r.totalFee || r.fee || 35000);
-            const effFee = subtotal >= 15000000 ? 0 : (r.totalFee || r.fee || 35000);
+            const rawFee = r.totalFee !== undefined ? r.totalFee : (r.fee !== undefined ? r.fee : 35000);
+            const feeDisplay = subtotal >= 15000000 ? 'Miễn phí (Đơn > 15Tr)' : this.formatMoney(rawFee);
+            const effFee = subtotal >= 15000000 ? 0 : rawFee;
             const svc = r.serviceType || r.serviceName || 'Chuyển phát nhanh';
             const eta = r.estimatedDelivery || r.estimatedTime || '1 - 2 ngày';
             return `
-              <label style="display: flex; justify-content: space-between; align-items: center; background: #ffffff; padding: 7px 10px; border-radius: 6px; cursor: pointer; border: 1px solid #e2e8f0;">
+              <label style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-card); padding: 7px 10px; border-radius: 6px; cursor: pointer; border: 1px solid var(--border-color);">
                 <div>
                   <input type="radio" name="carrierRateRadio" ${idx === 0 ? 'checked' : ''} onchange="app.selectCarrierFee(${effFee})">
-                  <strong style="color: #0f172a;">${r.carrierName}</strong> - <span style="color: #475569;">${svc} (${eta})</span>
+                  <strong style="color: var(--text-main);">${r.carrierName}</strong> - <span style="color: var(--text-muted);">${svc} (${eta})</span>
                 </div>
                 <strong style="color: #059669;">${feeDisplay}</strong>
               </label>
             `;
           }).join('');
-          shippingFee = subtotal >= 15000000 ? 0 : rates[0].totalFee;
+          shippingFee = subtotal >= 15000000 ? 0 : (rates[0].totalFee ?? rates[0].fee ?? 35000);
         }
       } catch (e) {
         shippingFee = subtotal >= 15000000 ? 0 : (city === 'TP. Hồ Chí Minh' ? 25000 : 45000);
@@ -827,9 +924,19 @@ const app = {
 
     let discount = 0;
     if (this.appliedVoucher) {
-      discount = (subtotal * this.appliedVoucher.discountPercent) / 100;
-      if (discount > this.appliedVoucher.maxDiscountAmount) {
-        discount = this.appliedVoucher.maxDiscountAmount;
+      const minReq = Number(this.appliedVoucher.minOrderAmount || 0);
+      if (subtotal < minReq) {
+        const msgEl = document.getElementById('voucherMessage');
+        if (msgEl) {
+          msgEl.style.color = '#ef4444';
+          msgEl.textContent = `Đã gỡ mã ${this.appliedVoucher.code} vì giá trị đơn hàng hiện nhỏ hơn mức tối thiểu ${this.formatMoney(minReq)}.`;
+        }
+        this.appliedVoucher = null;
+      } else {
+        discount = Math.round((subtotal * this.appliedVoucher.discountPercent) / 100);
+        if (discount > this.appliedVoucher.maxDiscountAmount) {
+          discount = this.appliedVoucher.maxDiscountAmount;
+        }
       }
     }
 
@@ -841,7 +948,7 @@ const app = {
     const subtotal = this.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
     let discount = 0;
     if (this.appliedVoucher) {
-      discount = (subtotal * this.appliedVoucher.discountPercent) / 100;
+      discount = Math.round((subtotal * this.appliedVoucher.discountPercent) / 100);
       if (discount > this.appliedVoucher.maxDiscountAmount) {
         discount = this.appliedVoucher.maxDiscountAmount;
       }
@@ -859,32 +966,46 @@ const app = {
   },
 
   async applyCheckoutVoucher() {
-    const code = document.getElementById('checkoutVoucherInput').value;
+    const code = (document.getElementById('checkoutVoucherInput')?.value || '').trim().toUpperCase();
     const subtotal = this.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
     const msgEl = document.getElementById('voucherMessage');
+
+    if (!code) {
+      if (msgEl) { msgEl.style.color = '#ef4444'; msgEl.textContent = 'Vui lòng nhập hoặc chọn mã giảm giá!'; }
+      return;
+    }
 
     try {
       const res = await fetch('/api/promotions/apply', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: code, subtotal: subtotal })
+        body: JSON.stringify({ code: code, subtotal: subtotal, orderTotal: subtotal })
       });
       const data = await res.json();
       if (data.valid) {
         this.appliedVoucher = {
-          code: data.voucherCode,
-          discountAmount: data.discountAmount,
-          discountPercent: 10,
-          maxDiscountAmount: data.discountAmount
+          code: data.voucherCode || data.code || code,
+          discountAmount: data.discountAmount || 0,
+          discountPercent: data.discountPercent || 10,
+          maxDiscountAmount: data.maxDiscountAmount || data.discountAmount || 0,
+          minOrderAmount: data.minOrderAmount || 0
         };
-        msgEl.style.color = '#10b981';
-        msgEl.textContent = data.message;
+        if (msgEl) {
+          msgEl.style.color = '#10b981';
+          msgEl.textContent = data.message;
+        }
+        this.showToast(data.message, 'success');
         this.recalculateCartShipping();
+        this.renderCheckoutQuickVouchers();
       } else {
         this.appliedVoucher = null;
-        msgEl.style.color = '#ef4444';
-        msgEl.textContent = data.message;
+        if (msgEl) {
+          msgEl.style.color = '#ef4444';
+          msgEl.textContent = data.message;
+        }
+        this.showToast(data.message, 'warning');
         this.recalculateCartShipping();
+        this.renderCheckoutQuickVouchers();
       }
     } catch (e) {
       console.error(e);
@@ -1100,11 +1221,15 @@ const app = {
 
   async adminUpdateRepairStatus(ticketId, status) {
     try {
-      await fetch(`/api/repair/tickets/${ticketId}/status`, {
+      const res = await fetch(`/api/repair/tickets/${ticketId}/status`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: this.getAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ status, statusMessage: 'Cập nhật tiến độ kỹ thuật từ Bảng điều khiển Quản trị viên.' })
       });
+      if (!res.ok) {
+        this.showToast('Không thể cập nhật phiếu sửa chữa!', 'error');
+        return;
+      }
       this.showToast(`Đã cập nhật tiến độ phiếu sửa chữa ${ticketId} -> ${status}`);
       this.loadAdminDashboard();
     } catch (e) {

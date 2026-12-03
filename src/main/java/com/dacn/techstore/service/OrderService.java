@@ -3,6 +3,7 @@ package com.dacn.techstore.service;
 import com.dacn.techstore.model.CartItem;
 import com.dacn.techstore.model.Order;
 import com.dacn.techstore.model.Product;
+import com.dacn.techstore.model.StockMovement;
 import com.dacn.techstore.repository.DataStore;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -54,6 +55,7 @@ public class OrderService {
 
             Product p = dataStore.getProducts().get(item.getProductId());
             if (p != null) {
+                int oldTotal = p.getTotalStock();
                 int needed = item.getQuantity();
                 Map<String, Integer> whStock = p.getWarehouseStock();
                 int availInPrimary = whStock.getOrDefault(primaryWh, 0);
@@ -71,6 +73,15 @@ public class OrderService {
                 }
                 int newTotal = whStock.values().stream().mapToInt(Integer::intValue).sum();
                 p.setTotalStock(newTotal);
+                p.setVersion(p.getVersion() + 1);
+                String nowShort = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"));
+                dataStore.getStockMovements().add(0, new StockMovement(
+                        "STK-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(),
+                        p.getId(), p.getCode(), p.getName(), primaryWh,
+                        "ORDER_DEDUCT", oldTotal, newTotal - oldTotal, newTotal,
+                        code, "Trừ tồn kho tự động theo đơn hàng #" + code,
+                        req.getCustomerName() != null ? req.getCustomerName() : "customer", nowShort
+                ));
             }
         }
         req.setSubtotal(subtotal);
@@ -170,13 +181,51 @@ public class OrderService {
 
     private void restoreOrderStock(Order o) {
         String whCode = (o.getPickupWarehouseId() != null && !o.getPickupWarehouseId().isEmpty()) ? o.getPickupWarehouseId() : "WH-HCM";
+        String nowShort = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"));
         for (CartItem item : o.getItems()) {
             Product p = dataStore.getProducts().get(item.getProductId());
             if (p != null) {
                 Map<String, Integer> whStock = p.getWarehouseStock();
-                whStock.put(whCode, whStock.getOrDefault(whCode, 0) + item.getQuantity());
+                int beforeWh = whStock.getOrDefault(whCode, 0);
+                whStock.put(whCode, beforeWh + item.getQuantity());
                 p.setTotalStock(whStock.values().stream().mapToInt(Integer::intValue).sum());
+                p.setVersion(p.getVersion() + 1);
+                dataStore.getStockMovements().add(0, new StockMovement(
+                        "STK-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(),
+                        p.getId(), p.getCode(), p.getName(), whCode,
+                        "ORDER_RESTORE", beforeWh, item.getQuantity(), beforeWh + item.getQuantity(),
+                        o.getOrderCode(), "Hoàn trả tồn kho do hủy đơn #" + o.getOrderCode(),
+                        "system", nowShort
+                ));
             }
         }
+    }
+
+    public String exportOrdersCsv() {
+        StringBuilder sb = new StringBuilder("\uFEFF");
+        sb.append("OrderCode,CreatedAt,CustomerName,CustomerPhone,ShippingMethod,Warehouse,Subtotal,ShippingFee,DiscountAmount,TotalAmount,VoucherCode,PaymentMethod,PaymentStatus,OrderStatus\n");
+        for (Order o : getAllOrders()) {
+            sb.append(csvEsc(o.getOrderCode())).append(",")
+              .append(csvEsc(o.getCreatedAt())).append(",")
+              .append(csvEsc(o.getCustomerName())).append(",")
+              .append(csvEsc(o.getCustomerPhone())).append(",")
+              .append(csvEsc(o.getShippingMethod())).append(",")
+              .append(csvEsc(o.getPickupWarehouseName())).append(",")
+              .append(Math.round(o.getSubtotal())).append(",")
+              .append(Math.round(o.getShippingFee())).append(",")
+              .append(Math.round(o.getDiscountAmount())).append(",")
+              .append(Math.round(o.getTotalAmount())).append(",")
+              .append(csvEsc(o.getVoucherCode())).append(",")
+              .append(csvEsc(o.getPaymentMethod())).append(",")
+              .append(csvEsc(o.getPaymentStatus())).append(",")
+              .append(csvEsc(o.getOrderStatus())).append("\n");
+        }
+        return sb.toString();
+    }
+
+    private String csvEsc(Object v) {
+        if (v == null) return "";
+        String s = String.valueOf(v).replace("\r", " ").replace("\n", " ");
+        return (s.contains(",") || s.contains("\"") || s.contains(";")) ? "\"" + s.replace("\"", "\"\"") + "\"" : s;
     }
 }

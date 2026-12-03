@@ -45,12 +45,16 @@ const adminErp = {
     if (this.activeTab === 'import-export') {
       this.setupDropzone();
       this.loadCategoriesAndSyncDropdowns();
+      this.renderErpProductsTable();
     } else if (this.activeTab === 'inventory') {
       this.loadCategoriesAndSyncDropdowns();
       this.loadInventory();
       this.loadStockMovements();
     } else if (this.activeTab === 'database') {
       this.loadDatabaseSchema();
+    } else if (this.activeTab === 'promotions-users') {
+      this.loadPromotionsAdmin();
+      this.loadUsersAdmin();
     }
   },
 
@@ -923,6 +927,400 @@ const adminErp = {
         </div>
       </div>
     `;
+  },
+
+  // ==================== 5. ORDERS REVENUE EXPORT ====================
+
+  async exportOrdersReport(format = 'xlsx') {
+    try {
+      if (format === 'csv') {
+        const r = await fetch('/api/orders/export', { headers: app.getAuthHeaders() });
+        if (!r.ok) { const e = await r.json().catch(() => ({})); app.showToast(e.message || 'Không có quyền xuất báo cáo!', 'error'); return; }
+        this.saveBlob(await r.blob(), 'techstore_bao_cao_don_hang_doanh_thu.csv');
+        app.showToast('Đã xuất sổ đơn hàng & doanh thu (.CSV UTF-8)!', 'success');
+        return;
+      }
+      const res = await fetch('/api/orders');
+      const orders = await res.json();
+      const rows = (orders || []).map(o => ({
+        OrderCode: o.orderCode, CreatedAt: o.createdAt, CustomerName: o.customerName, CustomerPhone: o.customerPhone,
+        ShippingMethod: o.shippingMethod, Warehouse: o.pickupWarehouseName,
+        SubtotalVND: Math.round(o.subtotal || 0), ShippingFeeVND: Math.round(o.shippingFee || 0),
+        DiscountVND: Math.round(o.discountAmount || 0), TotalAmountVND: Math.round(o.totalAmount || 0),
+        VoucherCode: o.voucherCode || '', PaymentMethod: o.paymentMethod, PaymentStatus: o.paymentStatus, OrderStatus: o.orderStatus
+      }));
+      this.triggerDownloadRows(rows, 'techstore_bao_cao_don_hang_doanh_thu', format);
+      app.showToast(`Đã xuất Báo cáo Doanh Thu & Đơn Hàng (${rows.length} đơn, .${format})!`, 'success');
+    } catch (e) {
+      app.showToast('Lỗi xuất báo cáo doanh thu: ' + e.message, 'error');
+    }
+  },
+
+  // ==================== 6. ERP PRODUCT QUICK EDIT / CLEARANCE / DELETE ====================
+
+  async renderErpProductsTable() {
+    const wrap = document.getElementById('adminErpProductsTableWrap');
+    if (!wrap) return;
+    try {
+      const res = await fetch('/api/products');
+      const list = await res.json();
+      this.erpProductsCache = Array.isArray(list) ? list : [];
+      const q = (document.getElementById('erpProdSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = q
+        ? this.erpProductsCache.filter(p => (p.code || '').toLowerCase().includes(q) || (p.name || '').toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q))
+        : this.erpProductsCache;
+      if (!filtered.length) {
+        wrap.innerHTML = '<div style="padding:12px;color:var(--text-muted);">Không tìm thấy sản phẩm khớp bộ lọc.</div>';
+        return;
+      }
+      wrap.innerHTML = `
+        <table class="erp-table" style="font-size:0.78rem;">
+          <thead>
+            <tr>
+              <th>Mã SKU</th>
+              <th>Tên Mặt Hàng</th>
+              <th>Danh Mục</th>
+              <th style="text-align:right;">Giá Bán</th>
+              <th style="text-align:center;">Tổng Tồn</th>
+              <th style="text-align:center;">Thanh Lý</th>
+              <th style="text-align:center;">Thao Tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filtered.slice(0, 40).map(p => {
+              const isClr = Boolean(p.isClearance || p.clearance);
+              return `
+                <tr>
+                  <td><code style="color:#0284c7;font-weight:700;">${this.esc(p.code)}</code></td>
+                  <td style="max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${this.esc(p.name)}"><strong>${this.esc(p.name)}</strong></td>
+                  <td><span class="erp-code-badge">${this.esc(p.category)}</span></td>
+                  <td style="text-align:right;font-weight:700;color:#059669;">${app.formatMoney(p.price)}</td>
+                  <td style="text-align:center;"><strong>${p.totalStock || 0}</strong></td>
+                  <td style="text-align:center;">
+                    <button type="button" class="btn btn-outline btn-sm" style="padding:2px 7px;font-size:0.7rem;${isClr ? 'background:#fffbeb;border-color:#f59e0b;color:#b45309;' : ''}" onclick="adminErp.toggleProductClearance('${this.esc(p.id)}')" title="Bật/tắt chế độ Hàng giảm giá thanh lý">
+                      ${isClr ? 'Đang xả kho' : 'Bình thường'}
+                    </button>
+                  </td>
+                  <td style="text-align:center;white-space:nowrap;">
+                    <button type="button" class="btn btn-outline btn-sm" style="padding:2px 7px;font-size:0.72rem;" onclick="adminErp.prefillProductForEdit('${this.esc(p.id)}')" title="Nạp lên biểu mẫu sửa">
+                      <i class="fa-solid fa-pen"></i>
+                    </button>
+                    <button type="button" class="btn btn-outline btn-sm" style="padding:2px 7px;font-size:0.72rem;color:#dc2626;border-color:#fecaca;" onclick="adminErp.deleteProductErp('${this.esc(p.id)}')" title="Xóa mặt hàng">
+                      <i class="fa-solid fa-trash"></i>
+                    </button>
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+    } catch (e) {}
+  },
+
+  prefillProductForEdit(pid) {
+    const p = (this.erpProductsCache || []).find(x => x.id === pid);
+    if (!p) return;
+    const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    setV('adminProdCode', p.code || '');
+    setV('adminProdName', p.name || '');
+    setV('adminProdCat', p.category || 'LAPTOP');
+    setV('adminProdBrand', p.brand || 'TECHSTORE');
+    setV('adminProdPrice', Math.round(p.price || 0));
+    setV('adminProdStock', p.totalStock || 0);
+    app.showToast(`Đã nạp mặt hàng [${p.code}] lên biểu mẫu để cập nhật giá/tồn kho!`, 'info');
+  },
+
+  async toggleProductClearance(pid) {
+    const p = (this.erpProductsCache || []).find(x => x.id === pid);
+    if (!p) return;
+    const nextClr = !(p.isClearance || p.clearance);
+    const payload = Object.assign({}, p, {
+      clearance: nextClr,
+      isClearance: nextClr,
+      clearanceCondition: nextClr ? 'Hàng xả kho chính hãng Like New 99%' : null,
+      clearanceWarrantyMonths: nextClr ? 12 : 36
+    });
+    try {
+      await fetch('/api/products', {
+        method: 'POST',
+        headers: app.getAuthHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify(payload)
+      });
+      app.showToast(`Đã ${nextClr ? 'chuyển sang Hàng Thanh Lý' : 'gỡ nhãn Thanh Lý'} cho [${p.code}]!`, 'success');
+      await Promise.all([this.renderErpProductsTable(), app.loadHomeProducts()]);
+    } catch (e) {}
+  },
+
+  async deleteProductErp(pid) {
+    try {
+      const res = await fetch('/api/products/' + encodeURIComponent(pid), {
+        method: 'DELETE',
+        headers: app.getAuthHeaders()
+      });
+      const data = await res.json();
+      if (!res.ok || data.success === false) {
+        app.showToast(data.message || 'Không thể xóa sản phẩm!', 'error');
+        return;
+      }
+      app.showToast(data.message || 'Đã xóa mặt hàng khỏi hệ thống!', 'success');
+      await Promise.all([this.renderErpProductsTable(), this.loadCategoriesAndSyncDropdowns(), app.loadHomeProducts()]);
+    } catch (e) {}
+  },
+
+  // ==================== 7. SMART AUTO-PO REORDER ASSISTANT ====================
+
+  async loadReorderSuggestions() {
+    const box = document.getElementById('autoPoPanelBox');
+    if (!box) return;
+    box.style.display = 'block';
+    box.innerHTML = '<div style="padding:10px;color:var(--text-muted);"><i class="fa-solid fa-spinner fa-spin"></i> Đang quét tồn kho 5 miền để tính Phiếu Đề Xuất Nhập Hàng (Auto-PO)...</div>';
+    try {
+      const res = await fetch('/api/inventory/reorder-suggestions', { headers: app.getAuthHeaders() });
+      const data = await res.json();
+      this.autoPoCache = data;
+      const list = data.suggestions || [];
+      if (!list.length) {
+        box.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="color:#059669;"><i class="fa-solid fa-circle-check"></i> Tuyệt vời! Toàn bộ mặt hàng trên 5 kho đều đang đạt định mức tồn an toàn.</strong>
+            <button class="btn btn-outline btn-sm" onclick="document.getElementById('autoPoPanelBox').style.display='none'">Đóng</button>
+          </div>`;
+        return;
+      }
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+          <div>
+            <strong style="color:#b45309;font-size:0.94rem;"><i class="fa-solid fa-wand-magic-sparkles"></i> Phiếu Đề Xuất Nhập Hàng Tự Động [${this.esc(data.poCode)}]</strong>
+            <div style="font-size:0.78rem;color:var(--text-main);margin-top:2px;">
+              Phát hiện <strong>${data.totalSkusNeedingRestock} SKU</strong> sắp hết / mất cân bằng kho · Đề xuất nhập <strong>${data.totalSuggestedUnits} chiếc</strong> · Vốn dự kiến: <strong style="color:#0284c7;">${app.formatMoney(data.estimatedProcurementCostVnd)}</strong>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="adminErp.exportAutoPoExcel()"><i class="fa-solid fa-file-excel text-accent"></i> Xuất Excel Phiếu PO</button>
+            <button class="btn btn-primary btn-sm" onclick="adminErp.approveAutoRestock()"><i class="fa-solid fa-check-double"></i> Duyệt Nhập Kho 1-Click</button>
+            <button class="btn btn-outline btn-sm" onclick="document.getElementById('autoPoPanelBox').style.display='none'">Đóng</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;max-height:220px;">
+          <table class="erp-table" style="font-size:0.76rem;">
+            <thead>
+              <tr>
+                <th>Mã SKU & Sản Phẩm</th>
+                <th style="text-align:center;">Tồn Hiện Tại</th>
+                <th style="text-align:center;">Ngưỡng</th>
+                <th style="text-align:center;">Đề Xuất Nhập</th>
+                <th>Phân Bổ 5 Kho Dự Kiến</th>
+                <th style="text-align:right;">Chi Phí Dự Kiến</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list.slice(0, 15).map(s => {
+                const d = s.suggestedDistribution || {};
+                return `
+                  <tr>
+                    <td><strong>${this.esc(s.productCode)}</strong> — ${this.esc(s.productName)}</td>
+                    <td style="text-align:center;color:#dc2626;font-weight:700;">${s.currentStock}</td>
+                    <td style="text-align:center;">${s.reorderThreshold}</td>
+                    <td style="text-align:center;"><strong style="color:#059669;">+${s.suggestedAddQty}</strong></td>
+                    <td style="font-size:0.72rem;color:var(--text-muted);">HN:+${d['WH-HN']||0} · HP:+${d['WH-HP']||0} · ĐN:+${d['WH-DN']||0} · HCM:+${d['WH-HCM']||0} · CT:+${d['WH-CT']||0}</td>
+                    <td style="text-align:right;font-weight:600;">${app.formatMoney(s.estimatedLineCost)}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    } catch (e) {
+      box.innerHTML = `<div style="color:#dc2626;">Lỗi tính đề xuất nhập hàng: ${this.esc(e.message)}</div>`;
+    }
+  },
+
+  exportAutoPoExcel() {
+    if (!this.autoPoCache || !this.autoPoCache.suggestions?.length) return;
+    const rows = this.autoPoCache.suggestions.map(s => ({
+      POCode: this.autoPoCache.poCode, ProductCode: s.productCode, ProductName: s.productName,
+      CurrentStock: s.currentStock, ReorderThreshold: s.reorderThreshold, SuggestedAddQty: s.suggestedAddQty,
+      'Add_WH-HN': s.suggestedDistribution['WH-HN'] || 0, 'Add_WH-HP': s.suggestedDistribution['WH-HP'] || 0,
+      'Add_WH-DN': s.suggestedDistribution['WH-DN'] || 0, 'Add_WH-HCM': s.suggestedDistribution['WH-HCM'] || 0,
+      'Add_WH-CT': s.suggestedDistribution['WH-CT'] || 0, EstimatedCostVND: Math.round(s.estimatedLineCost || 0)
+    }));
+    this.triggerDownloadRows(rows, 'phieu_de_xuat_nhap_hang_' + this.autoPoCache.poCode, 'xlsx');
+    app.showToast('Đã xuất file Excel Phiếu Đề Xuất Nhập Hàng!', 'success');
+  },
+
+  async approveAutoRestock() {
+    try {
+      const performedBy = (app.currentUser && app.currentUser.username) ? app.currentUser.username : 'admin';
+      const res = await fetch('/api/inventory/auto-restock', {
+        method: 'POST',
+        headers: app.getAuthHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ performedBy })
+      });
+      const data = await res.json();
+      app.showToast(data.message || 'Đã duyệt nhập kho tự động!', 'success');
+      const box = document.getElementById('autoPoPanelBox');
+      if (box) box.style.display = 'none';
+      await Promise.all([this.loadInventory(), this.loadStockMovements(), this.loadDatabaseSchema(), app.loadHomeProducts()]);
+    } catch (e) {
+      app.showToast('Lỗi duyệt phiếu nhập tự động: ' + e.message, 'error');
+    }
+  },
+
+  // ==================== 8. VOUCHER CRUD & USER RBAC MANAGEMENT ====================
+
+  async loadPromotionsAdmin() {
+    const wrap = document.getElementById('adminPromotionsTableWrap');
+    if (!wrap) return;
+    try {
+      const res = await fetch('/api/promotions?includeInactive=true');
+      const list = await res.json();
+      this.promotionsCache = Array.isArray(list) ? list : [];
+      wrap.innerHTML = `
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>Mã Voucher</th>
+              <th>Tên Chương Trình</th>
+              <th style="text-align:center;">Mức Giảm</th>
+              <th style="text-align:right;">Giảm Tối Đa</th>
+              <th style="text-align:right;">Đơn Tối Thiểu</th>
+              <th style="text-align:center;">Hạn Dùng</th>
+              <th style="text-align:center;">Trạng Thái</th>
+              <th style="text-align:center;">Thao Tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${this.promotionsCache.map(p => {
+              const minReq = p.minOrderAmount !== undefined ? p.minOrderAmount : (p.minOrderValue || 0);
+              return `
+                <tr>
+                  <td><span class="erp-code-badge">${this.esc(p.code)}</span></td>
+                  <td><strong>${this.esc(p.title)}</strong></td>
+                  <td style="text-align:center;"><strong style="color:#dc2626;">-${p.discountPercent}%</strong></td>
+                  <td style="text-align:right;font-weight:600;color:#0284c7;">${app.formatMoney(p.maxDiscountAmount)}</td>
+                  <td style="text-align:right;">${app.formatMoney(minReq)}</td>
+                  <td style="text-align:center;">${this.esc(p.validUntil)}</td>
+                  <td style="text-align:center;">
+                    <span class="stock-pill ${p.active !== false ? 'stock-ok' : 'stock-out'}">${p.active !== false ? 'Đang chạy' : 'Tạm ngưng'}</span>
+                  </td>
+                  <td style="text-align:center;white-space:nowrap;">
+                    <button class="btn btn-outline btn-sm" style="padding:3px 8px;font-size:0.72rem;" onclick="adminErp.togglePromotionActive('${this.esc(p.code)}')" title="Bật/tắt mã giảm giá">
+                      <i class="fa-solid fa-power-off"></i>
+                    </button>
+                    <button class="btn btn-outline btn-sm" style="padding:3px 8px;font-size:0.72rem;color:#dc2626;border-color:#fecaca;" onclick="adminErp.deletePromotion('${this.esc(p.code)}')" title="Xóa mã giảm giá">
+                      <i class="fa-solid fa-trash"></i>
+                    </button>
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+    } catch (e) {}
+  },
+
+  async savePromotion() {
+    const code = (document.getElementById('promoCodeInput')?.value || '').trim().toUpperCase();
+    const title = (document.getElementById('promoTitleInput')?.value || '').trim();
+    const discountPercent = parseInt(document.getElementById('promoPercentInput')?.value || '10', 10);
+    const maxDiscountAmount = parseFloat(document.getElementById('promoMaxDiscInput')?.value || '500000');
+    const minOrderAmount = parseFloat(document.getElementById('promoMinOrderInput')?.value || '0');
+    const validUntil = (document.getElementById('promoValidUntilInput')?.value || '31/12/2026').trim();
+    if (!code) { app.showToast('Vui lòng nhập Mã Voucher!', 'warning'); return; }
+    try {
+      const res = await fetch('/api/promotions', {
+        method: 'POST',
+        headers: app.getAuthHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ code, title: title || `Ưu đãi ${code}`, discountPercent, maxDiscountAmount, minOrderAmount, validUntil, active: true })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) { app.showToast(data.message || 'Lỗi tạo voucher!', 'error'); return; }
+      app.showToast(data.message, 'success');
+      document.getElementById('promoCodeInput').value = '';
+      document.getElementById('promoTitleInput').value = '';
+      this.loadPromotionsAdmin();
+    } catch (e) {}
+  },
+
+  async togglePromotionActive(code) {
+    const p = (this.promotionsCache || []).find(x => x.code === code);
+    if (!p) return;
+    const updated = Object.assign({}, p, { active: p.active === false });
+    await fetch('/api/promotions', {
+      method: 'POST',
+      headers: app.getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(updated)
+    });
+    app.showToast(`Đã ${updated.active ? 'kích hoạt' : 'tạm ngưng'} mã [${code}]!`, 'info');
+    this.loadPromotionsAdmin();
+  },
+
+  async deletePromotion(code) {
+    const res = await fetch('/api/promotions/' + encodeURIComponent(code), {
+      method: 'DELETE',
+      headers: app.getAuthHeaders()
+    });
+    const data = await res.json();
+    app.showToast(data.message || 'Đã xóa voucher!', res.ok ? 'success' : 'error');
+    this.loadPromotionsAdmin();
+  },
+
+  async loadUsersAdmin() {
+    const wrap = document.getElementById('adminUsersTableWrap');
+    if (!wrap) return;
+    try {
+      const res = await fetch('/api/admin/users', { headers: app.getAuthHeaders() });
+      if (!res.ok) return;
+      const users = await res.json();
+      const isSuperAdmin = app.currentUser && app.currentUser.role === 'ROLE_ADMIN';
+      wrap.innerHTML = `
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>Mã User (PK)</th>
+              <th>Tài Khoản</th>
+              <th>Họ & Tên</th>
+              <th>Email / SĐT</th>
+              <th>Vai Trò RBAC (FK → dbo.Roles)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${users.map(u => `
+              <tr>
+                <td><code>${this.esc(u.id)}</code></td>
+                <td><strong>${this.esc(u.username)}</strong></td>
+                <td>${this.esc(u.fullName)}</td>
+                <td style="font-size:0.78rem;color:var(--text-muted);">${this.esc(u.email)}<br>${this.esc(u.phone || '')}</td>
+                <td>
+                  <select class="role-select" style="font-size:0.78rem;padding:4px 8px;" ${!isSuperAdmin ? 'disabled title="Chỉ ROLE_ADMIN được đổi quyền"' : ''} onchange="adminErp.updateUserRole('${this.esc(u.id)}', this.value)">
+                    <option value="ROLE_CUSTOMER" ${u.role === 'ROLE_CUSTOMER' ? 'selected' : ''}>ROLE_CUSTOMER (Khách hàng)</option>
+                    <option value="ROLE_WAREHOUSE_MANAGER" ${u.role === 'ROLE_WAREHOUSE_MANAGER' ? 'selected' : ''}>ROLE_WAREHOUSE_MANAGER (Quản lý Kho)</option>
+                    <option value="ROLE_LOGISTICS" ${u.role === 'ROLE_LOGISTICS' ? 'selected' : ''}>ROLE_LOGISTICS (Điều phối IoT)</option>
+                    <option value="ROLE_ADMIN" ${u.role === 'ROLE_ADMIN' ? 'selected' : ''}>ROLE_ADMIN (Quản trị ERP)</option>
+                  </select>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    } catch (e) {}
+  },
+
+  async updateUserRole(userId, newRole) {
+    try {
+      const res = await fetch(`/api/admin/users/${encodeURIComponent(userId)}/role`, {
+        method: 'PUT',
+        headers: app.getAuthHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ role: newRole })
+      });
+      const data = await res.json();
+      app.showToast(data.message || 'Đã cập nhật quyền RBAC!', res.ok ? 'success' : 'error');
+      this.loadUsersAdmin();
+    } catch (e) {}
   },
 
   esc(val) {

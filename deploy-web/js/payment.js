@@ -51,8 +51,14 @@ const payment = {
       } else {
         // COD or Bank Transfer
         app.cart = [];
+        app.appliedVoucher = null;
+        const vInp = document.getElementById('checkoutVoucherInput');
+        const vMsg = document.getElementById('voucherMessage');
+        if (vInp) vInp.value = '';
+        if (vMsg) vMsg.textContent = '';
         app.saveCartToStorage();
         app.renderCart();
+        app.loadHomeProducts();
         this.showSuccessOrderModal(order);
       }
     } catch (e) {
@@ -204,10 +210,16 @@ const payment = {
       const data = await res.json();
       app.closeModal('paymentGatewayModal');
 
-      // Clear cart
+      // Clear cart & voucher & refresh stock cache
       app.cart = [];
+      app.appliedVoucher = null;
+      const vInp = document.getElementById('checkoutVoucherInput');
+      const vMsg = document.getElementById('voucherMessage');
+      if (vInp) vInp.value = '';
+      if (vMsg) vMsg.textContent = '';
       app.saveCartToStorage();
       app.renderCart();
+      app.loadHomeProducts();
 
       // Show order confirmation
       const ordRes = await fetch('/api/orders/' + orderCode);

@@ -1710,3 +1710,32 @@ html[data-theme="dark"] .btn-outline:hover {
 @media (max-width: 768px) {
   .erp-panel-grid { grid-template-columns: 1fr; }
 }
+
+
+/* Dark mode contrast fixes for inline light text & legacy cards */
+[data-theme="dark"] .builder-sidebar,
+[data-theme="dark"] .builder-rack,
+[data-theme="dark"] .modal-window,
+[data-theme="dark"] .erp-card,
+[data-theme="dark"] .wattage-meter-box {
+  color: var(--text-main);
+}
+[data-theme="dark"] .view-section h2,
+[data-theme="dark"] .view-section h3,
+[data-theme="dark"] .view-section h4,
+[data-theme="dark"] .modal-window h2,
+[data-theme="dark"] .modal-window h3,
+[data-theme="dark"] .modal-window h4,
+[data-theme="dark"] .comp-name-specs h4 {
+  color: var(--text-main) !important;
+}
+[data-theme="dark"] .compare-table th {
+  background: var(--bg-subtle);
+  color: #38bdf8;
+}
+[data-theme="dark"] .compare-slot-pill {
+  background: var(--bg-subtle);
+}
+[data-theme="dark"] .compare-slot-pill span {
+  color: var(--text-main);
+}

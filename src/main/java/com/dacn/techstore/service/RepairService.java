@@ -41,7 +41,7 @@ public class RepairService {
                 "PKG-03", "Cài Đặt Windows 11 Bản Quyền & Phần Mềm Thiết Kế / Văn Phòng", "PHAN_MEM",
                 150000, "30 - 45 Phút", "1 Tháng",
                 "Cài win sạch (Clean Install), kích hoạt bản quyền kỹ thuật số, cài full driver chính hãng và Office, PDF, Chrome, Unikey...",
-                "fa-windows"
+                "fa-laptop-code"
         ));
 
         packageCatalog.put("PKG-04", new RepairBookingDTO.RepairPackageInfo(
@@ -181,5 +181,19 @@ public class RepairService {
         List<RepairTicket> list = new ArrayList<>(tickets.values());
         list.sort((a, b) -> b.getCreatedAt().compareTo(a.getCreatedAt()));
         return list;
+    }
+
+    public RepairTicket updateTicketStatus(String id, String status, String statusMessage) {
+        if (id == null) return null;
+        RepairTicket tk = tickets.get(id.trim().toUpperCase(Locale.ROOT));
+        if (tk == null) tk = tickets.get(id.trim());
+        if (tk == null) return null;
+        if (status != null && !status.trim().isEmpty()) {
+            tk.setStatus(status.trim().toUpperCase(Locale.ROOT));
+        }
+        if (statusMessage != null && !statusMessage.trim().isEmpty()) {
+            tk.setStatusMessage(statusMessage.trim());
+        }
+        return tk;
     }
 }

@@ -174,6 +174,24 @@ public class CategoryInventoryController {
         return ResponseEntity.ok(service.getStockMovements(Math.max(1, Math.min(200, limit))));
     }
 
+    @GetMapping("/api/inventory/reorder-suggestions")
+    public ResponseEntity<?> getReorderSuggestions(
+            @RequestHeader(value = "X-User-Role", required = false) String role) {
+        if (!isAuthorized(role)) return forbidden();
+        return ResponseEntity.ok(service.getReorderSuggestions());
+    }
+
+    @PostMapping("/api/inventory/auto-restock")
+    @SuppressWarnings("unchecked")
+    public ResponseEntity<?> executeAutoRestock(
+            @RequestBody(required = false) Map<String, Object> body,
+            @RequestHeader(value = "X-User-Role", required = false) String role) {
+        if (!isAuthorized(role)) return forbidden();
+        List<String> ids = body != null ? (List<String>) body.get("productIds") : null;
+        String actor = body != null ? (String) body.getOrDefault("performedBy", role) : role;
+        return ResponseEntity.ok(service.executeAutoRestock(ids, actor));
+    }
+
     // ==================== LIVE DUAL-DB SCHEMA REPRESENTATION ====================
 
     @GetMapping("/api/admin/database/schema")

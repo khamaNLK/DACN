@@ -178,11 +178,7 @@ const app = {
   // --- HOME VIEW ---
   async loadHome() {
     try {
-      const res = await fetch('/api/products');
-      const products = await res.json();
-      this.productsCache = products;
-      this.renderFlashSaleProducts(products);
-      this.renderHomeProducts(products);
+      await this.loadHomeProducts();
 
       // Load News Preview
       const newsRes = await fetch('/api/news');
@@ -190,6 +186,23 @@ const app = {
       this.renderHomeNews(news);
     } catch (e) {
       console.error('Error loading home data:', e);
+    }
+  },
+
+  async loadHomeProducts() {
+    try {
+      const res = await fetch('/api/products');
+      const products = await res.json();
+      this.productsCache = products;
+      this.renderFlashSaleProducts(products);
+      this.renderHomeProducts(products);
+      if (document.getElementById('view-catalog')?.classList.contains('active')) {
+        await this.loadCatalog();
+      }
+      return products;
+    } catch (e) {
+      console.error('Error loading home products:', e);
+      return this.productsCache || [];
     }
   },
 

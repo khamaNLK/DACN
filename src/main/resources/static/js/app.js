@@ -4,13 +4,7 @@
  */
 
 const app = {
-  currentUser: {
-    id: "USR-001",
-    username: "khachhang",
-    fullName: "Nguyễn Lữ Khâm",
-    email: "khamnguyen@techstore.vn",
-    role: "ROLE_CUSTOMER"
-  },
+  currentUser: null,
   cart: [],
   appliedVoucher: null,
   productsCache: [],
@@ -1416,7 +1410,7 @@ const app = {
     const body = document.getElementById('authModalBody');
     if (!body) return;
 
-    if (!this.currentUser || !this.currentUser.id) {
+    if ((!this.currentUser || !this.currentUser.id) && activeTab !== 'register') {
       activeTab = 'login';
     }
 
@@ -1540,11 +1534,11 @@ const app = {
           <div style="display: flex; flex-direction: column; gap: 10px; font-size: 0.85rem;">
             <div>
               <label style="color: var(--text-muted); font-size: 0.78rem;">Tên đăng nhập hoặc Email:</label>
-              <input type="text" id="loginUsernameInput" class="search-input" style="border-radius: 6px; padding: 8px 12px; margin-top: 4px;" placeholder="Nhập username hoặc email..." value="khachhang">
+              <input type="text" id="loginUsernameInput" class="search-input" style="border-radius: 6px; padding: 8px 12px; margin-top: 4px;" placeholder="Nhập tên đăng nhập hoặc email..." autocomplete="username">
             </div>
             <div>
               <label style="color: var(--text-muted); font-size: 0.78rem;">Mật khẩu:</label>
-              <input type="password" id="loginPasswordInput" class="search-input" style="border-radius: 6px; padding: 8px 12px; margin-top: 4px;" placeholder="Nhập mật khẩu..." value="123456">
+              <input type="password" id="loginPasswordInput" class="search-input" style="border-radius: 6px; padding: 8px 12px; margin-top: 4px;" placeholder="Nhập mật khẩu..." autocomplete="current-password" onkeypress="if(event.key==='Enter') app.loginWithCredentials()">
             </div>
             <button class="btn btn-primary" style="width: 100%; margin-top: 4px;" onclick="app.loginWithCredentials()">
               <i class="fa-solid fa-right-to-bracket"></i> Đăng Nhập Hệ Thống
@@ -1552,29 +1546,15 @@ const app = {
           </div>
         </div>
 
-        <div style="background: rgba(56, 189, 248, 0.08); border: 1px dashed rgba(56, 189, 248, 0.35); border-radius: 8px; padding: 12px; margin-bottom: 14px; font-size: 0.78rem;">
-          <div style="color: #38bdf8; font-weight: 700; margin-bottom: 6px;"><i class="fa-solid fa-user-shield"></i> Tài khoản phân quyền hệ thống (Nhấn để điền nhanh):</div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
-            <button class="btn btn-outline btn-sm" style="font-size: 0.73rem; justify-content: flex-start;" onclick="document.getElementById('loginUsernameInput').value='khachhang'; document.getElementById('loginPasswordInput').value='123456'; app.loginWithCredentials();">
-              <i class="fa-solid fa-user text-primary"></i> Khách hàng (Nguyễn Lữ Khâm)
-            </button>
-            <button class="btn btn-outline btn-sm" style="font-size: 0.73rem; justify-content: flex-start;" onclick="document.getElementById('loginUsernameInput').value='admin'; document.getElementById('loginPasswordInput').value='admin123'; app.loginWithCredentials();">
-              <i class="fa-solid fa-user-tie text-accent"></i> Quản trị viên ERP (Admin)
-            </button>
-            <button class="btn btn-outline btn-sm" style="font-size: 0.73rem; justify-content: flex-start;" onclick="document.getElementById('loginUsernameInput').value='kho_hanoi'; document.getElementById('loginPasswordInput').value='kho123'; app.loginWithCredentials();">
-              <i class="fa-solid fa-warehouse text-warning"></i> Quản lý Kho (Trần Đình Trọng)
-            </button>
-            <button class="btn btn-outline btn-sm" style="font-size: 0.73rem; justify-content: flex-start;" onclick="document.getElementById('loginUsernameInput').value='logistics_dn'; document.getElementById('loginPasswordInput').value='logistics123'; app.loginWithCredentials();">
-              <i class="fa-solid fa-truck-fast text-danger"></i> Điều phối IoT (Lê Văn Hùng)
-            </button>
-          </div>
+        <div style="text-align: center; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px;">
+          Chưa có tài khoản? <a href="javascript:void(0)" style="color: #0284c7; font-weight: 600;" onclick="app.openAuthModal('register')">Đăng ký tài khoản mới ngay</a>
         </div>
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
           <button class="btn btn-outline btn-sm" style="background: white; color: #1e293b; border-color: #cbd5e1; justify-content: center;" onclick="app.loginOAuth('Google')">
             <i class="fa-brands fa-google text-danger"></i> Đăng nhập Google
           </button>
-          <button class="btn btn-outline btn-sm" style="background: #1877f2; color: #0f172a; border-color: #1877f2; justify-content: center;" onclick="app.loginOAuth('Facebook')">
+          <button class="btn btn-outline btn-sm" style="background: #1877f2; color: #ffffff; border-color: #1877f2; justify-content: center;" onclick="app.loginOAuth('Facebook')">
             <i class="fa-brands fa-facebook"></i> Đăng nhập Facebook
           </button>
         </div>

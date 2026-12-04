@@ -54,7 +54,7 @@
         <button class="btn btn-outline btn-sm topbar-pill-btn" onclick="app.openAuthModal('orders')">
           <i class="fa-solid fa-box-open"></i> Đơn Hàng
         </button>
-        <div id="currentUserPill" class="role-badge-pill" style="cursor: pointer;" onclick="app.openAuthModal('profile')">Khách Hàng</div>
+        <div id="currentUserPill" class="role-badge-pill" style="cursor: pointer;" onclick="app.openAuthModal('login')">Khách vãng lai</div>
       </div>
     </div>
   </div>
@@ -100,7 +100,7 @@
         </a>
         <button class="btn btn-outline btn-sm" onclick="app.openAuthModal()">
           <i class="fa-solid fa-user"></i>
-          <span id="authButtonText">Tài Khoản</span>
+          <span id="authButtonText">Đăng Nhập</span>
         </button>
       </div>
     </div>
@@ -922,8 +922,8 @@
           Phân hệ quản trị Danh mục, Nhập/Xuất File Excel/CSV, Điều chỉnh Tồn kho 5 Miền và Trình duyệt CSDL Dual-DB chỉ dành cho tài khoản <strong>Admin</strong>, <strong>Quản lý Kho</strong> hoặc <strong>Điều phối Logistics</strong>.
         </p>
         <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
-          <button class="btn btn-primary btn-sm" onclick="app.switchDemoRole('ROLE_ADMIN'); app.loadAdminDashboard();"><i class="fa-solid fa-user-shield"></i> Đăng nhập nhanh Admin</button>
-          <button class="btn btn-outline btn-sm" onclick="app.switchDemoRole('ROLE_WAREHOUSE_MANAGER'); app.loadAdminDashboard();"><i class="fa-solid fa-warehouse"></i> Đăng nhập Quản Lý Kho</button>
+          <button class="btn btn-primary btn-sm" onclick="app.openAuthModal('login')"><i class="fa-solid fa-key"></i> Đăng Nhập Tài Khoản Quản Trị</button>
+          <button class="btn btn-outline btn-sm" onclick="app.navigate('home')"><i class="fa-solid fa-house"></i> Quay Về Trang Chủ</button>
         </div>
       </div>
 

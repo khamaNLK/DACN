@@ -1258,8 +1258,34 @@
       return jsonRes({ success: true, user: sanitizeU(nu), token: 'JWT-' + btoa(nu.username) });
     }
     if (path === '/api/auth/google-simulate' && method === 'POST') {
-      const u = state.users[0];
-      return jsonRes({ success: true, user: u, provider: body.provider || 'Google', token: 'OAUTH2-TOKEN-2026' });
+      const email = String(body.email || '').trim().toLowerCase();
+      const name = String(body.name || '').trim();
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return jsonRes({ success: false, message: 'Vui lòng nhập địa chỉ Email hợp lệ để đăng nhập!' }, 400);
+      }
+      let u = state.users.find(x => (x.email || '').toLowerCase() === email);
+      if (!u) {
+        let baseUser = email.split('@')[0].replace(/[^A-Za-z0-9_.-]/g, '') || 'user';
+        let uname = baseUser;
+        let idx = 1;
+        while (state.users.some(x => (x.username || '').toLowerCase() === uname.toLowerCase())) {
+          uname = baseUser + idx++;
+        }
+        u = {
+          id: 'USR-G-' + Math.random().toString(36).slice(2, 8).toUpperCase(),
+          username: uname,
+          password: 'OAUTH_LOGIN',
+          fullName: name || baseUser,
+          email,
+          phone: '0900000000',
+          address: 'TP. Hồ Chí Minh',
+          role: 'ROLE_CUSTOMER',
+          avatarUrl: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120'
+        };
+        state.users.push(u);
+        saveState(state);
+      }
+      return jsonRes({ success: true, user: sanitizeU(u), provider: body.provider || 'Google', token: 'OAUTH2-' + btoa(u.email), message: `Đăng nhập thành công vào tài khoản ${u.fullName}!` });
     }
     if (path.startsWith('/api/auth/switch-demo/') && method === 'GET') {
       const role = decodeURIComponent(path.split('/').pop());

@@ -101,20 +101,35 @@ public class AuthService {
     }
 
     public AuthDTO.AuthResponse oauthGoogleSimulate(String email, String name) {
+        String cleanEmail = email != null ? email.trim().toLowerCase() : "";
+        if (cleanEmail.isEmpty() || !EMAIL_PATTERN.matcher(cleanEmail).matches()) {
+            return new AuthDTO.AuthResponse(false, null, null, "Vui lòng nhập địa chỉ Email Google/Facebook hợp lệ để đăng nhập!");
+        }
         for (User u : dataStore.getUsers().values()) {
-            if (u.getEmail() != null && u.getEmail().equalsIgnoreCase(email)) {
+            if (u.getEmail() != null && u.getEmail().equalsIgnoreCase(cleanEmail)) {
                 String token = createJwtToken(u);
-                return new AuthDTO.AuthResponse(true, token, sanitizeUser(u), "Đăng nhập bằng tài khoản Google thành công!");
+                return new AuthDTO.AuthResponse(true, token, sanitizeUser(u), "Đăng nhập thành công vào tài khoản " + u.getFullName() + " (" + cleanEmail + ")!");
             }
         }
         String id = "USR-G-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
-        String username = email.split("@")[0];
-        User gUser = new User(id, username, "OAUTH_LOGIN", name, email, "0900000000",
+        String baseUsername = cleanEmail.split("@")[0].replaceAll("[^A-Za-z0-9_\\.\\-]", "");
+        if (baseUsername.length() < 3) baseUsername = "user_" + baseUsername;
+        String username = baseUsername;
+        int suffix = 1;
+        while (true) {
+            String candidate = username;
+            boolean taken = dataStore.getUsers().values().stream()
+                    .anyMatch(x -> x.getUsername() != null && x.getUsername().equalsIgnoreCase(candidate));
+            if (!taken) break;
+            username = baseUsername + suffix++;
+        }
+        String displayName = (name != null && !name.trim().isEmpty()) ? name.trim() : baseUsername;
+        User gUser = new User(id, username, "OAUTH_LOGIN", displayName, cleanEmail, "0900000000",
                 "TP. Hồ Chí Minh", "ROLE_CUSTOMER", "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120");
         dataStore.getUsers().put(id, gUser);
         dbPersistenceService.saveUser(gUser);
         String token = createJwtToken(gUser);
-        return new AuthDTO.AuthResponse(true, token, sanitizeUser(gUser), "Đăng nhập Google và khởi tạo tài khoản thành công!");
+        return new AuthDTO.AuthResponse(true, token, sanitizeUser(gUser), "Đăng nhập OAuth & khởi tạo tài khoản " + displayName + " thành công!");
     }
 
     public AuthDTO.AuthResponse switchRoleDemo(String roleName) {

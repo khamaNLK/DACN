@@ -1718,26 +1718,72 @@ const app = {
     }
   },
 
-  async loginOAuth(provider) {
-    this.showToast(`Đang xác thực bảo mật OAuth 2.0 qua ${provider}...`);
+  loginOAuth(provider) {
+    const body = document.getElementById('authModalBody');
+    if (!body) return;
+    const isGoogle = provider === 'Google';
+    const iconHtml = isGoogle
+      ? '<i class="fa-brands fa-google" style="color:#ea4335;font-size:1.4rem;"></i>'
+      : '<i class="fa-brands fa-facebook" style="color:#1877f2;font-size:1.4rem;"></i>';
+    body.innerHTML = `
+      <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 18px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border-color);">
+          ${iconHtml}
+          <div>
+            <h4 style="margin:0;font-size:1rem;">Đăng nhập bằng ${provider}</h4>
+            <div style="font-size:0.78rem;color:var(--text-muted);">Nhập Email ${provider} của bạn để vào đúng tài khoản cá nhân</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:0.85rem;">
+          <div>
+            <label style="color:var(--text-muted);font-size:0.78rem;">Email ${provider} của bạn (*):</label>
+            <input type="email" id="oauthEmailInput" class="search-input" style="border-radius:6px;padding:8px 12px;margin-top:4px;" placeholder="VD: tenban@gmail.com" autocomplete="email">
+          </div>
+          <div>
+            <label style="color:var(--text-muted);font-size:0.78rem;">Họ và tên hiển thị (nếu đăng nhập lần đầu):</label>
+            <input type="text" id="oauthNameInput" class="search-input" style="border-radius:6px;padding:8px 12px;margin-top:4px;" placeholder="VD: Trần Minh Tuấn" onkeypress="if(event.key==='Enter') app.submitOAuthLogin('${provider}')">
+          </div>
+          <div style="display:flex;gap:8px;margin-top:6px;">
+            <button class="btn btn-outline btn-sm" style="flex:1;justify-content:center;" onclick="app.openAuthModal('login')">
+              <i class="fa-solid fa-arrow-left"></i> Quay lại
+            </button>
+            <button class="btn btn-primary btn-sm" style="flex:2;justify-content:center;" onclick="app.submitOAuthLogin('${provider}')">
+              <i class="fa-solid fa-right-to-bracket"></i> Tiếp tục với ${provider}
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+    setTimeout(() => document.getElementById('oauthEmailInput')?.focus(), 50);
+  },
+
+  async submitOAuthLogin(provider) {
+    const email = (document.getElementById('oauthEmailInput')?.value || '').trim();
+    const name = (document.getElementById('oauthNameInput')?.value || '').trim();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      this.showToast(`Vui lòng nhập đúng địa chỉ Email ${provider} của bạn!`, 'error');
+      document.getElementById('oauthEmailInput')?.focus();
+      return;
+    }
+    this.showToast(`Đang xác thực tài khoản ${email} qua ${provider}...`);
     try {
       const res = await fetch('/api/auth/google-simulate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: 'khamnguyen@techstore.vn',
-          name: 'Nguyễn Lữ Khâm'
-        })
+        body: JSON.stringify({ email, name, provider })
       });
       const data = await res.json();
-      if (data.success && data.user) {
-        this.currentUser = data.user;
+      if (!res.ok || !data.success || !data.user) {
+        this.showToast(data.message || `Không thể đăng nhập bằng ${provider}!`, 'error');
+        return;
       }
+      this.currentUser = data.user;
       this.updateUserUI();
       this.closeModal('authModal');
-      this.showToast(`Đăng nhập xác thực ${provider} thành công!`);
+      this.showToast(data.message || `Đăng nhập ${provider} thành công: ${data.user.fullName}`);
     } catch (e) {
       console.error(e);
+      this.showToast('Lỗi kết nối máy chủ khi đăng nhập OAuth!', 'error');
     }
   },
 

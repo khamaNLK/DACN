@@ -1,6 +1,7 @@
 package com.dacn.techstore.controller;
 
 import com.dacn.techstore.model.Category;
+import com.dacn.techstore.service.DatabasePersistenceService;
 import com.dacn.techstore.service.InventoryCategoryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -10,7 +11,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 @RestController
 @CrossOrigin(origins = "*")
@@ -24,6 +29,70 @@ public class CategoryInventoryController {
 
     @Autowired
     private InventoryCategoryService service;
+
+    @Autowired
+    private DatabasePersistenceService dbPersistenceService;
+
+    private final Map<String, Map<String, String>> importedBatchHistory = new ConcurrentHashMap<>();
+
+    private String computeRowsHash(String batchType, List<Map<String, Object>> rows) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            StringBuilder sb = new StringBuilder(batchType).append("|");
+            if (rows != null) {
+                for (Map<String, Object> r : rows) {
+                    if (r == null) continue;
+                    TreeMap<String, Object> sorted = new TreeMap<>(r);
+                    for (Map.Entry<String, Object> e : sorted.entrySet()) {
+                        sb.append(e.getKey()).append("=").append(String.valueOf(e.getValue())).append(";");
+                    }
+                    sb.append("\n");
+                }
+            }
+            byte[] digest = md.digest(sb.toString().getBytes(StandardCharsets.UTF_8));
+            StringBuilder hex = new StringBuilder();
+            for (byte b : digest) hex.append(String.format("%02x", b));
+            return hex.toString();
+        } catch (Exception e) {
+            return batchType + "-" + (rows != null ? rows.hashCode() : 0);
+        }
+    }
+
+    private ResponseEntity<?> checkDuplicateImport(String batchType, String fileName, String fileHash) {
+        String cleanName = fileName != null ? fileName.trim() : "";
+        String hashKey = batchType + "::HASH::" + fileHash;
+        String nameKey = !cleanName.isEmpty() ? (batchType + "::NAME::" + cleanName.toLowerCase(Locale.ROOT)) : null;
+
+        Map<String, String> existing = importedBatchHistory.get(hashKey);
+        if (existing == null && nameKey != null) existing = importedBatchHistory.get(nameKey);
+        if (existing == null) existing = dbPersistenceService.findImportedBatch(batchType, fileHash, cleanName);
+
+        if (existing != null) {
+            String prevFile = existing.getOrDefault("fileName", cleanName);
+            String prevBatch = existing.getOrDefault("batchId", "IMP");
+            String prevTime = existing.getOrDefault("createdAt", "");
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                    "success", false,
+                    "duplicate", true,
+                    "previousBatchId", prevBatch,
+                    "message", "File [" + (cleanName.isEmpty() ? prevFile : cleanName) + "] đã được nhập trước đó (Lô " + prevBatch + (prevTime.isEmpty() ? "" : " lúc " + prevTime) + "). Mỗi file dữ liệu chỉ được phép nhập duy nhất 1 lần để tránh trùng lặp hoặc cộng dồn sai tồn kho!"
+            ));
+        }
+        return null;
+    }
+
+    private void markImportDone(String batchType, String fileName, String fileHash, Map<String, Object> result, int rowCount, String actor) {
+        if (!Boolean.TRUE.equals(result.get("success"))) return;
+        String cleanName = fileName != null ? fileName.trim() : "";
+        String batchId = String.valueOf(result.getOrDefault("batchId", "IMP-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase()));
+        String ts = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"));
+        Map<String, String> meta = Map.of("batchId", batchId, "fileName", cleanName.isEmpty() ? batchId : cleanName, "createdAt", ts);
+        importedBatchHistory.put(batchType + "::HASH::" + fileHash, meta);
+        if (!cleanName.isEmpty()) {
+            importedBatchHistory.put(batchType + "::NAME::" + cleanName.toLowerCase(Locale.ROOT), meta);
+        }
+        dbPersistenceService.recordImportBatch(batchId, batchType, cleanName.isEmpty() ? batchId : cleanName, fileHash, rowCount, actor);
+    }
 
     private boolean isAuthorized(String roleHeader) {
         return roleHeader != null && AUTHORIZED_ROLES.contains(roleHeader.trim().toUpperCase(Locale.ROOT));
@@ -69,8 +138,14 @@ public class CategoryInventoryController {
             @RequestHeader(value = "X-User-Role", required = false) String role) {
         if (!isAuthorized(role)) return forbidden();
         List<Map<String, Object>> rows = (List<Map<String, Object>>) body.get("rows");
+        String fileName = body.get("fileName") != null ? String.valueOf(body.get("fileName")) : "";
         String actor = (String) body.getOrDefault("performedBy", role);
-        return ResponseEntity.ok(service.importCategories(rows, actor));
+        String fileHash = computeRowsHash("CATEGORIES", rows);
+        ResponseEntity<?> dup = checkDuplicateImport("CATEGORIES", fileName, fileHash);
+        if (dup != null) return dup;
+        Map<String, Object> res = service.importCategories(rows, actor);
+        markImportDone("CATEGORIES", fileName, fileHash, res, rows != null ? rows.size() : 0, actor);
+        return ResponseEntity.ok(res);
     }
 
     @GetMapping("/api/categories/export")
@@ -93,8 +168,14 @@ public class CategoryInventoryController {
             @RequestHeader(value = "X-User-Role", required = false) String role) {
         if (!isAuthorized(role)) return forbidden();
         List<Map<String, Object>> rows = (List<Map<String, Object>>) body.get("rows");
+        String fileName = body.get("fileName") != null ? String.valueOf(body.get("fileName")) : "";
         String actor = (String) body.getOrDefault("performedBy", role);
-        return ResponseEntity.ok(service.importProducts(rows, actor));
+        String fileHash = computeRowsHash("PRODUCTS", rows);
+        ResponseEntity<?> dup = checkDuplicateImport("PRODUCTS", fileName, fileHash);
+        if (dup != null) return dup;
+        Map<String, Object> res = service.importProducts(rows, actor);
+        markImportDone("PRODUCTS", fileName, fileHash, res, rows != null ? rows.size() : 0, actor);
+        return ResponseEntity.ok(res);
     }
 
     @GetMapping("/api/products/export")
@@ -151,8 +232,14 @@ public class CategoryInventoryController {
             @RequestHeader(value = "X-User-Role", required = false) String role) {
         if (!isAuthorized(role)) return forbidden();
         List<Map<String, Object>> rows = (List<Map<String, Object>>) body.get("rows");
+        String fileName = body.get("fileName") != null ? String.valueOf(body.get("fileName")) : "";
         String actor = (String) body.getOrDefault("performedBy", role);
-        return ResponseEntity.ok(service.importStockAdjustments(rows, actor));
+        String fileHash = computeRowsHash("STOCK", rows);
+        ResponseEntity<?> dup = checkDuplicateImport("STOCK", fileName, fileHash);
+        if (dup != null) return dup;
+        Map<String, Object> res = service.importStockAdjustments(rows, actor);
+        markImportDone("STOCK", fileName, fileHash, res, rows != null ? rows.size() : 0, actor);
+        return ResponseEntity.ok(res);
     }
 
     @GetMapping("/api/inventory/export")

@@ -54,6 +54,7 @@ public class DatabasePersistenceService {
         new Thread(() -> {
             try {
                 Thread.sleep(1500); // Wait for application bootstrap
+                ensureAuthAuditSchema();
                 loadUsersFromSqlServer();
                 syncAllProductsToDatabases();
                 syncSeedOrdersToSqlServer();
@@ -403,6 +404,41 @@ public class DatabasePersistenceService {
         }
     }
 
+    public synchronized void ensureAuthAuditSchema() {
+        try (Connection conn = getSqlConnection();
+             Statement st = conn.createStatement()) {
+            st.execute(
+                "IF COL_LENGTH('dbo.Users', 'AuthProvider') IS NULL " +
+                "  ALTER TABLE dbo.Users ADD AuthProvider NVARCHAR(30) NOT NULL DEFAULT 'LOCAL'; " +
+                "IF COL_LENGTH('dbo.Users', 'LastLoginAt') IS NULL " +
+                "  ALTER TABLE dbo.Users ADD LastLoginAt DATETIME NULL; " +
+                "IF OBJECT_ID('dbo.User_Login_Logs', 'U') IS NULL " +
+                "  CREATE TABLE dbo.User_Login_Logs (" +
+                "    LogId NVARCHAR(50) PRIMARY KEY, " +
+                "    UserId VARCHAR(50) NOT NULL, " +
+                "    Username NVARCHAR(50) NOT NULL, " +
+                "    FullName NVARCHAR(100), " +
+                "    Email NVARCHAR(100), " +
+                "    AuthProvider NVARCHAR(30) NOT NULL, " +
+                "    RoleId VARCHAR(30), " +
+                "    LoginAt DATETIME DEFAULT GETDATE()" +
+                "  ); " +
+                "IF OBJECT_ID('dbo.Import_Export_Batches', 'U') IS NULL " +
+                "  CREATE TABLE dbo.Import_Export_Batches (" +
+                "    BatchId NVARCHAR(50) PRIMARY KEY, " +
+                "    BatchType NVARCHAR(30) NOT NULL, " +
+                "    FileName NVARCHAR(255) NOT NULL, " +
+                "    FileHash NVARCHAR(128) NOT NULL, " +
+                "    TotalRows INT DEFAULT 0, " +
+                "    PerformedBy NVARCHAR(100), " +
+                "    CreatedAt DATETIME DEFAULT GETDATE()" +
+                "  );"
+            );
+        } catch (Exception e) {
+            System.err.println("⚠️ Lỗi khởi tạo bảng dbo.User_Login_Logs: " + e.getMessage());
+        }
+    }
+
     public synchronized void loadUsersFromSqlServer() {
         try (Connection conn = getSqlConnection();
              Statement st = conn.createStatement();
@@ -435,7 +471,12 @@ public class DatabasePersistenceService {
     }
 
     public synchronized void saveUser(User u) {
+        saveUser(u, "LOCAL");
+    }
+
+    public synchronized void saveUser(User u, String authProvider) {
         if (u == null || u.getId() == null) return;
+        String prov = (authProvider != null && !authProvider.trim().isEmpty()) ? authProvider.trim().toUpperCase() : "LOCAL";
         try (Connection conn = getSqlConnection()) {
             String roleId = u.getRole() != null ? u.getRole().trim().toUpperCase() : "ROLE_CUSTOMER";
             if (!roleId.matches("ROLE_ADMIN|ROLE_CUSTOMER|ROLE_WAREHOUSE_MANAGER|ROLE_LOGISTICS")) {
@@ -450,7 +491,7 @@ public class DatabasePersistenceService {
                 }
             }
             if (exists) {
-                String upd = "UPDATE dbo.Users SET FullName = ?, Email = ?, PhoneNumber = ?, Address = ?, RoleId = ?, PasswordHash = ? WHERE UserId = ?";
+                String upd = "UPDATE dbo.Users SET FullName = ?, Email = ?, PhoneNumber = ?, Address = ?, RoleId = ?, PasswordHash = ?, AuthProvider = ?, LastLoginAt = GETDATE() WHERE UserId = ?";
                 try (PreparedStatement ps = conn.prepareStatement(upd)) {
                     ps.setString(1, u.getFullName());
                     ps.setString(2, u.getEmail());
@@ -458,12 +499,13 @@ public class DatabasePersistenceService {
                     ps.setString(4, u.getAddress());
                     ps.setString(5, roleId);
                     ps.setString(6, u.getPassword() != null ? u.getPassword() : "HASHED");
-                    ps.setString(7, u.getId());
+                    ps.setString(7, prov);
+                    ps.setString(8, u.getId());
                     ps.executeUpdate();
                 }
             } else {
-                String ins = "INSERT INTO dbo.Users (UserId, Username, PasswordHash, FullName, Email, PhoneNumber, Address, RoleId, AvatarUrl, IsActive, CreatedAt) " +
-                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, GETDATE())";
+                String ins = "INSERT INTO dbo.Users (UserId, Username, PasswordHash, FullName, Email, PhoneNumber, Address, RoleId, AvatarUrl, IsActive, AuthProvider, LastLoginAt, CreatedAt) " +
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, GETDATE(), GETDATE())";
                 try (PreparedStatement ps = conn.prepareStatement(ins)) {
                     ps.setString(1, u.getId());
                     ps.setString(2, u.getUsername());
@@ -474,12 +516,37 @@ public class DatabasePersistenceService {
                     ps.setString(7, u.getAddress());
                     ps.setString(8, roleId);
                     ps.setString(9, u.getAvatar());
+                    ps.setString(10, prov);
                     ps.executeUpdate();
                 }
             }
-            System.out.println("✅ [SQL Server] Đã ghi tài khoản [" + u.getUsername() + " | " + roleId + "] vào bảng dbo.Users!");
+            System.out.println("✅ [SQL Server] Đã ghi tài khoản [" + u.getUsername() + " | " + prov + " | " + roleId + "] vào bảng dbo.Users!");
         } catch (Exception e) {
             System.err.println("⚠️ Lỗi ghi dbo.Users vào SQL Server: " + e.getMessage());
+        }
+    }
+
+    public synchronized void recordUserLogin(User u, String authProvider) {
+        if (u == null || u.getId() == null) return;
+        String prov = (authProvider != null && !authProvider.trim().isEmpty()) ? authProvider.trim().toUpperCase() : "PASSWORD";
+        saveUser(u, prov);
+        try (Connection conn = getSqlConnection()) {
+            String logId = "LOG-" + java.util.UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+            String ins = "INSERT INTO dbo.User_Login_Logs (LogId, UserId, Username, FullName, Email, AuthProvider, RoleId, LoginAt) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, GETDATE())";
+            try (PreparedStatement ps = conn.prepareStatement(ins)) {
+                ps.setString(1, logId);
+                ps.setString(2, u.getId());
+                ps.setString(3, u.getUsername());
+                ps.setString(4, u.getFullName());
+                ps.setString(5, u.getEmail());
+                ps.setString(6, prov);
+                ps.setString(7, u.getRole());
+                ps.executeUpdate();
+            }
+            System.out.println("✅ [SQL Server] Đã ghi nhật ký đăng nhập [" + prov + "] của [" + u.getEmail() + "] vào dbo.User_Login_Logs!");
+        } catch (Exception e) {
+            System.err.println("⚠️ Lỗi ghi dbo.User_Login_Logs vào SQL Server: " + e.getMessage());
         }
     }
 
@@ -518,6 +585,51 @@ public class DatabasePersistenceService {
     public synchronized void syncStockMovementsToSqlServer() {
         for (StockMovement m : dataStore.getStockMovements()) {
             saveStockMovement(m);
+        }
+    }
+
+    public synchronized Map<String, String> findImportedBatch(String batchType, String fileHash, String fileName) {
+        try (Connection conn = getSqlConnection()) {
+            String sql = "SELECT TOP 1 BatchId, FileName, CreatedAt FROM dbo.Import_Export_Batches " +
+                    "WHERE BatchType = ? AND (FileHash = ? OR (? <> '' AND LOWER(FileName) = LOWER(?)))";
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, batchType);
+                ps.setString(2, fileHash);
+                String safeName = fileName != null ? fileName.trim() : "";
+                ps.setString(3, safeName);
+                ps.setString(4, safeName);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        Map<String, String> hit = new java.util.LinkedHashMap<>();
+                        hit.put("batchId", rs.getString("BatchId"));
+                        hit.put("fileName", rs.getString("FileName"));
+                        hit.put("createdAt", String.valueOf(rs.getTimestamp("CreatedAt")));
+                        return hit;
+                    }
+                }
+            }
+        } catch (Exception e) {
+            // Fallback silently to in-memory map if SQL Server offline
+        }
+        return null;
+    }
+
+    public synchronized void recordImportBatch(String batchId, String batchType, String fileName, String fileHash, int totalRows, String performedBy) {
+        try (Connection conn = getSqlConnection()) {
+            String ins = "INSERT INTO dbo.Import_Export_Batches (BatchId, BatchType, FileName, FileHash, TotalRows, PerformedBy, CreatedAt) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, GETDATE())";
+            try (PreparedStatement ps = conn.prepareStatement(ins)) {
+                ps.setString(1, batchId);
+                ps.setString(2, batchType);
+                ps.setString(3, fileName != null ? fileName : batchId);
+                ps.setString(4, fileHash);
+                ps.setInt(5, totalRows);
+                ps.setString(6, performedBy != null ? performedBy : "admin");
+                ps.executeUpdate();
+            }
+            System.out.println("✅ [SQL Server] Đã lưu lô nhập file [" + batchId + " | " + fileName + "] vào dbo.Import_Export_Batches!");
+        } catch (Exception e) {
+            System.err.println("⚠️ Lỗi ghi dbo.Import_Export_Batches: " + e.getMessage());
         }
     }
 }

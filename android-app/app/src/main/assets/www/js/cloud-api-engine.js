@@ -690,10 +690,45 @@
       saveState(state);
       return jsonRes({ success: true, action: 'CREATED', message: `Đã thêm danh mục mới [${code} - ${name}] vào dbo.Categories!`, category: cat });
     }
+    // Duplicate file-import guard helper (1-time import per file/content)
+    if (!Array.isArray(state.importedBatches)) state.importedBatches = [];
+    const hashRowsCloud = (batchType, rows) => {
+      const s = batchType + '|' + JSON.stringify(rows || []);
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0; i < s.length; i++) {
+        const ch = s.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+    };
+    const checkDupImportCloud = (batchType, fileName, rows) => {
+      const cleanName = String(fileName || '').trim();
+      const fileHash = hashRowsCloud(batchType, rows);
+      const hit = state.importedBatches.find(b =>
+        b.batchType === batchType && (b.fileHash === fileHash || (cleanName && b.fileName && b.fileName.toLowerCase() === cleanName.toLowerCase()))
+      );
+      if (hit) {
+        return {
+          dup: jsonRes({
+            success: false,
+            duplicate: true,
+            previousBatchId: hit.batchId,
+            message: `File [${cleanName || hit.fileName}] đã được nhập trước đó (Lô ${hit.batchId} lúc ${hit.createdAt}). Mỗi file dữ liệu chỉ được phép nhập duy nhất 1 lần để tránh trùng lặp hoặc cộng dồn sai tồn kho!`
+          }, 409)
+        };
+      }
+      return { fileHash, cleanName };
+    };
+
     if (path === '/api/categories/import' && method === 'POST') {
       if (!isIotAllowed) return forbiddenIoT();
       const rows = Array.isArray(body.rows) ? body.rows : [];
       if (!rows.length) return jsonRes({ success: false, message: 'File nhập không có dữ liệu!' }, 400);
+      const chk = checkDupImportCloud('CATEGORIES', body.fileName, rows);
+      if (chk.dup) return chk.dup;
       let created = 0, updated = 0, skipped = 0;
       const errors = [];
       const batchId = 'IMP-CAT-' + (Date.now() % 100000);
@@ -708,6 +743,7 @@
         if (ex) { ex.name = name; ex.description = desc; ex.iconClass = icon; ex.displayOrder = order; updated++; }
         else { state.categories.push({ id: code, code, name, description: desc, iconClass: icon, displayOrder: order, active: true, createdAt: nowStr() }); created++; }
       });
+      state.importedBatches.push({ batchId, batchType: 'CATEGORIES', fileName: chk.cleanName || batchId, fileHash: chk.fileHash, createdAt: nowStr() });
       saveState(state);
       return jsonRes({ success: true, batchId, created, updated, skipped, totalProcessed: rows.length, errors, message: `Nhập file Danh mục hoàn tất [${batchId}]: Thêm mới ${created}, Cập nhật ${updated}, Bỏ qua ${skipped}.`, categories: enrichCategories(state) });
     }
@@ -735,11 +771,14 @@
       if (!isIotAllowed) return forbiddenIoT();
       const rows = Array.isArray(body.rows) ? body.rows : [];
       if (!rows.length) return jsonRes({ success: false, message: 'File nhập sản phẩm không có dữ liệu!' }, 400);
+      const chk = checkDupImportCloud('PRODUCTS', body.fileName, rows);
+      if (chk.dup) return chk.dup;
       let created = 0, updated = 0, skipped = 0, autoCreatedCategories = 0;
       const errors = [];
       const batchId = 'IMP-PRD-' + (Date.now() % 100000);
       const actor = body.performedBy || userRole || 'admin';
       const ts = nowStr();
+      state.importedBatches.push({ batchId, batchType: 'PRODUCTS', fileName: chk.cleanName || batchId, fileHash: chk.fileHash, createdAt: ts });
       rows.forEach((r, idx) => {
         const code = pickField(r, ['code', 'productCode', 'sku', 'maSKU']);
         const name = pickField(r, ['name', 'productName', 'tenSanPham']);
@@ -863,11 +902,14 @@
       if (!isIotAllowed) return forbiddenIoT();
       const rows = Array.isArray(body.rows) ? body.rows : [];
       if (!rows.length) return jsonRes({ success: false, message: 'File cập nhật tồn kho không có dữ liệu!' }, 400);
+      const chk = checkDupImportCloud('STOCK', body.fileName, rows);
+      if (chk.dup) return chk.dup;
       let applied = 0, skipped = 0;
       const errors = [];
       const batchId = 'IMP-STK-' + (Date.now() % 100000);
       const actor = body.performedBy || userRole || 'admin';
       const ts = nowStr();
+      state.importedBatches.push({ batchId, batchType: 'STOCK', fileName: chk.cleanName || batchId, fileHash: chk.fileHash, createdAt: ts });
       rows.forEach((r, idx) => {
         const sku = pickField(r, ['productCode', 'code', 'sku', 'productId', 'MaSKU']);
         const wh = pickField(r, ['warehouseCode', 'warehouse', 'maKho']).toUpperCase();

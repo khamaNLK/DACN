@@ -35,9 +35,10 @@ public class AuthController {
 
     @PostMapping("/google-simulate")
     public ResponseEntity<AuthDTO.AuthResponse> googleSimulate(@RequestBody Map<String, String> body) {
-        String email = body.getOrDefault("email", "khachhang.google@gmail.com");
-        String name = body.getOrDefault("name", "Khách Hàng Google");
-        return ResponseEntity.ok(authService.oauthGoogleSimulate(email, name));
+        String email = body.getOrDefault("email", "");
+        String name = body.getOrDefault("name", "");
+        String provider = body.getOrDefault("provider", "GOOGLE");
+        return ResponseEntity.ok(authService.oauthGoogleSimulate(email, name, provider));
     }
 
     @GetMapping("/switch-demo/{role}")

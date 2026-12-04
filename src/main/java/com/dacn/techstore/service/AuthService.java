@@ -44,6 +44,7 @@ public class AuthService {
         for (User u : dataStore.getUsers().values()) {
             if ((u.getUsername().equalsIgnoreCase(loginKey) || (u.getEmail() != null && u.getEmail().equalsIgnoreCase(loginKey)))
                     && u.getPassword().equals(req.getPassword())) {
+                dbPersistenceService.recordUserLogin(u, "PASSWORD");
                 String token = createJwtToken(u);
                 return new AuthDTO.AuthResponse(true, token, sanitizeUser(u), "Đăng nhập thành công! Chào mừng " + u.getFullName());
             }
@@ -95,20 +96,26 @@ public class AuthService {
                 "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120");
 
         dataStore.getUsers().put(id, newUser);
-        dbPersistenceService.saveUser(newUser);
+        dbPersistenceService.recordUserLogin(newUser, "REGISTER");
         String token = createJwtToken(newUser);
         return new AuthDTO.AuthResponse(true, token, sanitizeUser(newUser), "Đăng ký tài khoản thành công! Chào mừng " + fullName);
     }
 
     public AuthDTO.AuthResponse oauthGoogleSimulate(String email, String name) {
+        return oauthGoogleSimulate(email, name, "GOOGLE");
+    }
+
+    public AuthDTO.AuthResponse oauthGoogleSimulate(String email, String name, String provider) {
+        String prov = (provider != null && !provider.trim().isEmpty()) ? provider.trim().toUpperCase() : "GOOGLE";
         String cleanEmail = email != null ? email.trim().toLowerCase() : "";
         if (cleanEmail.isEmpty() || !EMAIL_PATTERN.matcher(cleanEmail).matches()) {
             return new AuthDTO.AuthResponse(false, null, null, "Vui lòng nhập địa chỉ Email Google/Facebook hợp lệ để đăng nhập!");
         }
         for (User u : dataStore.getUsers().values()) {
             if (u.getEmail() != null && u.getEmail().equalsIgnoreCase(cleanEmail)) {
+                dbPersistenceService.recordUserLogin(u, prov);
                 String token = createJwtToken(u);
-                return new AuthDTO.AuthResponse(true, token, sanitizeUser(u), "Đăng nhập thành công vào tài khoản " + u.getFullName() + " (" + cleanEmail + ")!");
+                return new AuthDTO.AuthResponse(true, token, sanitizeUser(u), "Đăng nhập " + prov + " thành công vào tài khoản " + u.getFullName() + " (" + cleanEmail + ")!");
             }
         }
         String id = "USR-G-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
@@ -127,9 +134,9 @@ public class AuthService {
         User gUser = new User(id, username, "OAUTH_LOGIN", displayName, cleanEmail, "0900000000",
                 "TP. Hồ Chí Minh", "ROLE_CUSTOMER", "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120");
         dataStore.getUsers().put(id, gUser);
-        dbPersistenceService.saveUser(gUser);
+        dbPersistenceService.recordUserLogin(gUser, prov);
         String token = createJwtToken(gUser);
-        return new AuthDTO.AuthResponse(true, token, sanitizeUser(gUser), "Đăng nhập OAuth & khởi tạo tài khoản " + displayName + " thành công!");
+        return new AuthDTO.AuthResponse(true, token, sanitizeUser(gUser), "Đăng nhập " + prov + " & lưu tài khoản " + displayName + " vào CSDL thành công!");
     }
 
     public AuthDTO.AuthResponse switchRoleDemo(String roleName) {

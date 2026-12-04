@@ -532,7 +532,7 @@ const app = {
       }
 
       body.innerHTML = `
-        <div style="display: grid; grid-template-columns: 250px 1fr; gap: 20px; margin-bottom: 20px;">
+        <div class="product-detail-grid" style="display: grid; grid-template-columns: 250px 1fr; gap: 20px; margin-bottom: 20px;">
           <div>
             <img src="${p.imageUrl}" alt="${p.name}" style="width: 100%; border-radius: 8px; object-fit: cover; background: #f8fafc; border: 1px solid var(--border-color);" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=500'">
             <div style="margin-top: 10px; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 6px; padding: 8px; font-size: 0.76rem; color: #065f46;">
@@ -2152,7 +2152,7 @@ const app = {
         </div>
 
         <!-- 5-Stage Stepper -->
-        <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 22px;">
+        <div class="repair-steps-grid" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 22px;">
           ${stages.map((st, idx) => {
             const isCompleted = idx <= currentIdx;
             const isCurrent = idx === currentIdx;

@@ -1739,3 +1739,543 @@ html[data-theme="dark"] .btn-outline:hover {
 [data-theme="dark"] .compare-slot-pill span {
   color: var(--text-main);
 }
+
+/* ===================================================================
+   COMPREHENSIVE MOBILE & TABLET RESPONSIVE OVERHAUL (2026)
+   Zero horizontal overflow, 2-col e-commerce cards, app-grade header,
+   scrollable ERP tables & tabs, responsive modals, safe-area bottom nav
+   =================================================================== */
+html, body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.app-container,
+.view-section,
+.erp-card,
+.builder-rack,
+.builder-sidebar,
+.hero-banner,
+.flash-sale-box {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Ensure all tables scroll cleanly inside their container on narrow screens */
+.erp-table-wrap,
+.table-responsive-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 900px) {
+  .header-container {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .btn-header-action span:not(.badge-count) {
+    display: none;
+  }
+  .btn-header-action {
+    padding: 8px 10px;
+    min-width: 38px;
+    min-height: 38px;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 768px) {
+  /* 1. Compact Mobile Topbar */
+  .topbar {
+    padding: 5px 0;
+  }
+  .topbar-container {
+    padding: 0 10px;
+    gap: 6px;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+  }
+  .topbar-left {
+    gap: 6px;
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+  }
+  .topbar-left > span:first-child {
+    display: none !important;
+  }
+  .runtime-badge {
+    font-size: 0.63rem !important;
+    padding: 3px 6px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 178px;
+  }
+  .topbar-right {
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .topbar-pill-btn {
+    padding: 4px 7px !important;
+    font-size: 0.7rem !important;
+  }
+  #btnInstallApp {
+    display: none !important;
+  }
+  .role-badge-pill {
+    font-size: 0.68rem !important;
+    padding: 3px 8px !important;
+    max-width: 96px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 2. App-Grade Mobile Header (Row 1: Logo + Icons, Row 2: Search) */
+  .main-header {
+    position: sticky;
+    top: 0;
+    z-index: 300;
+  }
+  .header-container {
+    padding: 8px 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .logo-brand {
+    font-size: 1.15rem;
+    gap: 7px;
+  }
+  .logo-brand small {
+    display: none !important;
+  }
+  .logo-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 1rem;
+    border-radius: 8px;
+  }
+  .header-actions {
+    margin-left: auto;
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+  /* Hide actions already accessible in mobile bottom nav or nav bar */
+  .header-actions a[href="#/pcbuilder"],
+  .header-actions #headerIotBtn,
+  .header-actions button[onclick*="openLookupModal"] {
+    display: none !important;
+  }
+  .header-actions .btn-outline.btn-sm {
+    padding: 6px 9px;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+  .header-actions #authButtonText {
+    max-width: 72px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: inline-block;
+    vertical-align: bottom;
+  }
+  .search-box {
+    order: 3;
+    flex: 1 1 100%;
+    min-width: 0;
+    width: 100%;
+    margin-top: 2px;
+  }
+  .search-input {
+    font-size: 16px; /* Prevents iOS Safari zoom on focus */
+    padding: 8px 42px 8px 12px;
+    height: 38px;
+  }
+
+  /* 3. Smooth Horizontal Scroll Category Nav */
+  .main-nav {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .main-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .nav-container {
+    padding: 6px 10px;
+    gap: 6px;
+    flex-wrap: nowrap;
+    width: max-content;
+  }
+  .nav-link {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    white-space: nowrap;
+    border-radius: 999px;
+  }
+
+  /* 4. Main Container & Hero Banner */
+  .app-container {
+    padding: 12px 10px 24px !important;
+  }
+  .hero-banner {
+    padding: 18px 14px !important;
+    border-radius: 14px;
+    margin-bottom: 16px;
+  }
+  .hero-text h1 {
+    font-size: 1.32rem !important;
+    line-height: 1.32;
+    margin-bottom: 8px;
+  }
+  .hero-text p {
+    font-size: 0.83rem !important;
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+  .hero-badges {
+    gap: 6px;
+  }
+  .hero-badges .badge-tag {
+    font-size: 0.72rem;
+    padding: 4px 8px;
+  }
+  .hero-text > div:last-child {
+    margin-top: 14px !important;
+    gap: 8px !important;
+  }
+  .hero-text > div:last-child .btn {
+    flex: 1 1 calc(50% - 4px);
+    justify-content: center;
+    font-size: 0.78rem;
+    padding: 9px 10px;
+    text-align: center;
+  }
+
+  /* 5. Quick Categories (4 cols on mobile) */
+  .quick-categories-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  .quick-cat-card {
+    padding: 10px 6px !important;
+    border-radius: 10px;
+  }
+  .quick-cat-card i {
+    font-size: 1.15rem !important;
+  }
+  .quick-cat-card span {
+    font-size: 0.68rem !important;
+    line-height: 1.2;
+  }
+
+  /* 6. Section Headers & Horizontal Filter Chips */
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .section-title {
+    display: block !important;
+    font-size: 1.08rem !important;
+    line-height: 1.38;
+  }
+  .section-title i {
+    margin-right: 6px;
+  }
+  .section-header > div {
+    width: 100%;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+  .section-header > div .btn {
+    white-space: nowrap;
+    font-size: 0.74rem !important;
+    padding: 6px 9px !important;
+  }
+
+  /* 7. Flash Sale Banner */
+  .flash-sale-box {
+    padding: 14px 10px !important;
+    border-radius: 14px;
+  }
+  .flash-sale-header {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 10px;
+  }
+  .flash-progress-bar {
+    height: 20px !important;
+    min-height: 20px !important;
+  }
+  .flash-progress-text {
+    font-size: 0.62rem !important;
+    line-height: 20px !important;
+    white-space: nowrap;
+  }
+
+  /* 8. E-Commerce 2-Column Product Grid on Phones */
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  .product-card {
+    padding: 10px !important;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .product-img-wrap {
+    height: 132px !important;
+    margin-bottom: 8px !important;
+  }
+  .product-title {
+    font-size: 0.79rem !important;
+    line-height: 1.4 !important;
+    height: auto !important;
+    min-height: 2.8em;
+    padding-bottom: 2px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .product-specs-mini,
+  .product-meta-row {
+    font-size: 0.65rem !important;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .product-card .badge-tag,
+  .product-card .product-brand-tag,
+  .product-card .product-cat-tag {
+    font-size: 0.6rem !important;
+    padding: 2px 5px !important;
+    max-width: 100%;
+  }
+  .product-price {
+    font-size: 0.94rem !important;
+  }
+  .product-old-price {
+    font-size: 0.72rem !important;
+  }
+  .product-actions {
+    gap: 5px !important;
+    flex-wrap: wrap;
+  }
+  .product-actions .btn {
+    padding: 7px 6px !important;
+    font-size: 0.72rem !important;
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .product-badge {
+    font-size: 0.64rem !important;
+    padding: 2px 6px !important;
+  }
+
+  /* 9. Product Detail Modal, Repair Steps, News, Promotions, Warehouses */
+  .product-detail-grid,
+  .mobile-stack-grid,
+  .repair-booking-grid,
+  #homeNewsGrid,
+  #newsListContainer,
+  #promotionsGrid,
+  #repairPackagesGrid,
+  #adminChartsRow,
+  .erp-panel-grid {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+  .product-detail-grid img {
+    max-height: 210px !important;
+    width: 100%;
+    object-fit: contain;
+  }
+  .mobile-form-row {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+  .repair-steps-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  #warehouseHubsGrid,
+  #adminStatsGrid,
+  #inventorySummaryCards {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  #adminStatsGrid > div,
+  #inventorySummaryCards > div {
+    min-width: 0;
+    overflow: hidden;
+    padding: 12px 10px !important;
+  }
+  #adminStatsGrid > div div,
+  #inventorySummaryCards > div div {
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+  #adminStatsGrid > div > div:nth-child(2),
+  #inventorySummaryCards > div > div:nth-child(2) {
+    font-size: clamp(0.88rem, 3.6vw, 1.15rem) !important;
+    line-height: 1.25;
+  }
+  #warehouseMap {
+    height: 290px !important;
+  }
+
+  /* 10. Cart & PC Builder */
+  .pcbuilder-wrap {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+  .builder-rack,
+  .builder-sidebar {
+    padding: 14px 12px !important;
+    border-radius: 12px;
+  }
+  .cart-item-row {
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+  }
+
+  /* 11. Admin ERP Dashboard: Scrollable Tabs & Tables */
+  .admin-subtabs,
+  .erp-tabs {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 6px !important;
+    gap: 6px !important;
+  }
+  .admin-subtabs::-webkit-scrollbar,
+  .erp-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .admin-subtab-btn,
+  .erp-tab-btn {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    font-size: 0.76rem !important;
+    padding: 8px 11px !important;
+  }
+  .erp-card {
+    padding: 14px 10px !important;
+    border-radius: 12px;
+  }
+  #invCatFilter,
+  select.role-select {
+    height: auto !important;
+    min-height: 36px;
+    padding: 7px 10px !important;
+    line-height: 1.3;
+  }
+  .erp-table th,
+  .erp-table td,
+  table th,
+  table td {
+    padding: 7px 6px;
+    font-size: 0.76rem;
+  }
+  #invSearchInput {
+    min-width: 0 !important;
+    width: 100%;
+  }
+
+  /* 12. Modals, AI Chatbot, Compare Bar & Toasts */
+  .modal-backdrop {
+    padding: 10px !important;
+    align-items: center;
+  }
+  .modal-window {
+    width: 95vw !important;
+    max-width: 95vw !important;
+    max-height: 88dvh !important;
+    border-radius: 14px !important;
+  }
+  .modal-header {
+    padding: 12px 14px !important;
+  }
+  .modal-header h3 {
+    font-size: 0.98rem !important;
+  }
+  .modal-body {
+    padding: 14px 12px !important;
+    max-height: calc(88dvh - 115px) !important;
+    overflow-y: auto;
+  }
+  .modal-footer {
+    padding: 10px 12px !important;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .modal-footer .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .chat-window {
+    width: calc(100vw - 20px) !important;
+    right: 10px !important;
+    bottom: 72px !important;
+    height: 68dvh !important;
+    max-height: 500px;
+  }
+  .floating-ai-trigger {
+    width: 46px !important;
+    height: 46px !important;
+    bottom: 74px !important;
+    right: 12px !important;
+    font-size: 1.15rem !important;
+  }
+  .app-toast-notification {
+    left: 10px !important;
+    right: 10px !important;
+    bottom: 74px !important;
+    transform: none !important;
+    max-width: none !important;
+    font-size: 0.8rem !important;
+    padding: 10px 12px !important;
+  }
+  .floating-compare-bar {
+    bottom: 64px !important;
+    padding: 8px 10px !important;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* 13. Mobile Bottom Navigation with Safe Area */
+  .mobile-bottom-nav {
+    display: flex !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    height: calc(60px + env(safe-area-inset-bottom, 0px));
+    z-index: 900;
+  }
+  body {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* 14. Footer */
+  .site-footer {
+    padding: 28px 12px 24px !important;
+  }
+  .footer-grid {
+    grid-template-columns: 1fr !important;
+    gap: 20px !important;
+  }
+}
+
+@media (max-width: 374px) {
+  .product-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .quick-categories-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}

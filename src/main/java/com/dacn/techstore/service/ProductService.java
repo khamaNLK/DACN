@@ -61,17 +61,43 @@ public class ProductService {
     }
 
     public Product saveOrUpdateProduct(Product product) {
+        if (product.getPrice() <= 0) {
+            throw new IllegalArgumentException("Giá bán sản phẩm phải lớn hơn 0 VNĐ!");
+        }
+        if (product.getTotalStock() < 0) {
+            throw new IllegalArgumentException("Số lượng tồn kho không được âm!");
+        }
+        // Upsert by existing id OR matching SKU code (prevent duplicate SKUs)
+        Product existing = null;
+        if (product.getId() != null && !product.getId().isEmpty()) {
+            existing = dataStore.getProducts().get(product.getId());
+        }
+        if (existing == null && product.getCode() != null && !product.getCode().trim().isEmpty()) {
+            for (Product cand : dataStore.getProducts().values()) {
+                if (product.getCode().trim().equalsIgnoreCase(cand.getCode())) {
+                    existing = cand;
+                    product.setId(cand.getId());
+                    break;
+                }
+            }
+        }
         if (product.getId() == null || product.getId().isEmpty()) {
             product.setId("PRD-" + System.currentTimeMillis());
         }
         if (product.getWarehouseStock() == null || product.getWarehouseStock().isEmpty()) {
-            int base = Math.max(1, product.getTotalStock() / 5);
-            Map<String, Integer> stockMap = new HashMap<>();
-            stockMap.put("WH-HN", base + (product.getTotalStock() % 5));
-            stockMap.put("WH-HP", Math.max(1, base - 1));
-            stockMap.put("WH-DN", base);
-            stockMap.put("WH-HCM", base + 2);
-            stockMap.put("WH-CT", Math.max(1, base - 1));
+            int safeTot = Math.max(0, product.getTotalStock());
+            Map<String, Integer> stockMap = new LinkedHashMap<>();
+            if (safeTot == 0) {
+                stockMap.put("WH-HN", 0); stockMap.put("WH-HP", 0); stockMap.put("WH-DN", 0); stockMap.put("WH-HCM", 0); stockMap.put("WH-CT", 0);
+            } else {
+                int hcm = (int) Math.round(safeTot * 0.30);
+                int hn = (int) Math.round(safeTot * 0.25);
+                int dn = (int) Math.round(safeTot * 0.18);
+                int hp = (int) Math.round(safeTot * 0.14);
+                int ct = Math.max(0, safeTot - hcm - hn - dn - hp);
+                hcm = Math.max(0, hcm + (safeTot - (hcm + hn + dn + hp + ct)));
+                stockMap.put("WH-HN", hn); stockMap.put("WH-HP", hp); stockMap.put("WH-DN", dn); stockMap.put("WH-HCM", hcm); stockMap.put("WH-CT", ct);
+            }
             product.setWarehouseStock(stockMap);
             product.setTotalStock(stockMap.values().stream().mapToInt(Integer::intValue).sum());
         } else {
@@ -80,7 +106,11 @@ public class ProductService {
         if (product.getOriginalPrice() > product.getPrice() && product.getOriginalPrice() > 0) {
             product.setDiscountPercent((int) Math.round((product.getOriginalPrice() - product.getPrice()) / product.getOriginalPrice() * 100));
         }
-        if (product.getRating() <= 0) product.setRating(5.0);
+        if (product.getRating() <= 0) product.setRating(existing != null ? existing.getRating() : 5.0);
+        if (existing != null) {
+            product.setVersion(existing.getVersion() + 1);
+            if (product.getReviewsCount() <= 0) product.setReviewsCount(existing.getReviewsCount());
+        }
         dataStore.getProducts().put(product.getId(), product);
         return product;
     }

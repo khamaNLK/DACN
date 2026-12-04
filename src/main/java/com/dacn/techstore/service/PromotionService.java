@@ -71,6 +71,10 @@ public class PromotionService {
     }
 
     public Map<String, Object> applyVoucher(String code, double subtotal) {
+        return applyVoucher(code, subtotal, null);
+    }
+
+    public Map<String, Object> applyVoucher(String code, double subtotal, String paymentMethod) {
         Map<String, Object> res = new LinkedHashMap<>();
         if (code == null || code.trim().isEmpty()) {
             res.put("valid", false);
@@ -83,6 +87,20 @@ public class PromotionService {
         if (p == null || !p.isActive()) {
             res.put("valid", false);
             res.put("message", "Mã giảm giá [" + cleanCode + "] không tồn tại hoặc đã tạm ngưng!");
+            return res;
+        }
+
+        // Real-world payment-method constraint for gateway-sponsored vouchers
+        String requiredPayment = null;
+        if (cleanCode.startsWith("VNPAY")) requiredPayment = "VNPAY";
+        else if (cleanCode.startsWith("MOMO")) requiredPayment = "MOMO";
+
+        if (requiredPayment != null && paymentMethod != null && !paymentMethod.trim().isEmpty()
+                && !requiredPayment.equalsIgnoreCase(paymentMethod.trim())) {
+            res.put("valid", false);
+            res.put("requiredPaymentMethod", requiredPayment);
+            res.put("message", "Mã [" + p.getCode() + "] chỉ áp dụng khi chọn phương thức thanh toán "
+                    + ("VNPAY".equals(requiredPayment) ? "Cổng VNPAY-QR" : "Ví Điện Tử MoMo") + "!");
             return res;
         }
 
@@ -103,6 +121,7 @@ public class PromotionService {
         res.put("valid", true);
         res.put("code", p.getCode());
         res.put("voucherCode", p.getCode());
+        res.put("requiredPaymentMethod", requiredPayment);
         res.put("discountPercent", p.getDiscountPercent());
         res.put("maxDiscountAmount", p.getMaxDiscountAmount());
         res.put("minOrderAmount", p.getMinOrderAmount());

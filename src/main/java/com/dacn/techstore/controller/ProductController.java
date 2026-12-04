@@ -48,8 +48,12 @@ public class ProductController {
     }
 
     @PostMapping
-    public ResponseEntity<Product> createOrUpdateProduct(@RequestBody Product product) {
-        return ResponseEntity.ok(productService.saveOrUpdateProduct(product));
+    public ResponseEntity<?> createOrUpdateProduct(@RequestBody Product product) {
+        try {
+            return ResponseEntity.ok(productService.saveOrUpdateProduct(product));
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", ex.getMessage()));
+        }
     }
 
     @DeleteMapping("/{id}")

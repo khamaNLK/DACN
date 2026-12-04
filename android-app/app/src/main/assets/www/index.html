@@ -869,9 +869,9 @@
             <div style="margin-top: 10px;">
               <label>Phương thức thanh toán:</label>
               <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px;">
-                <label style="cursor: pointer;"><input type="radio" name="paymentRadio" value="VNPAY" checked> <i class="fa-solid fa-qrcode text-primary"></i> Cổng VNPAY (QR Pay / Thẻ ATM nội địa)</label>
-                <label style="cursor: pointer;"><input type="radio" name="paymentRadio" value="MOMO"> <i class="fa-solid fa-wallet text-danger"></i> Ví Điện Tử MoMo</label>
-                <label style="cursor: pointer;"><input type="radio" name="paymentRadio" value="COD"> <i class="fa-solid fa-money-bill-wave text-accent"></i> Tiền mặt khi nhận hàng (COD)</label>
+                <label style="cursor: pointer;"><input type="radio" name="paymentRadio" value="VNPAY" checked onchange="app.handlePaymentMethodChange()"> <i class="fa-solid fa-qrcode text-primary"></i> Cổng VNPAY (QR Pay / Thẻ ATM nội địa)</label>
+                <label style="cursor: pointer;"><input type="radio" name="paymentRadio" value="MOMO" onchange="app.handlePaymentMethodChange()"> <i class="fa-solid fa-wallet text-danger"></i> Ví Điện Tử MoMo</label>
+                <label style="cursor: pointer;"><input type="radio" name="paymentRadio" value="COD" onchange="app.handlePaymentMethodChange()"> <i class="fa-solid fa-money-bill-wave text-accent"></i> Tiền mặt khi nhận hàng (COD)</label>
               </div>
             </div>
 

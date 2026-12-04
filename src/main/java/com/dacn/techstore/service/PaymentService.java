@@ -23,6 +23,9 @@ public class PaymentService {
     @Autowired
     private EmailNotificationService emailNotificationService;
 
+    @Autowired
+    private DatabasePersistenceService dbPersistenceService;
+
     // VNPay Sandbox Configuration
     private static final String VNP_TMN_CODE = "TECHSTORE_SANDBOX";
     private static final String VNP_HASH_SECRET = "RAKDAEGSFGAWSGSGSHSRGSRG2026VN";
@@ -139,15 +142,26 @@ public class PaymentService {
         }
     }
 
-    public boolean confirmPaymentSuccess(String orderCode, String paymentMethod, String txnRef) {
+    public synchronized boolean confirmPaymentSuccess(String orderCode, String paymentMethod, String txnRef) {
         Order order = dataStore.getOrders().get(orderCode);
         if (order == null) return false;
+        // Real-world guard: Do not accept payment for a canceled order
+        if ("DA_HUY".equalsIgnoreCase(order.getOrderStatus())) {
+            return false;
+        }
+        // Idempotent callback: already paid -> return true without duplicate email
+        if ("DA_THANH_TOAN".equalsIgnoreCase(order.getPaymentStatus())) {
+            return true;
+        }
 
         order.setPaymentStatus("DA_THANH_TOAN");
-        order.setOrderStatus("DANG_XU_LY");
+        if ("CHO_XAC_NHAN".equalsIgnoreCase(order.getOrderStatus())) {
+            order.setOrderStatus("DANG_XU_LY");
+        }
         order.setPaymentMethod(paymentMethod);
         order.setPaymentTransactionRef(txnRef != null ? txnRef : paymentMethod + "-" + System.currentTimeMillis());
         try {
+            dbPersistenceService.updateOrderStatusInDb(orderCode, order.getOrderStatus(), order.getPaymentStatus());
             emailNotificationService.sendOrderEmail(orderCode, "PAYMENT_SUCCESS");
         } catch (Exception ignored) {}
         return true;

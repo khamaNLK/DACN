@@ -135,34 +135,49 @@ public class RepairService {
     }
 
     public RepairTicket bookTicket(RepairBookingDTO.BookingRequest req) {
+        if (req == null || req.getCustomerName() == null || req.getCustomerName().trim().length() < 2) {
+            throw new IllegalArgumentException("Vui lòng nhập họ tên khách hàng (tối thiểu 2 ký tự)!");
+        }
+        String phone = req.getPhoneNumber() != null ? req.getPhoneNumber().trim().replaceAll("[\\s.\\-]", "") : "";
+        if (!phone.matches("^0[0-9]{9,10}$")) {
+            throw new IllegalArgumentException("Số điện thoại liên hệ không hợp lệ (phải bắt đầu bằng 0 và gồm 10–11 chữ số)!");
+        }
+        String receiveMethod = (req.getReceiveMethod() != null && !req.getReceiveMethod().isEmpty())
+                ? req.getReceiveMethod().trim().toUpperCase(Locale.ROOT) : "TAI_SHOWROOM";
+        if ("TAN_NOI".equals(receiveMethod) && (req.getCustomerAddress() == null || req.getCustomerAddress().trim().length() < 5)) {
+            throw new IllegalArgumentException("Vui lòng nhập đầy đủ địa chỉ nhà / văn phòng để kỹ thuật viên đến tận nơi!");
+        }
+
         String dateStr = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
         String ticketId = "RP-" + dateStr + "-" + counter.incrementAndGet();
 
         RepairBookingDTO.RepairPackageInfo pkg = packageCatalog.get(req.getPackageId());
         String pkgName = pkg != null ? pkg.getName() : "Dịch vụ kiểm tra chẩn đoán kỹ thuật";
         double cost = pkg != null ? pkg.getPrice() : 100000;
+        String devType = req.getDeviceType() != null ? req.getDeviceType().toUpperCase(Locale.ROOT) : "PC_DESKTOP";
+        String assignedKtv = "LAPTOP".equals(devType) ? "KTV. Lê Hoàng Nam (Chuyên Laptop)" : "KTV. Nguyễn Vũ Long (Chuyên PC & Mainboard)";
 
         String formattedNow = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"));
 
         RepairTicket ticket = new RepairTicket(
                 ticketId,
-                req.getCustomerName() != null ? req.getCustomerName().trim() : "Khách Hàng",
-                req.getPhoneNumber() != null ? req.getPhoneNumber().trim() : "",
+                req.getCustomerName().trim(),
+                phone,
                 req.getEmail() != null ? req.getEmail().trim() : "",
-                req.getDeviceType() != null ? req.getDeviceType() : "PC_DESKTOP",
-                req.getDeviceBrandModel() != null ? req.getDeviceBrandModel().trim() : "Thiết bị máy tính",
+                devType,
+                (req.getDeviceBrandModel() != null && !req.getDeviceBrandModel().trim().isEmpty()) ? req.getDeviceBrandModel().trim() : "Thiết bị máy tính cá nhân",
                 req.getPackageId(),
                 pkgName,
                 cost,
-                req.getIssueDescription(),
-                req.getReceiveMethod() != null ? req.getReceiveMethod() : "TAI_SHOWROOM",
-                req.getCustomerAddress() != null ? req.getCustomerAddress() : "Tiếp nhận tại Showroom TechStore",
-                req.getAppointmentDate() != null ? req.getAppointmentDate() : "Hôm nay",
-                req.getAppointmentSlot() != null ? req.getAppointmentSlot() : "Giờ hành chính (08:30 - 17:30)",
+                req.getIssueDescription() != null ? req.getIssueDescription().trim() : "",
+                receiveMethod,
+                (req.getCustomerAddress() != null && !req.getCustomerAddress().trim().isEmpty()) ? req.getCustomerAddress().trim() : "Tiếp nhận tại Showroom TechStore",
+                (req.getAppointmentDate() != null && !req.getAppointmentDate().trim().isEmpty()) ? req.getAppointmentDate().trim() : "Hôm nay",
+                (req.getAppointmentSlot() != null && !req.getAppointmentSlot().trim().isEmpty()) ? req.getAppointmentSlot().trim() : "Giờ hành chính (08:30 - 17:30)",
                 "TIEP_NHAN",
                 "Yêu cầu đã được tiếp nhận lên hệ thống. Bộ phận Kỹ thuật TechStore sẽ liên hệ khách hàng xác nhận lịch trong 15 phút.",
-                "KTV Trực Showroom",
-                "Đã khởi tạo phiếu sửa chữa online thành công.",
+                assignedKtv,
+                "Đã khởi tạo phiếu sửa chữa online và phân công " + assignedKtv + ".",
                 formattedNow,
                 "Dự kiến trong vòng 24h sau khi nhận máy"
         );

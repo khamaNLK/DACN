@@ -850,9 +850,33 @@ const app = {
   },
 
   quickApplyVoucher(code) {
+    const clean = String(code || '').trim().toUpperCase();
+    // Auto-select matching payment gateway for payment-specific vouchers (real-world UX)
+    if (clean.startsWith('VNPAY')) {
+      const r = document.querySelector('input[name="paymentRadio"][value="VNPAY"]');
+      if (r) r.checked = true;
+    } else if (clean.startsWith('MOMO')) {
+      const r = document.querySelector('input[name="paymentRadio"][value="MOMO"]');
+      if (r) r.checked = true;
+    }
     const inp = document.getElementById('checkoutVoucherInput');
-    if (inp) inp.value = code;
+    if (inp) inp.value = clean;
     this.applyCheckoutVoucher();
+  },
+
+  handlePaymentMethodChange() {
+    if (!this.appliedVoucher) return;
+    const pm = document.querySelector('input[name="paymentRadio"]:checked')?.value || 'COD';
+    const reqPm = this.appliedVoucher.requiredPaymentMethod;
+    if (reqPm && reqPm !== pm) {
+      const msgEl = document.getElementById('voucherMessage');
+      const warn = `Đã gỡ mã [${this.appliedVoucher.code}] vì mã này chỉ áp dụng cho thanh toán ${reqPm === 'VNPAY' ? 'VNPAY-QR' : 'Ví MoMo'}!`;
+      this.appliedVoucher = null;
+      if (msgEl) { msgEl.style.color = '#ef4444'; msgEl.textContent = warn; }
+      this.showToast(warn, 'warning');
+      this.recalculateCartShipping();
+      this.renderCheckoutQuickVouchers();
+    }
   },
 
   handleShippingMethodChange() {
@@ -975,16 +999,18 @@ const app = {
       return;
     }
 
+    const pm = document.querySelector('input[name="paymentRadio"]:checked')?.value || 'COD';
     try {
       const res = await fetch('/api/promotions/apply', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: code, subtotal: subtotal, orderTotal: subtotal })
+        body: JSON.stringify({ code: code, subtotal: subtotal, orderTotal: subtotal, paymentMethod: pm })
       });
       const data = await res.json();
       if (data.valid) {
         this.appliedVoucher = {
           code: data.voucherCode || data.code || code,
+          requiredPaymentMethod: data.requiredPaymentMethod || null,
           discountAmount: data.discountAmount || 0,
           discountPercent: data.discountPercent || 10,
           maxDiscountAmount: data.maxDiscountAmount || data.discountAmount || 0,
@@ -1285,12 +1311,17 @@ const app = {
 
   async updateAdminOrderStatus(orderCode, status) {
     try {
-      await fetch(`/api/orders/${orderCode}/status`, {
+      const res = await fetch(`/api/orders/${orderCode}/status`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: this.getAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ status: status })
       });
-      this.showToast(`Đã cập nhật trạng thái đơn ${orderCode} thành: ${status}`);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.success === false) {
+        this.showToast(data.message || `Không thể chuyển trạng thái đơn ${orderCode}!`, 'warning');
+      } else {
+        this.showToast(data.message || `Đã cập nhật trạng thái đơn ${orderCode} thành: ${status}`, 'success');
+      }
       this.loadAdminDashboard();
     } catch (e) {
       console.error(e);
@@ -1928,7 +1959,7 @@ const app = {
                 </div>
                 <div style="text-align: right;">
                   <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Thời gian</div>
-                  <div style="font-size: 0.85rem; color: #f59e0b; font-weight: 600;"><i class="fa-solid fa-stopwatch"></i> ${pkg.duration}</div>
+                  <div style="font-size: 0.85rem; color: #f59e0b; font-weight: 600;"><i class="fa-solid fa-stopwatch"></i> ${pkg.duration || pkg.estimatedTime || '30 - 60 Phút'}</div>
                 </div>
               </div>
               <button class="btn btn-outline btn-sm" style="width: 100%; border-color: #38bdf8; color: #38bdf8;" onclick="app.selectRepairPackage('${pkg.id}')">
@@ -2004,6 +2035,10 @@ const app = {
         body: JSON.stringify(payload)
       });
       const ticket = await res.json();
+      if (!res.ok || ticket.success === false || !ticket.id) {
+        this.showToast(ticket.message || 'Vui lòng kiểm tra lại thông tin đặt lịch sửa chữa!', 'error');
+        return;
+      }
 
       this.showToast('Khởi tạo phiếu sửa chữa thành công! Mã: ' + ticket.id);
       

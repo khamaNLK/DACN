@@ -27,32 +27,105 @@ public class OrderService {
     @Autowired
     private DatabasePersistenceService dbPersistenceService;
 
-    public Order createOrder(Order req) {
-        String code = "TS-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")) + "-" + (100 + dataStore.getOrders().size() + 1);
-        req.setId("ORD-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase());
-        req.setOrderCode(code);
-        req.setCreatedAt(LocalDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss dd/MM/yyyy")));
+    private static final Set<String> VALID_ORDER_STATUSES = Set.of(
+            "CHO_XAC_NHAN", "DANG_XU_LY", "DANG_VAN_CHUYEN", "HOAN_THANH", "DA_HUY"
+    );
 
-        // Determine primary fulfillment warehouse
+    public synchronized Order createOrder(Order req) {
+        if (req == null || req.getItems() == null || req.getItems().isEmpty()) {
+            throw new IllegalArgumentException("Giỏ hàng đang trống! Không thể khởi tạo đơn hàng.");
+        }
+        String shippingMethod = (req.getShippingMethod() != null && !req.getShippingMethod().isEmpty())
+                ? req.getShippingMethod().trim().toUpperCase(Locale.ROOT) : "GIAO_TAN_NOI";
+        req.setShippingMethod(shippingMethod);
+
+        if ("GIAO_TAN_NOI".equals(shippingMethod)
+                && (req.getShippingAddress() == null || req.getShippingAddress().trim().length() < 5)) {
+            throw new IllegalArgumentException("Vui lòng nhập đầy đủ địa chỉ giao hàng (tối thiểu 5 ký tự)!");
+        }
+
+        // Determine primary fulfillment warehouse based on BOPIS or nearest hub to shipping city
         String primaryWh = req.getPickupWarehouseId();
-        if (primaryWh == null || primaryWh.isEmpty()) {
-            String city = req.getShippingCity() != null ? req.getShippingCity().toLowerCase(Locale.ROOT) : "";
-            if (city.contains("hà nội") || city.contains("bắc")) primaryWh = "WH-HN";
-            else if (city.contains("hải phòng") || city.contains("quảng ninh")) primaryWh = "WH-HP";
-            else if (city.contains("đà nẵng") || city.contains("huế") || city.contains("trung")) primaryWh = "WH-DN";
-            else if (city.contains("cần thơ") || city.contains("tây")) primaryWh = "WH-CT";
-            else primaryWh = "WH-HCM";
+        if (!"NHAN_TAI_KHO".equals(shippingMethod) || primaryWh == null || !dataStore.getWarehouses().containsKey(primaryWh)) {
+            primaryWh = resolveNearestWarehouse(req.getShippingCity());
             req.setPickupWarehouseId(primaryWh);
         }
         if (dataStore.getWarehouses().containsKey(primaryWh)) {
             req.setPickupWarehouseName(dataStore.getWarehouses().get(primaryWh).getName());
         }
 
-        // Validate and deduct stock across warehouses
+        // PHASE 1: Atomic Pre-Validation (Authoritative Server Pricing + Prevent Overselling)
         double subtotal = 0;
+        boolean needsInterWarehouseTransfer = false;
         for (CartItem item : req.getItems()) {
-            subtotal += item.getPrice() * item.getQuantity();
+            if (item.getQuantity() <= 0) {
+                throw new IllegalArgumentException("Số lượng đặt mua phải lớn hơn 0!");
+            }
+            Product p = dataStore.getProducts().get(item.getProductId());
+            if (p == null) {
+                throw new IllegalArgumentException("Sản phẩm [" + item.getProductId() + "] không còn tồn tại trong hệ thống!");
+            }
+            int currentNationalStock = p.getWarehouseStock().values().stream().mapToInt(Integer::intValue).sum();
+            p.setTotalStock(currentNationalStock);
+            if (item.getQuantity() > currentNationalStock) {
+                throw new IllegalArgumentException(String.format(
+                        "Không đủ tồn kho: Sản phẩm [%s] chỉ còn %d chiếc trên toàn quốc (bạn đang đặt %d chiếc)!",
+                        p.getName(), currentNationalStock, item.getQuantity()
+                ));
+            }
+            if (p.getWarehouseStock().getOrDefault(primaryWh, 0) < item.getQuantity()) {
+                needsInterWarehouseTransfer = true;
+            }
+            // Authoritative server-side price & product info (prevent client-side price tampering)
+            item.setPrice(p.getPrice());
+            item.setProductName(p.getName());
+            item.setCategory(p.getCategory());
+            if (p.getImageUrl() != null) item.setImageUrl(p.getImageUrl());
+            subtotal += p.getPrice() * item.getQuantity();
+        }
 
+        String code = "TS-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")) + "-" + (100 + dataStore.getOrders().size() + 1);
+        req.setId("ORD-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase());
+        req.setOrderCode(code);
+        req.setCreatedAt(LocalDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss dd/MM/yyyy")));
+        req.setSubtotal(subtotal);
+
+        if (needsInterWarehouseTransfer) {
+            String notePrefix = (req.getNote() != null && !req.getNote().isEmpty()) ? (req.getNote() + " | ") : "";
+            req.setNote(notePrefix + "Hệ thống tự động gom bổ sung tồn kho từ kho vùng lân cận về " + primaryWh);
+        }
+
+        // Validate & apply voucher with payment-method rules
+        double discount = 0;
+        if (req.getVoucherCode() != null && !req.getVoucherCode().trim().isEmpty()) {
+            Map<String, Object> vRes = promotionService.applyVoucher(req.getVoucherCode(), subtotal, req.getPaymentMethod());
+            if (Boolean.TRUE.equals(vRes.get("valid"))) {
+                discount = ((Number) vRes.get("discountAmount")).doubleValue();
+                req.setVoucherCode((String) vRes.get("voucherCode"));
+            } else {
+                throw new IllegalArgumentException((String) vRes.getOrDefault("message", "Mã giảm giá không hợp lệ cho đơn hàng này!"));
+            }
+        }
+        req.setDiscountAmount(discount);
+
+        // Calculate authoritative shipping fee (honor chosen carrier fee when valid)
+        double shipFee = 0;
+        if ("GIAO_TAN_NOI".equals(shippingMethod)) {
+            if (subtotal >= 15000000) {
+                shipFee = 0;
+            } else if (req.getShippingFee() > 0 && req.getShippingFee() <= 200000) {
+                shipFee = req.getShippingFee();
+            } else {
+                Map<String, Object> shipCalc = warehouseService.calculateShipping(primaryWh, req.getShippingCity(), subtotal);
+                shipFee = ((Number) shipCalc.get("shippingFee")).doubleValue();
+            }
+        }
+        req.setShippingFee(shipFee);
+        req.setTotalAmount(Math.max(0, subtotal + shipFee - discount));
+
+        // PHASE 2: Atomic Stock Deduction & StockMovement Audit Trail
+        String nowShort = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"));
+        for (CartItem item : req.getItems()) {
             Product p = dataStore.getProducts().get(item.getProductId());
             if (p != null) {
                 int oldTotal = p.getTotalStock();
@@ -74,7 +147,6 @@ public class OrderService {
                 int newTotal = whStock.values().stream().mapToInt(Integer::intValue).sum();
                 p.setTotalStock(newTotal);
                 p.setVersion(p.getVersion() + 1);
-                String nowShort = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"));
                 dataStore.getStockMovements().add(0, new StockMovement(
                         "STK-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(),
                         p.getId(), p.getCode(), p.getName(), primaryWh,
@@ -84,47 +156,28 @@ public class OrderService {
                 ));
             }
         }
-        req.setSubtotal(subtotal);
 
-        // Apply voucher if present
-        double discount = 0;
-        if (req.getVoucherCode() != null && !req.getVoucherCode().trim().isEmpty()) {
-            Map<String, Object> vRes = promotionService.applyVoucher(req.getVoucherCode(), subtotal);
-            if (Boolean.TRUE.equals(vRes.get("valid"))) {
-                discount = (Double) vRes.get("discountAmount");
-            }
-        }
-        req.setDiscountAmount(discount);
-
-        // Calculate shipping
-        double shipFee = 0;
-        if ("GIAO_TAN_NOI".equalsIgnoreCase(req.getShippingMethod())) {
-            Map<String, Object> shipCalc = warehouseService.calculateShipping(req.getPickupWarehouseId(), req.getShippingCity(), subtotal);
-            shipFee = ((Number) shipCalc.get("shippingFee")).doubleValue();
-        } else {
-            shipFee = 0; // BOPIS - nhận tại kho miễn phí ship hoàn toàn
-        }
-        req.setShippingFee(shipFee);
-
-        double total = Math.max(0, subtotal + shipFee - discount);
-        req.setTotalAmount(total);
-
-        // Initial statuses
-        if ("COD".equalsIgnoreCase(req.getPaymentMethod())) {
-            req.setPaymentStatus("CHO_THANH_TOAN");
-            req.setOrderStatus("CHO_XAC_NHAN");
-        } else {
-            req.setPaymentStatus("CHO_THANH_TOAN");
-            req.setOrderStatus("CHO_XAC_NHAN");
-        }
+        req.setPaymentStatus("CHO_THANH_TOAN");
+        req.setOrderStatus("CHO_XAC_NHAN");
 
         dataStore.getOrders().put(code, req);
         dbPersistenceService.saveOrder(req);
         return req;
     }
 
+    public String resolveNearestWarehouse(String shippingCity) {
+        String city = shippingCity != null ? shippingCity.toLowerCase(Locale.ROOT) : "";
+        if (city.contains("hà nội") || city.contains("bắc")) return "WH-HN";
+        if (city.contains("hải phòng") || city.contains("quảng ninh")) return "WH-HP";
+        if (city.contains("đà nẵng") || city.contains("huế") || city.contains("trung")) return "WH-DN";
+        if (city.contains("cần thơ") || city.contains("tây")) return "WH-CT";
+        return "WH-HCM";
+    }
+
     public List<Order> getAllOrders() {
-        return new ArrayList<>(dataStore.getOrders().values());
+        List<Order> list = new ArrayList<>(dataStore.getOrders().values());
+        list.sort((a, b) -> String.valueOf(b.getOrderCode()).compareTo(String.valueOf(a.getOrderCode())));
+        return list;
     }
 
     public Order getOrderByCode(String code) {
@@ -141,23 +194,58 @@ public class OrderService {
         return res;
     }
 
-    public boolean updateOrderStatus(String orderCode, String newStatus) {
+    public synchronized Map<String, Object> updateOrderStatusValidated(String orderCode, String newStatusRaw) {
         Order o = dataStore.getOrders().get(orderCode);
-        if (o != null) {
-            if ("DA_HUY".equalsIgnoreCase(newStatus) && !"DA_HUY".equalsIgnoreCase(o.getOrderStatus())) {
-                restoreOrderStock(o);
-            }
-            if ("HOAN_THANH".equalsIgnoreCase(newStatus)) {
-                o.setPaymentStatus("DA_THANH_TOAN");
-            }
-            o.setOrderStatus(newStatus);
-            dbPersistenceService.updateOrderStatusInDb(orderCode, newStatus, o.getPaymentStatus());
-            return true;
+        if (o == null) {
+            return Map.of("success", false, "message", "Không tìm thấy đơn hàng #" + orderCode);
         }
-        return false;
+        String cur = o.getOrderStatus() != null ? o.getOrderStatus().toUpperCase(Locale.ROOT) : "CHO_XAC_NHAN";
+        String next = newStatusRaw != null ? newStatusRaw.trim().toUpperCase(Locale.ROOT) : "";
+        if (!VALID_ORDER_STATUSES.contains(next)) {
+            return Map.of("success", false, "message", "Trạng thái đơn hàng không hợp lệ: " + next);
+        }
+        if (cur.equals(next)) {
+            return Map.of("success", true, "orderCode", orderCode, "status", cur, "message", "Trạng thái không thay đổi.");
+        }
+
+        // Strict Real-World Order Lifecycle State Machine
+        if ("DA_HUY".equals(cur)) {
+            return Map.of("success", false, "message", "Đơn hàng #" + orderCode + " đã HỦY (trạng thái kết thúc), không thể mở lại! Khách hàng cần tạo đơn mới.");
+        }
+        if ("HOAN_THANH".equals(cur)) {
+            return Map.of("success", false, "message", "Đơn hàng #" + orderCode + " đã HOÀN THÀNH bàn giao, không thể thay đổi trạng thái hoặc hủy đơn!");
+        }
+        if ("DANG_VAN_CHUYEN".equals(cur) && ("CHO_XAC_NHAN".equals(next) || "DANG_XU_LY".equals(next) || "DA_HUY".equals(next))) {
+            return Map.of("success", false, "message", "Đơn hàng #" + orderCode + " đã bàn giao cho đơn vị vận chuyển, không thể quay ngược trạng thái hoặc hủy trực tiếp!");
+        }
+        if ("CHO_XAC_NHAN".equals(cur) && "HOAN_THANH".equals(next)) {
+            return Map.of("success", false, "message", "Không thể nhảy cóc trực tiếp từ Chờ xác nhận sang Hoàn thành! Vui lòng chuyển qua Đang xử lý kho trước.");
+        }
+
+        if ("DA_HUY".equals(next)) {
+            restoreOrderStock(o);
+            o.setOrderStatus("DA_HUY");
+            if ("DA_THANH_TOAN".equalsIgnoreCase(o.getPaymentStatus())) {
+                o.setPaymentStatus("CHO_HOAN_TIEN");
+            }
+            dbPersistenceService.cancelOrderInDb(orderCode, o.getItems(), o.getPickupWarehouseId());
+            String refundNote = "CHO_HOAN_TIEN".equals(o.getPaymentStatus()) ? " Yêu cầu hoàn tiền thanh toán online đã được ghi nhận." : "";
+            return Map.of("success", true, "orderCode", orderCode, "status", "DA_HUY", "paymentStatus", o.getPaymentStatus(), "message", "Đã hủy đơn #" + orderCode + " và hoàn trả tồn kho!" + refundNote);
+        }
+
+        if ("HOAN_THANH".equals(next)) {
+            o.setPaymentStatus("DA_THANH_TOAN");
+        }
+        o.setOrderStatus(next);
+        dbPersistenceService.updateOrderStatusInDb(orderCode, next, o.getPaymentStatus());
+        return Map.of("success", true, "orderCode", orderCode, "status", next, "message", "Đã cập nhật trạng thái đơn #" + orderCode + " → " + next);
     }
 
-    public Map<String, Object> cancelOrder(String orderCode, String reason) {
+    public boolean updateOrderStatus(String orderCode, String newStatus) {
+        return Boolean.TRUE.equals(updateOrderStatusValidated(orderCode, newStatus).get("success"));
+    }
+
+    public synchronized Map<String, Object> cancelOrder(String orderCode, String reason) {
         Order o = dataStore.getOrders().get(orderCode);
         if (o == null) {
             return Map.of("success", false, "message", "Không tìm thấy đơn hàng #" + orderCode);
@@ -170,12 +258,17 @@ public class OrderService {
         }
         restoreOrderStock(o);
         o.setOrderStatus("DA_HUY");
+        if ("DA_THANH_TOAN".equalsIgnoreCase(o.getPaymentStatus())) {
+            o.setPaymentStatus("CHO_HOAN_TIEN");
+        }
         dbPersistenceService.cancelOrderInDb(orderCode, o.getItems(), o.getPickupWarehouseId());
+        String refundNote = "CHO_HOAN_TIEN".equals(o.getPaymentStatus()) ? " Yêu cầu hoàn tiền thanh toán online đã được ghi nhận." : "";
         return Map.of(
                 "success", true,
                 "orderCode", orderCode,
                 "status", "DA_HUY",
-                "message", "Đã hủy đơn hàng #" + orderCode + " và hoàn trả tồn kho về hệ thống thành công!"
+                "paymentStatus", o.getPaymentStatus(),
+                "message", "Đã hủy đơn hàng #" + orderCode + " và hoàn trả tồn kho về hệ thống thành công!" + refundNote
         );
     }
 

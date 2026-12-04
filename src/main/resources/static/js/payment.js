@@ -14,26 +14,33 @@ const payment = {
 
     const shippingMethod = document.getElementById('checkoutShippingMethod').value;
     const city = document.getElementById('checkoutCity').value;
-    const address = document.getElementById('checkoutAddress').value;
+    const address = (document.getElementById('checkoutAddress').value || '').trim();
     const pickupWh = document.getElementById('checkoutPickupWarehouse').value;
     const paymentMethod = document.querySelector('input[name="paymentRadio"]:checked').value;
     const voucherCode = app.appliedVoucher ? app.appliedVoucher.code : null;
 
+    if (shippingMethod === 'GIAO_TAN_NOI' && address.length < 5) {
+      app.showToast('Vui lòng nhập đầy đủ địa chỉ nhận hàng (tối thiểu 5 ký tự)!', 'warning');
+      document.getElementById('checkoutAddress')?.focus();
+      return;
+    }
+
     const orderPayload = {
       userId: app.currentUser?.id || 'USR-GUEST',
       customerName: app.currentUser?.fullName || 'Khách hàng TechStore',
-      customerPhone: app.currentUser?.phone || "0909123456",
+      customerPhone: app.currentUser?.phone || '0909123456',
       customerEmail: app.currentUser?.email || 'khachhang@techstore.vn',
-      shippingAddress: address,
+      shippingAddress: shippingMethod === 'NHAN_TAI_KHO' ? ('Nhận tại kho ' + pickupWh) : address,
       shippingCity: city,
       shippingMethod: shippingMethod,
+      shippingFee: shippingMethod === 'NHAN_TAI_KHO' ? 0 : (app.selectedCarrierFee || 0),
       pickupWarehouseId: pickupWh,
       paymentMethod: paymentMethod,
       voucherCode: voucherCode,
       items: app.cart
     };
 
-    app.showToast('Đang khởi tạo đơn hàng...');
+    app.showToast('Đang kiểm tra tồn kho & khởi tạo đơn hàng...', 'info');
 
     try {
       const res = await fetch('/api/orders', {
@@ -42,6 +49,10 @@ const payment = {
         body: JSON.stringify(orderPayload)
       });
       const order = await res.json();
+      if (!res.ok || order.success === false || !order.orderCode) {
+        app.showToast(order.message || 'Không thể khởi tạo đơn hàng! Vui lòng kiểm tra tồn kho hoặc mã giảm giá.', 'error');
+        return;
+      }
       this.currentOrder = order;
 
       if (paymentMethod === 'VNPAY') {

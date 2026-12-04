@@ -68,9 +68,11 @@ public class TechNewsPromotionController {
 
     @PostMapping("/api/promotions/apply")
     public ResponseEntity<Map<String, Object>> applyVoucher(@RequestBody Map<String, Object> req) {
-        String code = (String) req.get("code");
+        Object rawCode = req.containsKey("code") ? req.get("code") : req.get("voucherCode");
+        String code = rawCode != null ? String.valueOf(rawCode) : null;
+        String paymentMethod = req.get("paymentMethod") != null ? String.valueOf(req.get("paymentMethod")) : null;
         Object rawAmt = req.containsKey("subtotal") ? req.get("subtotal") : req.getOrDefault("orderTotal", 0);
         double subtotal = rawAmt instanceof Number ? ((Number) rawAmt).doubleValue() : 0.0;
-        return ResponseEntity.ok(promotionService.applyVoucher(code, subtotal));
+        return ResponseEntity.ok(promotionService.applyVoucher(code, subtotal, paymentMethod));
     }
 }

@@ -31,9 +31,14 @@ public class MultiWarehouseService {
         return p.getWarehouseStock();
     }
 
-    public boolean transferStock(String productId, String fromWarehouseCode, String toWarehouseCode, int quantity) {
+    public synchronized boolean transferStock(String productId, String fromWarehouseCode, String toWarehouseCode, int quantity) {
         Product p = dataStore.getProducts().get(productId);
-        if (p == null || quantity <= 0 || fromWarehouseCode == null || fromWarehouseCode.equals(toWarehouseCode)) return false;
+        if (p == null || quantity <= 0 || fromWarehouseCode == null || toWarehouseCode == null
+                || fromWarehouseCode.equals(toWarehouseCode)
+                || !dataStore.getWarehouses().containsKey(fromWarehouseCode)
+                || !dataStore.getWarehouses().containsKey(toWarehouseCode)) {
+            return false;
+        }
 
         Map<String, Integer> stock = p.getWarehouseStock();
         int currentFrom = stock.getOrDefault(fromWarehouseCode, 0);
@@ -42,6 +47,7 @@ public class MultiWarehouseService {
         int currentTo = stock.getOrDefault(toWarehouseCode, 0);
         stock.put(fromWarehouseCode, currentFrom - quantity);
         stock.put(toWarehouseCode, currentTo + quantity);
+        p.setTotalStock(stock.values().stream().mapToInt(Integer::intValue).sum());
         p.setVersion(p.getVersion() + 1);
 
         String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"));
@@ -59,14 +65,15 @@ public class MultiWarehouseService {
                 batch, "Nhận hàng điều chuyển từ kho " + fromWarehouseCode, "warehouse_mgr", now
         ));
 
-        // Update warehouse pallet occupancy metrics
+        // Realistic pallet occupancy delta (~10 devices per shipping pallet)
+        int palletDelta = Math.max(1, (int) Math.ceil(quantity / 10.0));
         Warehouse fromWh = dataStore.getWarehouses().get(fromWarehouseCode);
         Warehouse toWh = dataStore.getWarehouses().get(toWarehouseCode);
         if (fromWh != null) {
-            fromWh.setOccupiedPallets(Math.max(100, fromWh.getOccupiedPallets() - quantity * 2));
+            fromWh.setOccupiedPallets(Math.max(100, fromWh.getOccupiedPallets() - palletDelta));
         }
         if (toWh != null) {
-            toWh.setOccupiedPallets(Math.min(toWh.getCapacityPallets(), toWh.getOccupiedPallets() + quantity * 2));
+            toWh.setOccupiedPallets(Math.min(toWh.getCapacityPallets(), toWh.getOccupiedPallets() + palletDelta));
         }
         return true;
     }

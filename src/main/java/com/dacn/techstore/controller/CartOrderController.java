@@ -25,10 +25,14 @@ public class CartOrderController {
     private EmailNotificationService emailNotificationService;
 
     @PostMapping
-    public ResponseEntity<Order> createOrder(@RequestBody Order order) {
-        Order created = orderService.createOrder(order);
-        emailNotificationService.sendOrderEmail(created.getOrderCode(), "ORDER_PLACED");
-        return ResponseEntity.ok(created);
+    public ResponseEntity<?> createOrder(@RequestBody Order order) {
+        try {
+            Order created = orderService.createOrder(order);
+            emailNotificationService.sendOrderEmail(created.getOrderCode(), "ORDER_PLACED");
+            return ResponseEntity.ok(created);
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", ex.getMessage()));
+        }
     }
 
     @GetMapping
@@ -49,13 +53,22 @@ public class CartOrderController {
     }
 
     @PutMapping("/{code}/status")
-    public ResponseEntity<?> updateStatus(@PathVariable String code, @RequestBody Map<String, String> body) {
+    public ResponseEntity<?> updateStatus(
+            @PathVariable String code,
+            @RequestBody Map<String, String> body,
+            @RequestHeader(value = "X-User-Role", required = false) String role) {
+        if (role != null && !role.isEmpty() && !Set.of("ROLE_ADMIN", "ROLE_WAREHOUSE_MANAGER", "ROLE_LOGISTICS").contains(role.trim().toUpperCase(Locale.ROOT))) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("success", false, "message", "Chỉ nhân sự quản trị mới có quyền cập nhật trạng thái đơn hàng (403)!"));
+        }
         String status = body.get("status");
-        boolean ok = orderService.updateOrderStatus(code, status);
-        if (ok && "DANG_VAN_CHUYEN".equals(status)) {
+        Map<String, Object> result = orderService.updateOrderStatusValidated(code, status);
+        if (!Boolean.TRUE.equals(result.get("success"))) {
+            return ResponseEntity.badRequest().body(result);
+        }
+        if ("DANG_VAN_CHUYEN".equalsIgnoreCase(status)) {
             emailNotificationService.sendOrderEmail(code, "DISPATCHED");
         }
-        return ResponseEntity.ok(Map.of("success", ok, "orderCode", code, "status", status));
+        return ResponseEntity.ok(result);
     }
 
     @PostMapping("/{code}/cancel")

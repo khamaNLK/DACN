@@ -26,8 +26,12 @@ public class RepairController {
     }
 
     @PostMapping("/book")
-    public ResponseEntity<RepairTicket> bookRepair(@RequestBody RepairBookingDTO.BookingRequest req) {
-        return ResponseEntity.ok(repairService.bookTicket(req));
+    public ResponseEntity<?> bookRepair(@RequestBody RepairBookingDTO.BookingRequest req) {
+        try {
+            return ResponseEntity.ok(repairService.bookTicket(req));
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", ex.getMessage()));
+        }
     }
 
     @GetMapping("/track/{code}")

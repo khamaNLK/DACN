@@ -18,7 +18,7 @@ public class ShippingCarrierService {
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy");
 
     public static class ShippingRateOption {
-        private String carrierCode; // GHTK, GHN, VIETTEL_POST
+        private String carrierCode;
         private String carrierName;
         private String serviceName;
         private double fee;
@@ -37,8 +37,14 @@ public class ShippingCarrierService {
         public String getCarrierCode() { return carrierCode; }
         public String getCarrierName() { return carrierName; }
         public String getServiceName() { return serviceName; }
+        public String getServiceType() { return serviceName; }
         public double getFee() { return fee; }
+        public double getTotalFee() { return fee; }
         public int getEstimatedHours() { return estimatedHours; }
+        public String getEstimatedDelivery() {
+            return estimatedHours <= 12 ? "Trong ngày (" + estimatedHours + "h)"
+                    : (estimatedHours <= 24 ? "1 ngày" : (estimatedHours / 24) + " - " + (estimatedHours / 24 + 1) + " ngày");
+        }
         public String getNote() { return note; }
     }
 
@@ -88,22 +94,24 @@ public class ShippingCarrierService {
 
     public List<ShippingRateOption> compareCarrierRates(String fromWarehouseCode, String destinationCity, double weightKg, double orderValue) {
         List<ShippingRateOption> options = new ArrayList<>();
+        String cityLow = destinationCity != null ? destinationCity.toLowerCase(Locale.ROOT) : "";
 
-        boolean isLocalCity = destinationCity != null && (
-                destinationCity.contains("Hồ Chí Minh") || destinationCity.contains("TP.HCM") || destinationCity.contains("Sài Gòn")
-        );
+        // All 5 regional hub cities benefit from local nearest-hub fulfillment!
+        boolean isHubCity = cityLow.contains("hồ chí minh") || cityLow.contains("tp.hcm") || cityLow.contains("hà nội")
+                || cityLow.contains("đà nẵng") || cityLow.contains("hải phòng") || cityLow.contains("cần thơ");
+        double weightSurcharge = weightKg > 5.0 ? Math.round((weightKg - 5.0) * 4000) : 0;
 
         if (orderValue >= 15000000) {
-            options.add(new ShippingRateOption("TECHSTORE_VIP", "TechStore Express Logistics", "Giao Hỏa Tốc Đảm Bảo Linh Kiện", 0, 12, "Miễn phí 100% cho đơn hàng giá trị cao / trọn bộ PC"));
+            options.add(new ShippingRateOption("TECHSTORE_VIP", "TechStore Express Logistics", "Giao Hỏa Tốc Đảm Bảo Linh Kiện", 0, isHubCity ? 6 : 24, "Miễn phí 100% cho đơn hàng giá trị cao từ 15 triệu / trọn bộ PC"));
         }
 
-        double ghtkFee = isLocalCity ? 25000 : 45000;
-        double ghnFee = isLocalCity ? 28000 : 50000;
-        double viettelFee = isLocalCity ? 22000 : 42000;
+        double ghtkFee = (isHubCity ? 25000 : 45000) + weightSurcharge;
+        double ghnFee = (isHubCity ? 28000 : 50000) + weightSurcharge;
+        double viettelFee = (isHubCity ? 22000 : 42000) + weightSurcharge;
 
-        options.add(new ShippingRateOption("GHTK", "Giao Hàng Tiết Kiệm (GHTK Express)", "Tiết Kiệm Chuẩn", ghtkFee, isLocalCity ? 24 : 48, "Bảo hiểm linh kiện điện tử có đệm khí chống sốc"));
-        options.add(new ShippingRateOption("GHN", "Giao Hàng Nhanh (GHN Logistics)", "Giao Hàng Nhanh Siêu Tốc", ghnFee, isLocalCity ? 12 : 36, "Cam kết giao hàng đúng hẹn, đồng kiểm trước khi nhận"));
-        options.add(new ShippingRateOption("VIETTEL_POST", "Viettel Post", "Chuyển Phát Nhanh Bay", viettelFee, isLocalCity ? 24 : 48, "Mạng lưới bưu cục phủ sóng 100% xã/phường trên toàn quốc"));
+        options.add(new ShippingRateOption("GHTK", "Giao Hàng Tiết Kiệm (GHTK Express)", "Tiết Kiệm Chuẩn", ghtkFee, isHubCity ? 24 : 48, "Bảo hiểm linh kiện điện tử có đệm khí chống sốc"));
+        options.add(new ShippingRateOption("GHN", "Giao Hàng Nhanh (GHN Logistics)", "Giao Hàng Nhanh Siêu Tốc", ghnFee, isHubCity ? 12 : 36, "Cam kết giao hàng đúng hẹn, đồng kiểm trước khi nhận"));
+        options.add(new ShippingRateOption("VIETTEL_POST", "Viettel Post", "Chuyển Phát Nhanh Bay", viettelFee, isHubCity ? 24 : 48, "Mạng lưới bưu cục phủ sóng 100% xã/phường trên toàn quốc"));
 
         return options;
     }
@@ -113,25 +121,71 @@ public class ShippingCarrierService {
         TrackingResponse resp = new TrackingResponse();
 
         String code = order != null ? order.getOrderCode() : orderCode;
+        String whName = (order != null && order.getPickupWarehouseName() != null && !order.getPickupWarehouseName().isEmpty())
+                ? order.getPickupWarehouseName() : "Kho Tổng Miền Nam (TP. Hồ Chí Minh)";
+        String shipAddr = (order != null && order.getShippingAddress() != null && !order.getShippingAddress().isEmpty())
+                ? order.getShippingAddress() : "TP. Hồ Chí Minh";
+        String shipCity = (order != null && order.getShippingCity() != null && !order.getShippingCity().isEmpty())
+                ? order.getShippingCity() : "TP. Hồ Chí Minh";
+        String status = (order != null && order.getOrderStatus() != null) ? order.getOrderStatus().toUpperCase(Locale.ROOT) : "CHO_XAC_NHAN";
+        boolean isBopis = order != null && "NHAN_TAI_KHO".equalsIgnoreCase(order.getShippingMethod());
+
         resp.setOrderCode(code);
-        resp.setTrackingCode("GHTK-VN-" + Math.abs(code.hashCode() % 1000000));
-        resp.setCarrier("Giao Hàng Tiết Kiệm Express (GHTK)");
-        resp.setShipperName("Nguyễn Văn Tuấn");
-        resp.setShipperPhone("0908.777.666");
+        resp.setTrackingCode((isBopis ? "BOPIS-TS-" : "GHTK-VN-") + Math.abs(code.hashCode() % 1000000));
+        resp.setCarrier(isBopis ? "Nhận trực tiếp tại Kho TechStore (BOPIS)" : "Giao Hàng Tiết Kiệm Express (GHTK)");
+        resp.setShipperName(isBopis ? "Nhân viên Quầy Giao Nhận Kho" : "Nguyễn Văn Tuấn");
+        resp.setShipperPhone(isBopis ? "1800 6868" : "0908.777.666");
 
         LocalDateTime now = LocalDateTime.now();
         List<TrackingMilestone> list = new ArrayList<>();
 
-        list.add(new TrackingMilestone(now.minusHours(28).format(TIME_FMT), "ĐÃ TIẾP NHẬN ĐƠN", "Kho Tổng Miền Nam (TP.HCM)", "Nhân viên kho TechStore đã đóng gói nguyên seal và dán tem niêm phong chống sốc."));
-        list.add(new TrackingMilestone(now.minusHours(20).format(TIME_FMT), "XUẤT KHO TRUNG CHUYỂN", "Hub Logistics Tân Bình", "Container vận chuyển đã nhận kiện hàng, bắt đầu hành trình."));
-        list.add(new TrackingMilestone(now.minusHours(8).format(TIME_FMT), "ĐẾN BƯU CỤC PHÁT", "Bưu cục GHTK Quận Tân Bình, TP.HCM", "Kiện hàng đã đến bưu cục gần địa chỉ nhận, đang phân tuyến shipper."));
-        list.add(new TrackingMilestone(now.minusHours(2).format(TIME_FMT), "ĐANG GIAO HÀNG", "Khu vực giao: 236B Lê Văn Sỹ", "Shipper Nguyễn Văn Tuấn đang trên đường giao kiện hàng tới quý khách."));
+        list.add(new TrackingMilestone(
+                order != null && order.getCreatedAt() != null ? order.getCreatedAt() : now.minusHours(12).format(TIME_FMT),
+                "ĐÃ TIẾP NHẬN ĐƠN HÀNG",
+                whName,
+                "Hệ thống TechStore đã tiếp nhận đơn hàng #" + code + " và giữ chỗ tồn kho tự động."
+        ));
 
-        if (order != null && "HOAN_THANH".equals(order.getOrderStatus())) {
-            list.add(new TrackingMilestone(now.minusMinutes(30).format(TIME_FMT), "GIAO THÀNH CÔNG", "236B Lê Văn Sỹ, Phường Tân Sơn Hòa", "Khách hàng đã đồng kiểm và ký nhận kiện hàng đầy đủ."));
-            resp.setCurrentStatus("GIAO THÀNH CÔNG");
+        if ("DA_HUY".equals(status)) {
+            list.add(new TrackingMilestone(now.format(TIME_FMT), "ĐƠN HÀNG ĐÃ HỦY", whName,
+                    "Đơn hàng đã được hủy và toàn bộ số lượng sản phẩm đã được hoàn trả lại kho xuất."));
+            resp.setCurrentStatus("ĐÃ HỦY ĐƠN");
+            resp.setMilestones(list);
+            return resp;
+        }
+
+        if ("CHO_XAC_NHAN".equals(status)) {
+            resp.setCurrentStatus("CHỜ XÁC NHẬN & ĐÓNG GÓI");
+            resp.setMilestones(list);
+            return resp;
+        }
+
+        list.add(new TrackingMilestone(now.minusHours(6).format(TIME_FMT), "ĐANG ĐÓNG GÓI & KIỂM TRA KHO", whName,
+                "Nhân viên kho đã quét mã vạch SKU, kiểm tra ngoại quan, dán tem bảo hành điện tử và niêm phong chống sốc."));
+
+        if ("DANG_XU_LY".equals(status)) {
+            resp.setCurrentStatus(isBopis ? "SẴN SÀNG NHẬN TẠI KHO" : "ĐANG XỬ LÝ TẠI KHO");
+            resp.setMilestones(list);
+            return resp;
+        }
+
+        if (!isBopis) {
+            list.add(new TrackingMilestone(now.minusHours(3).format(TIME_FMT), "ĐÃ BÀN GIAO ĐƠN VỊ VẬN CHUYỂN",
+                    "Trung tâm trung chuyển " + shipCity,
+                    "Kiện hàng đã xuất kho " + whName + " và bàn giao cho hãng vận chuyển GHTK Express."));
+            list.add(new TrackingMilestone(now.minusHours(1).format(TIME_FMT), "ĐANG GIAO ĐẾN KHÁCH HÀNG",
+                    shipAddr,
+                    "Shipper Nguyễn Văn Tuấn đang trên đường giao kiện hàng tới địa chỉ nhận."));
+        }
+
+        if ("HOAN_THANH".equals(status)) {
+            list.add(new TrackingMilestone(now.minusMinutes(15).format(TIME_FMT),
+                    isBopis ? "ĐÃ BÀN GIAO TẠI KHO" : "GIAO HÀNG THÀNH CÔNG",
+                    isBopis ? whName : shipAddr,
+                    "Khách hàng đã đồng kiểm sản phẩm nguyên seal và hoàn tất ký nhận điện tử."));
+            resp.setCurrentStatus("HOÀN THÀNH");
         } else {
-            resp.setCurrentStatus("ĐANG GIAO HÀNG");
+            resp.setCurrentStatus("ĐANG VẬN CHUYỂN");
         }
 
         resp.setMilestones(list);

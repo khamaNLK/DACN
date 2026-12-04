@@ -75,13 +75,15 @@ public class PCBuilderService {
             }
         }
 
-        // 4. Rule: Mainboard Form Factor vs Case Form Factor
-        if (mb != null && pcCase != null) {
-            if ("ATX".equalsIgnoreCase(mb.getFormFactor()) && "Micro-ATX".equalsIgnoreCase(pcCase.getFormFactor())) {
+        // 4. Rule: Mainboard Form Factor vs Case Form Factor (ATX > Micro-ATX > Mini-ITX)
+        if (mb != null && pcCase != null && mb.getFormFactor() != null && pcCase.getFormFactor() != null) {
+            int mbRank = formFactorRank(mb.getFormFactor());
+            int caseRank = formFactorRank(pcCase.getFormFactor());
+            if (mbRank > caseRank) {
                 res.setCompatible(false);
                 res.getErrorMessages().add(String.format(
-                        "XUNG ĐỘT KÍCH THƯỚC: Bo mạch chủ %s chuẩn kích thước ATX (cỡ lớn), không thể lắp vừa vỏ Case %s chuẩn Mini/Micro-ATX (cỡ nhỏ)!",
-                        mb.getName(), pcCase.getName()
+                        "XUNG ĐỘT KÍCH THƯỚC: Bo mạch chủ %s chuẩn [%s] lớn hơn khoang hỗ trợ tối đa [%s] của vỏ Case %s!",
+                        mb.getName(), mb.getFormFactor(), pcCase.getFormFactor(), pcCase.getName()
                 ));
             }
         }
@@ -120,7 +122,8 @@ public class PCBuilderService {
         if (ram != null) totalTdp += (sel.getRamQty() > 0 ? sel.getRamQty() : 1) * 15;
 
         res.setEstimatedTotalTdpWatt(totalTdp);
-        int recommendedPsu = totalTdp + 150; // safety headroom
+        // Real-world PSU efficiency headroom: 35% safety margin rounded up to 50W, min +150W
+        int recommendedPsu = Math.max(totalTdp + 150, (int) (Math.ceil((totalTdp * 1.35) / 50.0) * 50));
         res.setRecommendedPsuWatt(recommendedPsu);
 
         if (psu != null) {
@@ -134,9 +137,31 @@ public class PCBuilderService {
                 ));
             } else if (selectedWatt < recommendedPsu) {
                 res.getWarningMessages().add(String.format(
-                        "CẢNH BÁO NGUỒN: Bộ nguồn %d W đủ chạy nhưng mức dự phòng (headroom) chỉ có %d W. Khuyến nghị nên chọn nguồn tối thiểu %d W để bảo vệ linh kiện và nâng cấp về sau.",
+                        "CẢNH BÁO NGUỒN: Bộ nguồn %d W đủ chạy nhưng mức dự phòng (headroom) chỉ có %d W. Khuyến nghị nên chọn nguồn tối thiểu %d W (chuẩn hiệu suất 80 Plus) để vận hành bền bỉ.",
                         selectedWatt, (selectedWatt - totalTdp), recommendedPsu
                 ));
+            }
+        }
+
+        // 7B. Rule 07: CPU vs GPU Bottleneck Balance Warning
+        if (cpu != null && gpu != null && cpu.getPrice() > 0 && gpu.getPrice() > 0) {
+            if (gpu.getPrice() > cpu.getPrice() * 3.5) {
+                res.getWarningMessages().add(String.format(
+                        "CẢNH BÁO NGHẼN CỔ CHAI (CPU BOTTLENECK): Card đồ họa %s quá mạnh so với vi xử lý %s. Khuyến nghị nâng cấp CPU để phát huy tối đa hiệu năng GPU ở 1080p/2K.",
+                        gpu.getName(), cpu.getName()
+                ));
+            } else if (cpu.getPrice() > gpu.getPrice() * 2.5) {
+                res.getWarningMessages().add(String.format(
+                        "CẢNH BÁO CÂN BẰNG CẤU HÌNH (GPU BOTTLENECK): Vi xử lý %s mạnh vượt trội so với card %s. Nếu mục đích chơi game 2K/4K, bạn nên cân nhắc nâng cấp VGA.",
+                        cpu.getName(), gpu.getName()
+                ));
+            }
+        }
+
+        // 7C. Stock availability check for chosen components
+        for (Product p : selectedMap.values()) {
+            if (p.getTotalStock() <= 0) {
+                res.getWarningMessages().add("CẢNH BÁO TỒN KHO: Linh kiện [" + p.getName() + "] hiện tạm hết hàng trên 5 kho — vui lòng chọn linh kiện thay thế hoặc chờ nhập kho!");
             }
         }
 
@@ -149,6 +174,14 @@ public class PCBuilderService {
         res.setBenchmarkScore(Math.min(15000, score));
 
         return res;
+    }
+
+    private int formFactorRank(String ff) {
+        String s = ff.trim().toUpperCase(Locale.ROOT);
+        if (s.contains("E-ATX") || s.contains("EATX")) return 4;
+        if (s.contains("MINI-ITX") || s.contains("ITX")) return 1;
+        if (s.contains("MICRO") || s.contains("M-ATX") || s.contains("MATX")) return 2;
+        return 3; // Standard ATX / Mid-Tower
     }
 
     private Product getProduct(String id) {

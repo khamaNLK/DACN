@@ -10,7 +10,7 @@
  */
 (function () {
   const nativeFetch = window.fetch.bind(window);
-  const STORAGE_KEY = 'techstore_cloud_state_v5';
+  const STORAGE_KEY = 'techstore_cloud_state_v6';
   const API_BASE_KEY = 'techstore_api_base_url';
   const IOT_AUTHORIZED_ROLES = ['ROLE_ADMIN', 'ROLE_WAREHOUSE_MANAGER', 'ROLE_LOGISTICS'];
   const WAREHOUSE_CODES = ['WH-HN', 'WH-HP', 'WH-DN', 'WH-HCM', 'WH-CT'];
@@ -282,14 +282,14 @@
     ];
 
     const repairPackages = [
-      { id: 'PKG-01', name: 'Vệ Sinh Laptop & Tra Keo Tản Nhiệt MX-4 / Kim Loại Lỏng', category: 'VE_SINH', price: 150000, estimatedTime: '30 - 45 Phút', warranty: '3 Tháng', description: 'Tháo máy vệ sinh bụi bẩn quạt tản, tra keo tản nhiệt Arctic MX-4 chính hãng giúp giảm 10 - 20°C nhiệt độ CPU/GPU.', icon: 'fa-fan' },
-      { id: 'PKG-02', name: 'Vệ Sinh PC Desktop, Thổi Bụi & Đi Lại Dây Nguồn Gọn Gàng', category: 'VE_SINH', price: 180000, estimatedTime: '45 - 60 Phút', warranty: '3 Tháng', description: 'Thổi bụi áp lực cao các linh kiện mainboard, vga, nguồn. Tra keo làm mát và bó gọn dây cáp.', icon: 'fa-desktop' },
-      { id: 'PKG-03', name: 'Cài Đặt Windows 11 Bản Quyền & Phần Mềm Thiết Kế / Văn Phòng', category: 'PHAN_MEM', price: 150000, estimatedTime: '30 - 45 Phút', warranty: '1 Tháng', description: 'Cài win sạch (Clean Install), kích hoạt bản quyền kỹ thuật số, cài full driver và Office, PDF, Chrome...', icon: 'fa-laptop-code' },
-      { id: 'PKG-04', name: 'Nâng Cấp SSD M.2 NVMe / RAM Lấy Ngay (Hỗ Trợ Chuyển Dữ Liệu)', category: 'NANG_CAP', price: 200000, estimatedTime: '20 - 30 Phút', warranty: '36 Tháng (Linh kiện)', description: 'Clone toàn bộ hệ điều hành và dữ liệu sang ổ cứng SSD mới không mất dữ liệu, máy chạy nhanh gấp 10 lần.', icon: 'fa-microchip' },
-      { id: 'PKG-05', name: 'Sửa Chữa Mainboard Laptop / PC Mất Nguồn, Chập Nguồn', category: 'PHAN_CUNG', price: 550000, estimatedTime: '1 - 2 Ngày', warranty: '6 Tháng', description: 'Đo đạc sơ đồ schematic, sửa mạch sạc, IC nguồn, tụ chập, thay thế linh kiện SMD chuẩn kỹ thuật.', icon: 'fa-screwdriver-wrench' },
-      { id: 'PKG-06', name: 'Thay Màn Hình, Bàn Phím, Pin Laptop Chính Hãng Chuẩn Hãng', category: 'PHAN_CUNG', price: 450000, estimatedTime: '30 - 60 Phút', warranty: '12 Tháng', description: 'Thay linh kiện zin chính hãng 100% cho Dell, ASUS, Lenovo, MSI, HP, MacBook. Test trước mặt khách.', icon: 'fa-laptop' },
-      { id: 'PKG-07', name: 'Bảo Trì Phòng Máy Doanh Nghiệp, Trường Học (Từ 10 Máy)', category: 'BAO_TRI', price: 90000, estimatedTime: 'Theo Hợp Đồng', warranty: 'Bảo hành định kỳ', description: 'Vệ sinh, tối ưu hệ điều hành bootrom, kiểm tra mạng LAN, nguồn điện 24/7.', icon: 'fa-network-wired' },
-      { id: 'PKG-08', name: 'Cứu Dữ Liệu Ổ Cứng Hỏng Cơ, Chết Chip, Format Nhầm', category: 'CUU_DU_LIEU', price: 600000, estimatedTime: '1 - 3 Ngày', warranty: 'Bảo mật 100%', description: 'Phục hồi dữ liệu phòng sạch tiêu chuẩn quốc tế, trích xuất hình ảnh và tài liệu quan trọng.', icon: 'fa-database' }
+      { id: 'PKG-01', name: 'Vệ Sinh Laptop & Tra Keo Tản Nhiệt MX-4 / Kim Loại Lỏng', category: 'VE_SINH', price: 150000, duration: '30 - 45 Phút', estimatedTime: '30 - 45 Phút', warranty: '3 Tháng', description: 'Tháo máy vệ sinh bụi bẩn quạt tản, tra keo tản nhiệt Arctic MX-4 chính hãng giúp giảm 10 - 20°C nhiệt độ CPU/GPU.', icon: 'fa-fan' },
+      { id: 'PKG-02', name: 'Vệ Sinh PC Desktop, Thổi Bụi & Đi Lại Dây Nguồn Gọn Gàng', category: 'VE_SINH', price: 180000, duration: '45 - 60 Phút', estimatedTime: '45 - 60 Phút', warranty: '3 Tháng', description: 'Thổi bụi áp lực cao các linh kiện mainboard, vga, nguồn. Tra keo làm mát và bó gọn dây cáp.', icon: 'fa-desktop' },
+      { id: 'PKG-03', name: 'Cài Đặt Windows 11 Bản Quyền & Phần Mềm Thiết Kế / Văn Phòng', category: 'PHAN_MEM', price: 150000, duration: '30 - 45 Phút', estimatedTime: '30 - 45 Phút', warranty: '1 Tháng', description: 'Cài win sạch (Clean Install), kích hoạt bản quyền kỹ thuật số, cài full driver và Office, PDF, Chrome...', icon: 'fa-laptop-code' },
+      { id: 'PKG-04', name: 'Nâng Cấp SSD M.2 NVMe / RAM Lấy Ngay (Hỗ Trợ Chuyển Dữ Liệu)', category: 'NANG_CAP', price: 200000, duration: '20 - 30 Phút', estimatedTime: '20 - 30 Phút', warranty: '36 Tháng (Linh kiện)', description: 'Clone toàn bộ hệ điều hành và dữ liệu sang ổ cứng SSD mới không mất dữ liệu, máy chạy nhanh gấp 10 lần.', icon: 'fa-microchip' },
+      { id: 'PKG-05', name: 'Sửa Chữa Mainboard Laptop / PC Mất Nguồn, Chập Nguồn', category: 'PHAN_CUNG', price: 550000, duration: '1 - 2 Ngày', estimatedTime: '1 - 2 Ngày', warranty: '6 Tháng', description: 'Đo đạc sơ đồ schematic, sửa mạch sạc, IC nguồn, tụ chập, thay thế linh kiện SMD chuẩn kỹ thuật.', icon: 'fa-screwdriver-wrench' },
+      { id: 'PKG-06', name: 'Thay Màn Hình, Bàn Phím, Pin Laptop Chính Hãng Chuẩn Hãng', category: 'PHAN_CUNG', price: 450000, duration: '30 - 60 Phút', estimatedTime: '30 - 60 Phút', warranty: '12 Tháng', description: 'Thay linh kiện zin chính hãng 100% cho Dell, ASUS, Lenovo, MSI, HP, MacBook. Test trước mặt khách.', icon: 'fa-laptop' },
+      { id: 'PKG-07', name: 'Bảo Trì Phòng Máy Doanh Nghiệp, Trường Học (Từ 10 Máy)', category: 'BAO_TRI', price: 90000, duration: 'Theo Hợp Đồng', estimatedTime: 'Theo Hợp Đồng', warranty: 'Bảo hành định kỳ', description: 'Vệ sinh, tối ưu hệ điều hành bootrom, kiểm tra mạng LAN, nguồn điện 24/7.', icon: 'fa-network-wired' },
+      { id: 'PKG-08', name: 'Cứu Dữ Liệu Ổ Cứng Hỏng Cơ, Chết Chip, Format Nhầm', category: 'CUU_DU_LIEU', price: 600000, duration: '1 - 3 Ngày', estimatedTime: '1 - 3 Ngày', warranty: 'Bảo mật 100%', description: 'Phục hồi dữ liệu phòng sạch tiêu chuẩn quốc tế, trích xuất hình ảnh và tài liệu quan trọng.', icon: 'fa-database' }
     ];
 
     const repairTickets = [
@@ -462,9 +462,16 @@
       compatible = false;
       errorMessages.push(`XUNG ĐỘT BỘ NHỚ RAM: Bo mạch chủ ${mb.name} yêu cầu RAM [${mb.ramType}], nhưng thanh RAM bạn chọn là [${ram.ramType}].`);
     }
-    if (mb && pcCase && mb.formFactor === 'ATX' && pcCase.formFactor === 'Micro-ATX') {
+    const ffRank = (ff) => {
+      const s = String(ff || '').toUpperCase();
+      if (s.includes('E-ATX') || s.includes('EATX')) return 4;
+      if (s.includes('MINI-ITX') || s.includes('ITX')) return 1;
+      if (s.includes('MICRO') || s.includes('M-ATX') || s.includes('MATX')) return 2;
+      return 3;
+    };
+    if (mb && pcCase && mb.formFactor && pcCase.formFactor && ffRank(mb.formFactor) > ffRank(pcCase.formFactor)) {
       compatible = false;
-      errorMessages.push(`XUNG ĐỘT KÍCH THƯỚC: Mainboard ${mb.name} chuẩn ATX không thể lắp vừa Case ${pcCase.name} chuẩn Micro-ATX!`);
+      errorMessages.push(`XUNG ĐỘT KÍCH THƯỚC: Bo mạch chủ ${mb.name} chuẩn [${mb.formFactor}] không thể lắp vừa Case ${pcCase.name} chuẩn [${pcCase.formFactor}]!`);
     }
     if (gpu && pcCase && gpu.vgaLengthMm > 0 && pcCase.caseMaxVgaLengthMm > 0 && gpu.vgaLengthMm > pcCase.caseMaxVgaLengthMm) {
       compatible = false;
@@ -480,7 +487,7 @@
     if (gpu) totalTdp += gpu.tdpWatt || 115;
     if (ssd) totalTdp += ssd.tdpWatt || 10;
     if (ram) totalTdp += Math.max(1, sel.ramQty || 1) * 15;
-    const recommendedPsuWatt = totalTdp + 150;
+    const recommendedPsuWatt = Math.max(totalTdp + 150, Math.ceil((totalTdp * 1.35) / 50) * 50);
     const selectedPsuWatt = psu ? (psu.psuWattage || 0) : 0;
 
     if (psu) {
@@ -488,9 +495,21 @@
         compatible = false;
         errorMessages.push(`NGUỒN PSU KHÔNG ĐỦ CÔNG SUẤT: Hệ thống tiêu thụ ${totalTdp}W nhưng nguồn chỉ có ${selectedPsuWatt}W!`);
       } else if (selectedPsuWatt < recommendedPsuWatt) {
-        warningMessages.push(`CẢNH BÁO NGUỒN: Nguồn ${selectedPsuWatt}W đủ chạy nhưng khuyến nghị từ ${recommendedPsuWatt}W để dự phòng ổn định.`);
+        warningMessages.push(`CẢNH BÁO NGUỒN: Nguồn ${selectedPsuWatt}W đủ chạy nhưng khuyến nghị từ ${recommendedPsuWatt}W (chuẩn 80 Plus) để dự phòng ổn định.`);
       }
     }
+    if (cpu && gpu && cpu.price > 0 && gpu.price > 0) {
+      if (gpu.price > cpu.price * 3.5) {
+        warningMessages.push(`CẢNH BÁO NGHẼN CỔ CHAI (CPU BOTTLENECK): Card ${gpu.name} quá mạnh so với CPU ${cpu.name}. Khuyến nghị nâng cấp CPU để phát huy tối đa hiệu năng GPU.`);
+      } else if (cpu.price > gpu.price * 2.5) {
+        warningMessages.push(`CẢNH BÁO CÂN BẰNG CẤU HÌNH (GPU BOTTLENECK): CPU ${cpu.name} mạnh vượt trội so với card ${gpu.name}. Nên cân nhắc nâng cấp VGA nếu chơi game 2K/4K.`);
+      }
+    }
+    Object.values(selectedComponents).forEach(comp => {
+      if ((comp.totalStock || 0) <= 0) {
+        warningMessages.push(`CẢNH BÁO TỒN KHO: Linh kiện [${comp.name}] hiện tạm hết hàng trên 5 kho!`);
+      }
+    });
 
     let score = 1500;
     if (cpu) score += Math.floor((cpu.price / 1e6) * 450);
@@ -1109,6 +1128,15 @@
     }
     if (path === '/api/products' && method === 'POST') {
       const existing = state.products.find(p => (body.id && p.id === body.id) || (body.code && (p.code || '').toUpperCase() === String(body.code).toUpperCase()));
+      if (!existing && (!body.name || !String(body.name).trim())) {
+        return jsonRes({ success: false, message: 'Tên sản phẩm không được để trống!' }, 400);
+      }
+      if (body.price !== undefined && Number(body.price) <= 0) {
+        return jsonRes({ success: false, message: 'Giá bán sản phẩm phải lớn hơn 0đ!' }, 400);
+      }
+      if (body.totalStock !== undefined && Number(body.totalStock) < 0) {
+        return jsonRes({ success: false, message: 'Số lượng tồn kho không thể âm!' }, 400);
+      }
       const id = existing ? existing.id : (body.id || ('PRD-' + Date.now().toString().slice(-5)));
       const price = Number(body.price) || (existing ? existing.price : 1000000);
       const origPrice = Number(body.originalPrice) || (existing ? existing.originalPrice : Math.round(price * 1.15));
@@ -1185,20 +1213,36 @@
       return p ? jsonRes(p) : jsonRes({ error: 'Not found' }, 404);
     }
 
-    // --- AUTH ---
+    // --- AUTH (WITH REAL-WORLD VALIDATION & NO PRIVILEGE ESCALATION) ---
+    const sanitizeU = (u) => u ? { id: u.id, username: u.username, fullName: u.fullName, email: u.email, phone: u.phone, address: u.address, role: u.role, avatarUrl: u.avatarUrl } : null;
     if (path === '/api/auth/login' && method === 'POST') {
-      const u = state.users.find(x => (x.username === body.username || x.email === body.username) && x.password === body.password);
+      const uname = String(body.username || '').trim();
+      const u = state.users.find(x => (x.username.toLowerCase() === uname.toLowerCase() || (x.email || '').toLowerCase() === uname.toLowerCase()) && x.password === body.password);
       if (!u) return jsonRes({ success: false, message: 'Sai tên đăng nhập hoặc mật khẩu!' }, 401);
-      return jsonRes({ success: true, message: 'Đăng nhập thành công!', user: u, token: 'JWT-' + btoa(u.username + ':' + Date.now()) });
+      return jsonRes({ success: true, message: 'Đăng nhập thành công!', user: sanitizeU(u), token: 'JWT-' + btoa(u.username + ':' + Date.now()) });
     }
     if (path === '/api/auth/register' && method === 'POST') {
-      if (state.users.some(x => x.username === body.username)) {
+      const username = String(body.username || '').trim();
+      const password = String(body.password || '');
+      const fullName = String(body.fullName || '').trim();
+      const email = String(body.email || '').trim();
+      const phone = String(body.phone || '').trim().replace(/[\s.\-]/g, '');
+      if (!/^[A-Za-z0-9_.\-]{3,32}$/.test(username)) return jsonRes({ success: false, message: 'Tên đăng nhập phải từ 3–32 ký tự, chỉ gồm chữ, số và dấu gạch dưới!' }, 400);
+      if (fullName.length < 2) return jsonRes({ success: false, message: 'Họ và tên phải có ít nhất 2 ký tự!' }, 400);
+      if (password.length < 6) return jsonRes({ success: false, message: 'Mật khẩu phải có tối thiểu 6 ký tự!' }, 400);
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return jsonRes({ success: false, message: 'Địa chỉ Email không hợp lệ!' }, 400);
+      if (phone && !/^0[0-9]{9,10}$/.test(phone)) return jsonRes({ success: false, message: 'Số điện thoại Việt Nam phải bắt đầu bằng 0 và gồm 10–11 chữ số!' }, 400);
+      if (state.users.some(x => x.username.toLowerCase() === username.toLowerCase())) {
         return jsonRes({ success: false, message: 'Tên đăng nhập đã tồn tại!' }, 400);
       }
-      const nu = { id: 'USR-' + Date.now().toString().slice(-4), username: body.username, password: body.password, fullName: body.fullName, email: body.email, phone: body.phone || '0909000000', address: body.address || 'TP. Hồ Chí Minh', role: 'ROLE_CUSTOMER', avatarUrl: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120' };
+      if (email && state.users.some(x => (x.email || '').toLowerCase() === email.toLowerCase())) {
+        return jsonRes({ success: false, message: 'Email này đã được sử dụng!' }, 400);
+      }
+      // Security: always ROLE_CUSTOMER on public registration
+      const nu = { id: 'USR-' + Date.now().toString().slice(-4), username, password, fullName, email: email || (username + '@techstore.vn'), phone: phone || '0900000000', address: body.address || 'TP. Hồ Chí Minh', role: 'ROLE_CUSTOMER', avatarUrl: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120' };
       state.users.push(nu);
       saveState(state);
-      return jsonRes({ success: true, user: nu, token: 'JWT-' + btoa(nu.username) });
+      return jsonRes({ success: true, user: sanitizeU(nu), token: 'JWT-' + btoa(nu.username) });
     }
     if (path === '/api/auth/google-simulate' && method === 'POST') {
       const u = state.users[0];
@@ -1248,11 +1292,20 @@
     if (path === '/api/warehouses/transfer-stock' && method === 'POST') {
       if (!isIotAllowed) return forbiddenIoT();
       const { productId, fromWarehouseCode, toWarehouseCode, quantity } = body;
-      const qty = Number(quantity) || 1;
+      const qty = Number(quantity) || 0;
+      if (!WAREHOUSE_CODES.includes(fromWarehouseCode) || !WAREHOUSE_CODES.includes(toWarehouseCode)) {
+        return jsonRes({ success: false, message: 'Mã kho nguồn hoặc kho đích không tồn tại trong hệ thống 5 kho toàn quốc!' }, 400);
+      }
+      if (fromWarehouseCode === toWarehouseCode) {
+        return jsonRes({ success: false, message: 'Kho nguồn và kho đích không được trùng nhau!' }, 400);
+      }
+      if (qty <= 0) {
+        return jsonRes({ success: false, message: 'Số lượng điều chuyển phải lớn hơn 0!' }, 400);
+      }
       const p = state.products.find(x => x.id === productId);
       if (!p) return jsonRes({ success: false, message: 'Không tìm thấy sản phẩm!' }, 404);
       const fromStock = (p.warehouseStock && p.warehouseStock[fromWarehouseCode]) || 0;
-      if (fromStock < qty) return jsonRes({ success: false, message: `Kho ${fromWarehouseCode} chỉ còn ${fromStock} sản phẩm, không đủ điều chuyển!` });
+      if (fromStock < qty) return jsonRes({ success: false, message: `Kho ${fromWarehouseCode} chỉ còn ${fromStock} sản phẩm, không đủ điều chuyển!` }, 400);
       const toStock = (p.warehouseStock && p.warehouseStock[toWarehouseCode]) || 0;
       p.warehouseStock[fromWarehouseCode] = fromStock - qty;
       p.warehouseStock[toWarehouseCode] = toStock + qty;
@@ -1355,28 +1408,37 @@
     if (/^\/api\/orders\/[^/]+\/status$/.test(path) && method === 'PUT') {
       const code = decodeURIComponent(path.split('/')[3]);
       const ord = state.orders.find(o => o.orderCode === code);
-      if (ord) {
-        const nextStatus = body.status || ord.orderStatus;
-        if (nextStatus === 'DA_HUY' && ord.orderStatus !== 'DA_HUY') {
-          const whCode = ord.pickupWarehouseId || 'WH-HCM';
-          (ord.items || []).forEach(it => {
-            const p = state.products.find(x => x.id === it.productId);
-            if (p) {
-              ensureProductStockStruct(p);
-              const before = p.warehouseStock[whCode] || 0;
-              p.warehouseStock[whCode] = before + (it.quantity || 1);
-              p.totalStock = WAREHOUSE_CODES.reduce((s, w) => s + (p.warehouseStock[w] || 0), 0);
-              p.version = (p.version || 1) + 1;
-              state.stockMovements.unshift({ id: 'STK-' + Math.random().toString(36).slice(2, 10).toUpperCase(), productId: p.id, productCode: p.code, productName: p.name, warehouseCode: whCode, changeType: 'ORDER_RESTORE', quantityBefore: before, quantityChange: it.quantity || 1, quantityAfter: p.warehouseStock[whCode], referenceBatch: ord.orderCode, note: `Hoàn trả tồn kho do hủy đơn #${ord.orderCode}`, performedBy: userRole || 'admin', createdAt: nowStr() });
-            }
-          });
-        }
-        if (nextStatus === 'HOAN_THANH') ord.paymentStatus = 'DA_THANH_TOAN';
-        ord.orderStatus = nextStatus;
-        saveState(state);
-        return jsonRes(ord);
+      if (!ord) return jsonRes({ success: false, message: 'Không tìm thấy đơn hàng!' }, 404);
+      const cur = (ord.orderStatus || 'CHO_XAC_NHAN').toUpperCase();
+      const nextStatus = String(body.status || cur).toUpperCase();
+      if (cur === nextStatus) return jsonRes({ success: true, orderCode: code, status: cur });
+      if (cur === 'DA_HUY') return jsonRes({ success: false, message: `Đơn hàng #${code} đã HỦY (trạng thái kết thúc), không thể mở lại!` }, 400);
+      if (cur === 'HOAN_THANH') return jsonRes({ success: false, message: `Đơn hàng #${code} đã HOÀN THÀNH bàn giao, không thể thay đổi trạng thái hoặc hủy!` }, 400);
+      if (cur === 'DANG_VAN_CHUYEN' && ['CHO_XAC_NHAN', 'DANG_XU_LY', 'DA_HUY'].includes(nextStatus)) {
+        return jsonRes({ success: false, message: `Đơn hàng #${code} đã bàn giao vận chuyển, không thể quay ngược trạng thái hoặc hủy trực tiếp!` }, 400);
       }
-      return jsonRes({}, 404);
+      if (cur === 'CHO_XAC_NHAN' && nextStatus === 'HOAN_THANH') {
+        return jsonRes({ success: false, message: 'Không thể nhảy cóc từ Chờ xác nhận sang Hoàn thành! Vui lòng chuyển sang Đang xử lý kho trước.' }, 400);
+      }
+      if (nextStatus === 'DA_HUY') {
+        const whCode = ord.pickupWarehouseId || 'WH-HCM';
+        (ord.items || []).forEach(it => {
+          const p = state.products.find(x => x.id === it.productId);
+          if (p) {
+            ensureProductStockStruct(p);
+            const before = p.warehouseStock[whCode] || 0;
+            p.warehouseStock[whCode] = before + (it.quantity || 1);
+            p.totalStock = WAREHOUSE_CODES.reduce((s, w) => s + (p.warehouseStock[w] || 0), 0);
+            p.version = (p.version || 1) + 1;
+            state.stockMovements.unshift({ id: 'STK-' + Math.random().toString(36).slice(2, 10).toUpperCase(), productId: p.id, productCode: p.code, productName: p.name, warehouseCode: whCode, changeType: 'ORDER_RESTORE', quantityBefore: before, quantityChange: it.quantity || 1, quantityAfter: p.warehouseStock[whCode], referenceBatch: ord.orderCode, note: `Hoàn trả tồn kho do hủy đơn #${ord.orderCode}`, performedBy: userRole || 'admin', createdAt: nowStr() });
+          }
+        });
+        if (ord.paymentStatus === 'DA_THANH_TOAN') ord.paymentStatus = 'CHO_HOAN_TIEN';
+      }
+      if (nextStatus === 'HOAN_THANH') ord.paymentStatus = 'DA_THANH_TOAN';
+      ord.orderStatus = nextStatus;
+      saveState(state);
+      return jsonRes({ success: true, orderCode: code, status: nextStatus, order: ord });
     }
     if (/^\/api\/orders\/[^/]+\/cancel$/.test(path) && method === 'POST') {
       const code = decodeURIComponent(path.split('/')[3]);
@@ -1398,10 +1460,12 @@
               state.stockMovements.unshift({ id: 'STK-' + Math.random().toString(36).slice(2, 10).toUpperCase(), productId: p.id, productCode: p.code, productName: p.name, warehouseCode: whCode, changeType: 'ORDER_RESTORE', quantityBefore: before, quantityChange: it.quantity || 1, quantityAfter: p.warehouseStock[whCode], referenceBatch: ord.orderCode, note: `Hoàn trả tồn kho do khách hủy đơn #${ord.orderCode}`, performedBy: 'customer', createdAt: nowStr() });
             }
           });
+          if (ord.paymentStatus === 'DA_THANH_TOAN') ord.paymentStatus = 'CHO_HOAN_TIEN';
         }
         ord.orderStatus = 'DA_HUY';
         saveState(state);
-        return jsonRes({ success: true, message: `Đã hủy đơn ${code} và hoàn trả tồn kho về hệ thống thành công!` });
+        const refMsg = ord.paymentStatus === 'CHO_HOAN_TIEN' ? ' Yêu cầu hoàn tiền thanh toán online đã được ghi nhận.' : '';
+        return jsonRes({ success: true, message: `Đã hủy đơn ${code} và hoàn trả tồn kho về hệ thống thành công!${refMsg}` });
       }
       return jsonRes({ success: false, message: 'Không tìm thấy đơn hàng!' }, 404);
     }
@@ -1409,29 +1473,48 @@
       return jsonRes(state.orders);
     }
     if (path === '/api/orders' && method === 'POST') {
-      const items = (body.items || []).map(it => ({
-        productId: it.productId || it.id,
-        productName: it.productName || it.name,
-        price: Number(it.price) || 0,
-        quantity: Number(it.quantity) || 1,
-        imageUrl: it.imageUrl || ''
-      }));
+      const rawItems = Array.isArray(body.items) ? body.items : [];
+      if (!rawItems.length) return jsonRes({ success: false, message: 'Giỏ hàng đang trống! Không thể khởi tạo đơn hàng.' }, 400);
+      const shippingMethod = (body.shippingMethod || 'GIAO_TAN_NOI').toUpperCase();
+      if (shippingMethod === 'GIAO_TAN_NOI' && String(body.shippingAddress || '').trim().length < 5) {
+        return jsonRes({ success: false, message: 'Vui lòng nhập đầy đủ địa chỉ giao hàng (tối thiểu 5 ký tự)!' }, 400);
+      }
+
+      // Atomic Pre-Validation: Authoritative server prices + prevent overselling
+      const items = [];
+      for (const it of rawItems) {
+        const qty = Number(it.quantity) || 0;
+        if (qty <= 0) return jsonRes({ success: false, message: 'Số lượng đặt mua phải lớn hơn 0!' }, 400);
+        const prod = state.products.find(x => x.id === (it.productId || it.id));
+        if (!prod) return jsonRes({ success: false, message: `Sản phẩm [${it.productId || it.id}] không còn tồn tại trong hệ thống!` }, 400);
+        ensureProductStockStruct(prod);
+        if (qty > prod.totalStock) {
+          return jsonRes({ success: false, message: `Không đủ tồn kho: Sản phẩm [${prod.name}] chỉ còn ${prod.totalStock} chiếc trên toàn quốc (bạn đang đặt ${qty} chiếc)!` }, 400);
+        }
+        items.push({ productId: prod.id, productName: prod.name, price: prod.price, quantity: qty, imageUrl: prod.imageUrl || '', category: prod.category });
+      }
+
       const subtotal = items.reduce((s, i) => s + i.price * i.quantity, 0);
-      const isPickup = body.shippingMethod === 'NHAN_TAI_KHO';
-      const shippingFee = isPickup || subtotal >= 15000000 ? 0 : (Number(body.shippingFee) || 35000);
+      const isPickup = shippingMethod === 'NHAN_TAI_KHO';
+      const shippingFee = isPickup || subtotal >= 15000000 ? 0 : (Number(body.shippingFee) > 0 && Number(body.shippingFee) <= 200000 ? Number(body.shippingFee) : 35000);
       let discountAmount = 0;
       if (body.voucherCode) {
-        const promo = state.promotions.find(p => p.code.toUpperCase() === body.voucherCode.toUpperCase() && p.active !== false);
-        const minReq = promo ? (promo.minOrderAmount ?? promo.minOrderValue ?? 0) : 0;
-        if (promo && subtotal >= minReq) {
-          discountAmount = Math.min(promo.maxDiscountAmount, Math.round(subtotal * promo.discountPercent / 100));
+        const vCode = String(body.voucherCode).trim().toUpperCase();
+        const promo = state.promotions.find(p => p.code.toUpperCase() === vCode && p.active !== false);
+        if (!promo) return jsonRes({ success: false, message: `Mã giảm giá [${vCode}] không tồn tại hoặc đã tạm ngưng!` }, 400);
+        const reqPm = vCode.startsWith('VNPAY') ? 'VNPAY' : (vCode.startsWith('MOMO') ? 'MOMO' : null);
+        if (reqPm && body.paymentMethod && reqPm !== String(body.paymentMethod).toUpperCase()) {
+          return jsonRes({ success: false, message: `Mã [${vCode}] chỉ áp dụng khi thanh toán qua ${reqPm === 'VNPAY' ? 'Cổng VNPAY-QR' : 'Ví MoMo'}!` }, 400);
         }
+        const minReq = promo.minOrderAmount ?? promo.minOrderValue ?? 0;
+        if (subtotal < minReq) return jsonRes({ success: false, message: `Đơn tối thiểu ${fmtMoney(minReq)} mới áp dụng được mã ${vCode}!` }, 400);
+        discountAmount = Math.min(promo.maxDiscountAmount, Math.round(subtotal * promo.discountPercent / 100));
       }
       const d = new Date();
       const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
       const orderCode = `TS-${ymd}-${Math.floor(100 + Math.random() * 899)}`;
       let primaryWh = body.pickupWarehouseId;
-      if (!primaryWh || !WAREHOUSE_CODES.includes(primaryWh)) {
+      if (!isPickup || !primaryWh || !WAREHOUSE_CODES.includes(primaryWh)) {
         const cLow = (body.shippingCity || '').toLowerCase();
         primaryWh = cLow.includes('hà nội') ? 'WH-HN' : (cLow.includes('hải phòng') ? 'WH-HP' : (cLow.includes('đà nẵng') ? 'WH-DN' : (cLow.includes('cần thơ') ? 'WH-CT' : 'WH-HCM')));
       }
@@ -1441,7 +1524,7 @@
         userId: body.userId || 'USR-001', customerName: body.customerName || 'Khách hàng TechStore',
         customerPhone: body.customerPhone || '0909123456', customerEmail: body.customerEmail || 'khachhang@techstore.vn',
         shippingAddress: body.shippingAddress || 'TP. Hồ Chí Minh', shippingCity: body.shippingCity || 'TP. Hồ Chí Minh',
-        shippingMethod: body.shippingMethod || 'GIAO_TAN_NOI',
+        shippingMethod,
         pickupWarehouseId: primaryWh,
         pickupWarehouseName: wh ? wh.name : 'Kho Tổng Miền Nam (TP. Hồ Chí Minh)',
         voucherCode: body.voucherCode || null,
@@ -1449,7 +1532,7 @@
         paymentMethod: body.paymentMethod || 'COD', paymentStatus: 'CHO_THANH_TOAN',
         orderStatus: 'CHO_XAC_NHAN', createdAt: nowStr()
       };
-      // Deduct stock properly from warehouseStock + maintain Dual-DB invariant + log StockMovement
+      // Atomic stock deduction + StockMovement
       items.forEach(it => {
         const p = state.products.find(x => x.id === it.productId);
         if (p) {
@@ -1500,62 +1583,104 @@
     }
     if (path === '/api/payment/callback' && method === 'POST') {
       const ord = state.orders.find(o => o.orderCode === body.orderCode);
-      if (ord) {
+      if (!ord) return jsonRes({ success: false, message: 'Không tìm thấy đơn hàng!' }, 404);
+      if (ord.orderStatus === 'DA_HUY') return jsonRes({ success: false, message: 'Đơn hàng đã bị hủy, không thể xác nhận thanh toán!' }, 400);
+      if (ord.paymentStatus !== 'DA_THANH_TOAN') {
         ord.paymentStatus = 'DA_THANH_TOAN';
-        ord.orderStatus = 'DANG_XU_LY';
+        if (ord.orderStatus === 'CHO_XAC_NHAN') ord.orderStatus = 'DANG_XU_LY';
         ord.paymentTransactionRef = body.transactionNo;
         saveState(state);
       }
       return jsonRes({ success: true, message: 'Thanh toán xác thực thành công!' });
     }
 
-    // --- SHIPPING ---
+    // --- SHIPPING (NEAREST HUB RATES + REAL STATUS-AWARE TRACKING) ---
     if (path === '/api/shipping/calculate-rates' && method === 'POST') {
-      const city = body.destinationCity || 'TP. Hồ Chí Minh';
+      const city = String(body.destinationCity || 'TP. Hồ Chí Minh').toLowerCase();
       const val = Number(body.orderValue) || 0;
-      const isLocal = city.includes('Hồ Chí Minh') || city.includes('TP.HCM');
+      const weightKg = Number(body.weightKg) || 1.5;
+      const isHubCity = city.includes('hồ chí minh') || city.includes('tp.hcm') || city.includes('hà nội') || city.includes('đà nẵng') || city.includes('hải phòng') || city.includes('cần thơ');
+      const extraWt = weightKg > 5 ? Math.round((weightKg - 5) * 4000) : 0;
       const opts = [];
       if (val >= 15000000) {
-        opts.push({ carrierCode: 'TECHSTORE_VIP', carrierName: 'TechStore Express Logistics', serviceType: 'Giao Hỏa Tốc Đảm Bảo', serviceName: 'Giao Hỏa Tốc Đảm Bảo Linh Kiện', totalFee: 0, fee: 0, estimatedDelivery: 'Trong ngày (12h)', estimatedHours: 12, note: 'Miễn phí 100% đơn từ 15 triệu / trọn bộ PC' });
+        opts.push({ carrierCode: 'TECHSTORE_VIP', carrierName: 'TechStore Express Logistics', serviceType: 'Giao Hỏa Tốc Đảm Bảo', serviceName: 'Giao Hỏa Tốc Đảm Bảo Linh Kiện', totalFee: 0, fee: 0, estimatedDelivery: isHubCity ? 'Trong ngày (6h)' : '1 ngày', estimatedHours: isHubCity ? 6 : 24, note: 'Miễn phí 100% đơn từ 15 triệu / trọn bộ PC' });
       }
-      opts.push({ carrierCode: 'GHTK', carrierName: 'Giao Hàng Tiết Kiệm (GHTK Express)', serviceType: 'Tiết Kiệm Chuẩn', serviceName: 'Tiết Kiệm Chuẩn', totalFee: isLocal ? 25000 : 45000, fee: isLocal ? 25000 : 45000, estimatedDelivery: isLocal ? '1 ngày' : '2 - 3 ngày', estimatedHours: isLocal ? 24 : 48, note: 'Bảo hiểm linh kiện đệm khí chống sốc' });
-      opts.push({ carrierCode: 'GHN', carrierName: 'Giao Hàng Nhanh (GHN Logistics)', serviceType: 'Giao Nhanh Siêu Tốc', serviceName: 'Giao Hàng Nhanh Siêu Tốc', totalFee: isLocal ? 28000 : 50000, fee: isLocal ? 28000 : 50000, estimatedDelivery: isLocal ? '4 - 12 giờ' : '1 - 2 ngày', estimatedHours: isLocal ? 12 : 36, note: 'Cam kết đúng hẹn, đồng kiểm trước khi nhận' });
-      opts.push({ carrierCode: 'VIETTEL_POST', carrierName: 'Viettel Post', serviceType: 'Chuyển Phát Nhanh Bay', serviceName: 'Chuyển Phát Nhanh Bay', totalFee: isLocal ? 22000 : 42000, fee: isLocal ? 22000 : 42000, estimatedDelivery: isLocal ? '1 ngày' : '2 ngày', estimatedHours: isLocal ? 24 : 48, note: 'Phủ sóng 100% xã/phường toàn quốc' });
+      const ghtk = (isHubCity ? 25000 : 45000) + extraWt;
+      const ghn = (isHubCity ? 28000 : 50000) + extraWt;
+      const vtp = (isHubCity ? 22000 : 42000) + extraWt;
+      opts.push({ carrierCode: 'GHTK', carrierName: 'Giao Hàng Tiết Kiệm (GHTK Express)', serviceType: 'Tiết Kiệm Chuẩn', serviceName: 'Tiết Kiệm Chuẩn', totalFee: ghtk, fee: ghtk, estimatedDelivery: isHubCity ? '1 ngày' : '2 - 3 ngày', estimatedHours: isHubCity ? 24 : 48, note: 'Bảo hiểm linh kiện đệm khí chống sốc' });
+      opts.push({ carrierCode: 'GHN', carrierName: 'Giao Hàng Nhanh (GHN Logistics)', serviceType: 'Giao Nhanh Siêu Tốc', serviceName: 'Giao Hàng Nhanh Siêu Tốc', totalFee: ghn, fee: ghn, estimatedDelivery: isHubCity ? '4 - 12 giờ' : '1 - 2 ngày', estimatedHours: isHubCity ? 12 : 36, note: 'Cam kết đúng hẹn, đồng kiểm trước khi nhận' });
+      opts.push({ carrierCode: 'VIETTEL_POST', carrierName: 'Viettel Post', serviceType: 'Chuyển Phát Nhanh Bay', serviceName: 'Chuyển Phát Nhanh Bay', totalFee: vtp, fee: vtp, estimatedDelivery: isHubCity ? '1 ngày' : '2 ngày', estimatedHours: isHubCity ? 24 : 48, note: 'Phủ sóng 100% xã/phường toàn quốc' });
       return jsonRes(opts);
     }
     if (path.startsWith('/api/shipping/tracking/') && method === 'GET') {
       const code = decodeURIComponent(path.split('/').pop());
       const ord = state.orders.find(o => o.orderCode === code);
       const t = nowStr();
+      const whName = (ord && ord.pickupWarehouseName) || 'Kho Tổng Miền Nam (TP. Hồ Chí Minh)';
+      const addr = (ord && ord.shippingAddress) || 'TP. Hồ Chí Minh';
+      const city = (ord && ord.shippingCity) || 'TP. Hồ Chí Minh';
+      const st = (ord && ord.orderStatus) || 'CHO_XAC_NHAN';
+      const isBopis = ord && ord.shippingMethod === 'NHAN_TAI_KHO';
       const milestones = [
-        { timestamp: t, statusText: 'ĐÃ TIẾP NHẬN ĐƠN', location: 'Kho Tổng Miền Nam (TP.HCM)', description: 'Đóng gói nguyên seal và dán tem chống sốc.' },
-        { timestamp: t, statusText: 'XUẤT KHO TRUNG CHUYỂN', location: 'Hub Logistics Tân Bình', description: 'Container vận chuyển đã nhận kiện hàng.' },
-        { timestamp: t, statusText: 'ĐẾN BƯU CỤC PHÁT', location: 'Bưu cục GHTK Quận Tân Bình', description: 'Đang phân tuyến shipper giao tận tay.' }
+        { timestamp: (ord && ord.createdAt) || t, statusText: 'ĐÃ TIẾP NHẬN ĐƠN HÀNG', location: whName, description: `Hệ thống TechStore đã tiếp nhận đơn #${code} và giữ chỗ tồn kho tự động.` }
       ];
-      if (ord && ord.orderStatus === 'HOAN_THANH') {
-        milestones.push({ timestamp: t, statusText: 'GIAO THÀNH CÔNG', location: ord.shippingAddress, description: 'Khách hàng đã đồng kiểm và ký nhận đầy đủ.' });
+      let currentStatus = 'CHỜ XÁC NHẬN & ĐÓNG GÓI';
+      if (st === 'DA_HUY') {
+        milestones.push({ timestamp: t, statusText: 'ĐƠN HÀNG ĐÃ HỦY', location: whName, description: 'Đơn hàng đã hủy và hoàn trả toàn bộ số lượng sản phẩm về kho xuất.' });
+        currentStatus = 'ĐÃ HỦY ĐƠN';
+      } else if (st !== 'CHO_XAC_NHAN') {
+        milestones.push({ timestamp: t, statusText: 'ĐANG ĐÓNG GÓI & KIỂM TRA KHO', location: whName, description: 'Đã quét mã vạch SKU, dán tem bảo hành điện tử và niêm phong chống sốc.' });
+        currentStatus = isBopis ? 'SẴN SÀNG NHẬN TẠI KHO' : 'ĐANG XỬ LÝ TẠI KHO';
+        if (st === 'DANG_VAN_CHUYEN' || st === 'HOAN_THANH') {
+          if (!isBopis) {
+            milestones.push({ timestamp: t, statusText: 'ĐÃ BÀN GIAO ĐƠN VỊ VẬN CHUYỂN', location: `Trung tâm trung chuyển ${city}`, description: `Kiện hàng đã xuất kho ${whName} bàn giao GHTK Express.` });
+            milestones.push({ timestamp: t, statusText: 'ĐANG GIAO ĐẾN KHÁCH HÀNG', location: addr, description: 'Shipper Nguyễn Văn Tuấn đang trên đường giao kiện hàng.' });
+          }
+          currentStatus = 'ĐANG VẬN CHUYỂN';
+        }
+        if (st === 'HOAN_THANH') {
+          milestones.push({ timestamp: t, statusText: isBopis ? 'ĐÃ BÀN GIAO TẠI KHO' : 'GIAO HÀNG THÀNH CÔNG', location: isBopis ? whName : addr, description: 'Khách hàng đã đồng kiểm sản phẩm nguyên seal và ký nhận đầy đủ.' });
+          currentStatus = 'HOÀN THÀNH';
+        }
       }
-      return jsonRes({ trackingCode: 'GHTK-VN-' + Math.abs(code.split('').reduce((a, b) => a * 31 + b.charCodeAt(0), 7) % 999999), orderCode: code, carrier: 'Giao Hàng Tiết Kiệm Express (GHTK)', currentStatus: ord && ord.orderStatus === 'HOAN_THANH' ? 'GIAO THÀNH CÔNG' : 'ĐANG GIAO HÀNG', shipperName: 'Nguyễn Văn Tuấn', shipperPhone: '0908.777.666', milestones });
+      return jsonRes({
+        trackingCode: (isBopis ? 'BOPIS-TS-' : 'GHTK-VN-') + Math.abs(code.split('').reduce((a, b) => a * 31 + b.charCodeAt(0), 7) % 999999),
+        orderCode: code,
+        carrier: isBopis ? 'Nhận trực tiếp tại Kho TechStore (BOPIS)' : 'Giao Hàng Tiết Kiệm Express (GHTK)',
+        currentStatus,
+        shipperName: isBopis ? 'Nhân viên Quầy Giao Nhận Kho' : 'Nguyễn Văn Tuấn',
+        shipperPhone: isBopis ? '1800 6868' : '0908.777.666',
+        milestones
+      });
     }
 
-    // --- REPAIR ---
+    // --- REPAIR (WITH REAL-WORLD VALIDATION) ---
     if (path === '/api/repair/packages' && method === 'GET') return jsonRes(state.repairPackages);
     if (path === '/api/repair/tickets' && method === 'GET') return jsonRes(state.repairTickets);
     if (path === '/api/repair/book' && method === 'POST') {
+      const custName = String(body.customerName || '').trim();
+      const phone = String(body.phoneNumber || '').trim().replace(/[\s.\-]/g, '');
+      const recv = String(body.receiveMethod || 'TAI_SHOWROOM').toUpperCase();
+      if (custName.length < 2) return jsonRes({ success: false, message: 'Vui lòng nhập họ tên khách hàng (tối thiểu 2 ký tự)!' }, 400);
+      if (!/^0[0-9]{9,10}$/.test(phone)) return jsonRes({ success: false, message: 'Số điện thoại liên hệ không hợp lệ (bắt đầu bằng 0 và gồm 10–11 chữ số)!' }, 400);
+      if (recv === 'TAN_NOI' && String(body.customerAddress || '').trim().length < 5) return jsonRes({ success: false, message: 'Vui lòng nhập đầy đủ địa chỉ để kỹ thuật viên đến tận nơi!' }, 400);
       const pkg = state.repairPackages.find(p => p.id === body.packageId);
       const d = new Date();
       const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
       const id = `RP-${ymd}-${Math.floor(105 + Math.random() * 890)}`;
+      const devType = String(body.deviceType || 'LAPTOP').toUpperCase();
+      const ktv = devType === 'LAPTOP' ? 'KTV. Lê Hoàng Nam (Chuyên Laptop)' : 'KTV. Nguyễn Vũ Long (Chuyên PC & Mainboard)';
       const msg = 'Yêu cầu đã tiếp nhận thành công. Kỹ thuật viên TechStore sẽ liên hệ xác nhận trong 15 phút.';
       const ticket = {
-        id, customerName: body.customerName || 'Khách hàng', phoneNumber: body.phoneNumber || '', email: body.email || '',
-        deviceType: body.deviceType || 'LAPTOP', deviceBrandModel: body.deviceBrandModel || 'Máy tính cá nhân',
+        id, customerName: custName, phoneNumber: phone, email: body.email || '',
+        deviceType: devType, deviceBrandModel: (body.deviceBrandModel || 'Máy tính cá nhân').trim(),
         packageId: body.packageId || 'PKG-01', packageName: pkg ? pkg.name : 'Kiểm tra kỹ thuật',
         estimatedCost: pkg ? pkg.price : 150000, issueDescription: body.issueDescription || '',
-        receiveMethod: body.receiveMethod || 'TAI_SHOWROOM', customerAddress: body.customerAddress || 'Showroom TechStore TP.HCM',
+        receiveMethod: recv, customerAddress: (body.customerAddress || 'Showroom TechStore TP.HCM').trim(),
         appointmentDate: body.appointmentDate || 'Hôm nay', appointmentSlot: body.appointmentSlot || '08:30 - 10:30',
         status: 'TIEP_NHAN', statusMessage: msg, diagnosticResult: msg,
-        technicianName: 'KTV Trực Showroom', assignedTechnician: 'KTV Trực Showroom', technicianNotes: 'Đã khởi tạo phiếu sửa chữa online.', createdAt: nowStr(), estimatedCompletion: 'Trong vòng 24h'
+        technicianName: ktv, assignedTechnician: ktv, technicianNotes: `Đã khởi tạo phiếu sửa chữa online và phân công ${ktv}.`, createdAt: nowStr(), estimatedCompletion: 'Trong vòng 24h'
       };
       state.repairTickets.unshift(ticket);
       saveState(state);
@@ -1618,15 +1743,20 @@
     if (path === '/api/promotions/apply' && method === 'POST') {
       const code = (body.code || '').trim().toUpperCase();
       const total = Number(body.subtotal !== undefined ? body.subtotal : body.orderTotal) || 0;
+      const pm = body.paymentMethod ? String(body.paymentMethod).trim().toUpperCase() : null;
       const p = state.promotions.find(x => x.code.toUpperCase() === code && x.active !== false);
       if (!p) return jsonRes({ valid: false, message: `Mã giảm giá [${code}] không tồn tại hoặc đã tạm ngưng!` });
+      const reqPm = code.startsWith('VNPAY') ? 'VNPAY' : (code.startsWith('MOMO') ? 'MOMO' : null);
+      if (reqPm && pm && reqPm !== pm) {
+        return jsonRes({ valid: false, requiredPaymentMethod: reqPm, message: `Mã [${p.code}] chỉ áp dụng khi chọn phương thức thanh toán ${reqPm === 'VNPAY' ? 'Cổng VNPAY-QR' : 'Ví Điện Tử MoMo'}!` });
+      }
       const minReq = Number(p.minOrderAmount !== undefined ? p.minOrderAmount : p.minOrderValue) || 0;
       if (total < minReq) {
         return jsonRes({ valid: false, minOrderAmount: minReq, message: `Đơn hàng tối thiểu từ ${fmtMoney(minReq)} mới áp dụng được mã ${p.code} (cần mua thêm ${fmtMoney(minReq - total)})!` });
       }
       const discountAmount = Math.min(p.maxDiscountAmount, Math.round(total * p.discountPercent / 100));
       return jsonRes({
-        valid: true, code: p.code, voucherCode: p.code,
+        valid: true, code: p.code, voucherCode: p.code, requiredPaymentMethod: reqPm,
         discountPercent: p.discountPercent, maxDiscountAmount: p.maxDiscountAmount, minOrderAmount: minReq,
         discountAmount, message: `Áp dụng mã [${p.code}] thành công! Giảm ngay ${fmtMoney(discountAmount)}.`
       });

@@ -12,7 +12,7 @@
   const nativeFetch = window.fetch.bind(window);
   const STORAGE_KEY = 'techstore_cloud_state_v6';
   const API_BASE_KEY = 'techstore_api_base_url';
-  const DEFAULT_LIVE_BACKEND_URL = 'https://d386ae0ea2b08a.app.lhr.life';
+  const DEFAULT_LIVE_BACKEND_URL = 'https://168964f0c20954.app.lhr.life';
   const IOT_AUTHORIZED_ROLES = ['ROLE_ADMIN', 'ROLE_WAREHOUSE_MANAGER', 'ROLE_LOGISTICS'];
   const WAREHOUSE_CODES = ['WH-HN', 'WH-HP', 'WH-DN', 'WH-HCM', 'WH-CT'];
 

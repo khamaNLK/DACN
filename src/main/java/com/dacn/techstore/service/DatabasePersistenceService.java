@@ -5,6 +5,8 @@ import com.dacn.techstore.model.Category;
 import com.dacn.techstore.model.Container;
 import com.dacn.techstore.model.Order;
 import com.dacn.techstore.model.Product;
+import com.dacn.techstore.model.StockMovement;
+import com.dacn.techstore.model.User;
 import com.dacn.techstore.repository.DataStore;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -52,8 +54,10 @@ public class DatabasePersistenceService {
         new Thread(() -> {
             try {
                 Thread.sleep(1500); // Wait for application bootstrap
+                loadUsersFromSqlServer();
                 syncAllProductsToDatabases();
                 syncSeedOrdersToSqlServer();
+                syncStockMovementsToSqlServer();
                 System.out.println("✅ [DatabasePersistenceService] Đồng bộ cơ sở dữ liệu Dual-DB khởi tạo thành công!");
             } catch (Exception e) {
                 System.err.println("⚠️ [DatabasePersistenceService] Lưu ý khởi tạo DB: " + e.getMessage());
@@ -396,6 +400,124 @@ public class DatabasePersistenceService {
             }
         } catch (Exception e) {
             // Silently ignore or log debug
+        }
+    }
+
+    public synchronized void loadUsersFromSqlServer() {
+        try (Connection conn = getSqlConnection();
+             Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery("SELECT UserId, Username, PasswordHash, FullName, Email, PhoneNumber, Address, RoleId, AvatarUrl FROM dbo.Users")) {
+            int loaded = 0;
+            while (rs.next()) {
+                String uid = rs.getString("UserId");
+                if (uid != null && !dataStore.getUsers().containsKey(uid)) {
+                    User u = new User(
+                            uid,
+                            rs.getString("Username"),
+                            rs.getString("PasswordHash"),
+                            rs.getString("FullName"),
+                            rs.getString("Email"),
+                            rs.getString("PhoneNumber"),
+                            rs.getString("Address"),
+                            rs.getString("RoleId"),
+                            rs.getString("AvatarUrl")
+                    );
+                    dataStore.getUsers().put(uid, u);
+                    loaded++;
+                }
+            }
+            if (loaded > 0) {
+                System.out.println("✅ [DatabasePersistenceService] Đã nạp " + loaded + " tài khoản từ SQL Server dbo.Users.");
+            }
+        } catch (Exception e) {
+            System.err.println("⚠️ Lỗi nạp dbo.Users từ SQL Server: " + e.getMessage());
+        }
+    }
+
+    public synchronized void saveUser(User u) {
+        if (u == null || u.getId() == null) return;
+        try (Connection conn = getSqlConnection()) {
+            String roleId = u.getRole() != null ? u.getRole().trim().toUpperCase() : "ROLE_CUSTOMER";
+            if (!roleId.matches("ROLE_ADMIN|ROLE_CUSTOMER|ROLE_WAREHOUSE_MANAGER|ROLE_LOGISTICS")) {
+                roleId = "ROLE_CUSTOMER";
+            }
+            String checkSql = "SELECT COUNT(*) FROM dbo.Users WHERE UserId = ?";
+            boolean exists = false;
+            try (PreparedStatement cs = conn.prepareStatement(checkSql)) {
+                cs.setString(1, u.getId());
+                try (ResultSet rs = cs.executeQuery()) {
+                    exists = rs.next() && rs.getInt(1) > 0;
+                }
+            }
+            if (exists) {
+                String upd = "UPDATE dbo.Users SET FullName = ?, Email = ?, PhoneNumber = ?, Address = ?, RoleId = ?, PasswordHash = ? WHERE UserId = ?";
+                try (PreparedStatement ps = conn.prepareStatement(upd)) {
+                    ps.setString(1, u.getFullName());
+                    ps.setString(2, u.getEmail());
+                    ps.setString(3, u.getPhone());
+                    ps.setString(4, u.getAddress());
+                    ps.setString(5, roleId);
+                    ps.setString(6, u.getPassword() != null ? u.getPassword() : "HASHED");
+                    ps.setString(7, u.getId());
+                    ps.executeUpdate();
+                }
+            } else {
+                String ins = "INSERT INTO dbo.Users (UserId, Username, PasswordHash, FullName, Email, PhoneNumber, Address, RoleId, AvatarUrl, IsActive, CreatedAt) " +
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, GETDATE())";
+                try (PreparedStatement ps = conn.prepareStatement(ins)) {
+                    ps.setString(1, u.getId());
+                    ps.setString(2, u.getUsername());
+                    ps.setString(3, u.getPassword() != null ? u.getPassword() : "OAUTH_LOGIN");
+                    ps.setString(4, u.getFullName() != null ? u.getFullName() : u.getUsername());
+                    ps.setString(5, u.getEmail() != null ? u.getEmail() : (u.getUsername() + "@techstore.vn"));
+                    ps.setString(6, u.getPhone());
+                    ps.setString(7, u.getAddress());
+                    ps.setString(8, roleId);
+                    ps.setString(9, u.getAvatar());
+                    ps.executeUpdate();
+                }
+            }
+            System.out.println("✅ [SQL Server] Đã ghi tài khoản [" + u.getUsername() + " | " + roleId + "] vào bảng dbo.Users!");
+        } catch (Exception e) {
+            System.err.println("⚠️ Lỗi ghi dbo.Users vào SQL Server: " + e.getMessage());
+        }
+    }
+
+    public synchronized void saveStockMovement(StockMovement m) {
+        if (m == null || m.getId() == null) return;
+        try (Connection conn = getSqlConnection()) {
+            String chk = "SELECT COUNT(*) FROM dbo.Stock_Movements WHERE MovementId = ?";
+            try (PreparedStatement cs = conn.prepareStatement(chk)) {
+                cs.setString(1, m.getId());
+                try (ResultSet rs = cs.executeQuery()) {
+                    if (rs.next() && rs.getInt(1) > 0) return;
+                }
+            }
+            String ins = "INSERT INTO dbo.Stock_Movements (MovementId, ProductId, ProductCode, ProductName, WarehouseCode, ChangeType, QuantityBefore, QuantityChange, QuantityAfter, ReferenceBatch, Note, PerformedBy, CreatedAt) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, GETDATE())";
+            try (PreparedStatement ps = conn.prepareStatement(ins)) {
+                ps.setString(1, m.getId());
+                ps.setString(2, m.getProductId());
+                ps.setString(3, m.getProductCode());
+                ps.setString(4, m.getProductName());
+                ps.setString(5, m.getWarehouseCode());
+                ps.setString(6, m.getChangeType());
+                ps.setInt(7, m.getQuantityBefore());
+                ps.setInt(8, m.getQuantityChange());
+                ps.setInt(9, m.getQuantityAfter());
+                ps.setString(10, m.getReferenceBatch());
+                ps.setString(11, m.getNote());
+                ps.setString(12, m.getPerformedBy());
+                ps.executeUpdate();
+            }
+        } catch (Exception e) {
+            System.err.println("⚠️ Lỗi ghi dbo.Stock_Movements vào SQL Server: " + e.getMessage());
+        }
+    }
+
+    public synchronized void syncStockMovementsToSqlServer() {
+        for (StockMovement m : dataStore.getStockMovements()) {
+            saveStockMovement(m);
         }
     }
 }

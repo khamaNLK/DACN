@@ -12,6 +12,7 @@
   const nativeFetch = window.fetch.bind(window);
   const STORAGE_KEY = 'techstore_cloud_state_v6';
   const API_BASE_KEY = 'techstore_api_base_url';
+  const DEFAULT_LIVE_BACKEND_URL = 'https://d386ae0ea2b08a.app.lhr.life';
   const IOT_AUTHORIZED_ROLES = ['ROLE_ADMIN', 'ROLE_WAREHOUSE_MANAGER', 'ROLE_LOGISTICS'];
   const WAREHOUSE_CODES = ['WH-HN', 'WH-HP', 'WH-DN', 'WH-HCM', 'WH-CT'];
 
@@ -47,9 +48,21 @@
       return String(window.__TECHSTORE_API_BASE__).trim().replace(/\/+$/, '');
     }
     try {
+      const params = new URLSearchParams(window.location.search || '');
+      const qApi = (params.get('api') || '').trim();
+      if (qApi) {
+        const cleanQ = qApi.replace(/\/+$/, '');
+        localStorage.setItem(API_BASE_KEY, cleanQ);
+        return cleanQ;
+      }
       const saved = (localStorage.getItem(API_BASE_KEY) || '').trim();
       if (saved) return saved.replace(/\/+$/, '');
     } catch (e) {}
+    const host = (window.location && window.location.hostname) || '';
+    const isLocalHost = host === 'localhost' || host === '127.0.0.1' || host.startsWith('192.168.') || host.startsWith('10.');
+    if (!isLocalHost && DEFAULT_LIVE_BACKEND_URL) {
+      return DEFAULT_LIVE_BACKEND_URL.replace(/\/+$/, '');
+    }
     return '';
   }
 
@@ -1853,7 +1866,7 @@
       }
       const probeUrl = (base ? base : '') + '/api/admin/system-info';
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 2200);
+      const timer = setTimeout(() => controller.abort(), 3500);
       nativeFetch(probeUrl, { signal: controller.signal, mode: 'cors' })
         .then(res => {
           clearTimeout(timer);

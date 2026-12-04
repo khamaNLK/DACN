@@ -6,6 +6,7 @@ import com.dacn.techstore.model.Product;
 import com.dacn.techstore.model.User;
 import com.dacn.techstore.model.Warehouse;
 import com.dacn.techstore.repository.DataStore;
+import com.dacn.techstore.service.DatabasePersistenceService;
 import com.dacn.techstore.service.DatabaseSyncService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -24,6 +25,9 @@ public class AdminController {
 
     @Autowired
     private DatabaseSyncService databaseSyncService;
+
+    @Autowired
+    private DatabasePersistenceService databasePersistenceService;
 
     @GetMapping("/dashboard")
     public ResponseEntity<Map<String, Object>> getDashboardStats() {
@@ -139,10 +143,17 @@ public class AdminController {
             return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Vai trò RBAC không hợp lệ: " + newRole));
         }
         u.setRole(newRole);
+        databasePersistenceService.saveUser(u);
+        Map<String, Object> safeUser = new LinkedHashMap<>();
+        safeUser.put("id", u.getId());
+        safeUser.put("username", u.getUsername());
+        safeUser.put("fullName", u.getFullName());
+        safeUser.put("email", u.getEmail());
+        safeUser.put("role", u.getRole());
         return ResponseEntity.ok(Map.of(
                 "success", true,
                 "message", "Đã cập nhật quyền RBAC của tài khoản [" + u.getUsername() + "] thành " + newRole + "!",
-                "user", u
+                "user", safeUser
         ));
     }
 }

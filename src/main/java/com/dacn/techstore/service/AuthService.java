@@ -20,6 +20,9 @@ public class AuthService {
     @Autowired
     private DataStore dataStore;
 
+    @Autowired
+    private DatabasePersistenceService dbPersistenceService;
+
     private static final String SECRET_KEY = "TechStore-SecretKey-For-HmacSha256-JwtToken-Dacn2026";
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,}$");
     private static final Pattern VN_PHONE_PATTERN = Pattern.compile("^0[0-9]{9,10}$");
@@ -92,6 +95,7 @@ public class AuthService {
                 "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120");
 
         dataStore.getUsers().put(id, newUser);
+        dbPersistenceService.saveUser(newUser);
         String token = createJwtToken(newUser);
         return new AuthDTO.AuthResponse(true, token, sanitizeUser(newUser), "Đăng ký tài khoản thành công! Chào mừng " + fullName);
     }
@@ -108,6 +112,7 @@ public class AuthService {
         User gUser = new User(id, username, "OAUTH_LOGIN", name, email, "0900000000",
                 "TP. Hồ Chí Minh", "ROLE_CUSTOMER", "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120");
         dataStore.getUsers().put(id, gUser);
+        dbPersistenceService.saveUser(gUser);
         String token = createJwtToken(gUser);
         return new AuthDTO.AuthResponse(true, token, sanitizeUser(gUser), "Đăng nhập Google và khởi tạo tài khoản thành công!");
     }
@@ -153,6 +158,7 @@ public class AuthService {
             }
             u.setPassword(body.get("newPassword").trim());
         }
+        dbPersistenceService.saveUser(u);
         String token = createJwtToken(u);
         return new AuthDTO.AuthResponse(true, token, sanitizeUser(u), "Cập nhật thông tin hồ sơ tài khoản thành công!");
     }

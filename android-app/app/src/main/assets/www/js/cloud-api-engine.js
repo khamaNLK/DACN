@@ -539,50 +539,158 @@
 
   function aiRecommend(state, req) {
     const budget = Number(req.budgetVnd) > 0 ? Number(req.budgetVnd) : 20000000;
+    const usage = (req.usageType || 'GAMING_AAA').toUpperCase();
     const brandPref = (req.preferredCpuBrand || 'ANY').toUpperCase();
-    let sel = { ramQty: 1 };
-    let buildName = '', aiRationale = '', estimatedFps = {};
 
-    if (budget < 11000000) {
-      buildName = `Cấu hình AI Phổ Thông Học Tập & Gaming Cơ Bản (~${fmtMoney(budget)})`;
-      sel = { cpuId: 'CPU-005', mainboardId: 'MB-004', ramId: budget >= 10000000 ? 'RAM-001' : 'RAM-003', ramQty: 1, gpuId: 'GPU-004', storageId: budget >= 10000000 ? 'SSD-002' : 'SSD-003', psuId: 'PSU-004', caseId: 'CAS-003', coolerId: 'COL-003' };
-      aiRationale = 'Combo Intel Core i3-12100F + GTX 1650 4GB tối ưu cho học tập, văn phòng và game Esports quốc dân (LOL, Valorant, FO4) ở 1080p mượt mà.';
-      estimatedFps = { 'League of Legends (1080p Max)': 240, 'Valorant (1080p High)': 195, 'CS2 (1080p Med)': 135, 'GTA V (1080p High)': 80 };
-    } else if (budget < 17500000) {
-      buildName = `Cấu hình AI Hiệu Năng Vô Địch 1080p Gaming (~${fmtMoney(budget)})`;
-      sel = brandPref === 'AMD'
-        ? { cpuId: 'CPU-006', mainboardId: 'MB-005', ramId: 'RAM-001', ramQty: 1, gpuId: 'GPU-005', storageId: 'SSD-002', psuId: 'PSU-005', caseId: 'CAS-002', coolerId: 'COL-004' }
-        : { cpuId: 'CPU-007', mainboardId: 'MB-004', ramId: 'RAM-001', ramQty: 1, gpuId: 'GPU-005', storageId: 'SSD-002', psuId: 'PSU-005', caseId: 'CAS-002', coolerId: 'COL-004' };
-      aiRationale = 'Cặp đôi vàng CPU 6 nhân 12 luồng + Radeon RX 6600 8GB + 16GB RAM cân mọi game AAA ở 1080p High/Ultra, đi kèm Case 4 quạt ARGB mát mẻ.';
-      estimatedFps = { 'Valorant (1080p High)': 310, 'Black Myth: Wukong (1080p Med)': 72, 'Cyberpunk 2077 (1080p Med)': 70, 'AutoCAD / SketchUp': 90 };
-    } else if (budget < 24000000) {
-      buildName = `Cấu hình AI Đồ Họa & Gaming FHD Ultra / 2K (~${fmtMoney(budget)})`;
-      sel = { cpuId: 'CPU-001', mainboardId: 'MB-001', ramId: 'RAM-001', ramQty: 1, gpuId: 'GPU-001', storageId: 'SSD-002', psuId: 'PSU-001', caseId: 'CAS-002', coolerId: 'COL-001' };
-      aiRationale = 'Intel Core i5-13400F (10 nhân 16 luồng) kết hợp RTX 4060 8GB DLSS 3 Frame Generation, đạt cân bằng hoàn hảo cho gaming 1080p/2K và dựng phim.';
-      estimatedFps = { 'Valorant (1080p High)': 360, 'CS2 (1080p High)': 230, 'Black Myth: Wukong (DLSS 3)': 88, 'Cyberpunk 2077 (High)': 92 };
-    } else if (budget < 38000000) {
-      buildName = `Cấu hình AI Chuẩn DDR5 - Gaming 2K & Sáng Tạo Nội Dung (~${fmtMoney(budget)})`;
-      sel = brandPref === 'AMD'
-        ? { cpuId: 'CPU-003', mainboardId: 'MB-003', ramId: 'RAM-002', ramQty: 1, gpuId: 'GPU-002', storageId: 'SSD-001', psuId: 'PSU-002', caseId: 'CAS-001', coolerId: 'COL-001' }
-        : { cpuId: 'CPU-001', mainboardId: 'MB-002', ramId: 'RAM-002', ramQty: 1, gpuId: 'GPU-002', storageId: 'SSD-001', psuId: 'PSU-002', caseId: 'CAS-001', coolerId: 'COL-001' };
-      aiRationale = 'Nền tảng RAM DDR5 32GB 6000MHz + SSD Samsung 990 PRO Gen 4 + RTX 4070 SUPER 12GB + Nguồn ATX 3.0 850W Gold chinh phục game 2K Max Setting & Render 4K.';
-      estimatedFps = { 'Valorant (2K Max)': 420, 'Black Myth: Wukong (2K High/DLSS)': 105, 'Cyberpunk 2077 (2K RT)': 95, 'Premiere Pro 4K': 160 };
-    } else {
-      buildName = `Cấu hình AI Workstation & Gaming 4K Đỉnh Cao (~${fmtMoney(budget)})`;
-      sel = brandPref === 'AMD'
-        ? { cpuId: 'CPU-004', mainboardId: 'MB-003', ramId: 'RAM-002', ramQty: 1, gpuId: 'GPU-003', storageId: 'SSD-001', psuId: 'PSU-003', caseId: 'CAS-001', coolerId: 'COL-002' }
-        : { cpuId: 'CPU-002', mainboardId: 'MB-002', ramId: 'RAM-002', ramQty: 1, gpuId: 'GPU-003', storageId: 'SSD-001', psuId: 'PSU-003', caseId: 'CAS-001', coolerId: 'COL-002' };
-      aiRationale = 'Siêu cấu hình đầu bảng với RTX 4080 SUPER 16GB, tản nhiệt nước AIO 360mm màn hình LCD và nguồn Seasonic 1000W 80 Plus Gold dành cho AI Training & 4K Ultra.';
-      estimatedFps = { 'Cyberpunk 2077 (4K Overdrive)': 115, 'Black Myth: Wukong (4K Cinematic)': 108, 'Valorant (4K Max)': 550, 'AI Stable Diffusion / LLM': 240 };
+    const ffRank = (ff) => {
+      const f = String(ff || '').toUpperCase();
+      if (f.includes('E-ATX') || f.includes('EATX')) return 4;
+      if (f.includes('MINI-ITX') || f.includes('ITX')) return 1;
+      if (f.includes('MICRO-ATX') || f.includes('M-ATX') || f.includes('MATX')) return 2;
+      if (f.includes('ATX')) return 3;
+      return 2;
+    };
+    const getPool = (cat) => {
+      const all = state.products.filter(p => (p.category || '').toUpperCase() === cat && p.price > 0).sort((a, b) => a.price - b.price);
+      const inStock = all.filter(p => (p.totalStock || 0) > 0);
+      return inStock.length ? inStock : all;
+    };
+
+    const allCpus = getPool('CPU');
+    let cpus = allCpus;
+    if (brandPref === 'INTEL' || brandPref === 'AMD') {
+      const f = allCpus.filter(c => (c.brand || '').toUpperCase() === brandPref);
+      if (f.length) cpus = f;
+    }
+    const mbs = getPool('MAINBOARD');
+    const rams = getPool('RAM');
+    const gpus = getPool('GPU');
+    const ssds = getPool('STORAGE');
+    const psus = getPool('PSU');
+    const cases = getPool('CASE');
+    const coolers = getPool('COOLER');
+
+    const scoreBuild = (b) => {
+      const ratio = b.totalPrice / Math.max(1, budget);
+      let s = ratio * 1000 + (b.totalPrice < budget ? 18 : 0);
+      if (ratio < 0.90) s -= (0.90 - ratio) * 400;
+      const cpuGpuRatio = b.gpu.price / Math.max(1, b.cpu.price);
+      if (usage !== 'VAN_PHONG_HOC_TAP') {
+        if (cpuGpuRatio >= 0.85 && cpuGpuRatio <= 2.6) s += 22;
+        else if (cpuGpuRatio > 3.5) s -= 35;
+        else if (cpuGpuRatio < 0.55) s -= 15;
+      }
+      const tot = Math.max(1, b.totalPrice);
+      const gpuShare = b.gpu.price / tot, cpuShare = b.cpu.price / tot, ramShare = (b.ram.price * b.ramQty) / tot, ssdShare = b.ssd.price / tot;
+      if (usage === 'GAMING_AAA' || usage === 'GAMING_ESPORT') s += gpuShare * 60 + cpuShare * 35 + ramShare * 15;
+      else if (usage === 'DO_HOA_RENDER' || usage === 'AI_DATA_SCIENCE') s += cpuShare * 50 + gpuShare * 45 + ramShare * 35 + ssdShare * 20;
+      else if (usage === 'VAN_PHONG_HOC_TAP') s += cpuShare * 45 + ssdShare * 35 + ramShare * 30 - gpuShare * 15;
+      else s += gpuShare * 45 + cpuShare * 40 + ramShare * 20;
+      s += b.gpu.isClearance ? -12 : 4;
+      if (budget >= 11000000 && String(b.ram.capacity || '').toUpperCase().startsWith('8GB') && b.ramQty === 1) s -= 18;
+      return s;
+    };
+
+    const platforms = [];
+    for (const cpu of cpus) {
+      for (const mb of mbs) {
+        if (cpu.socket && mb.socket && cpu.socket.toUpperCase() !== mb.socket.toUpperCase()) continue;
+        for (const ram of rams) {
+          if (mb.ramType && ram.ramType && mb.ramType.toUpperCase() !== ram.ramType.toUpperCase()) continue;
+          const maxRq = budget >= 45000000 ? 2 : 1;
+          for (let ramQty = 1; ramQty <= maxRq; ramQty++) {
+            platforms.push({ cpu, mb, ram, ramQty });
+          }
+        }
+      }
     }
 
+    let minBuild = null, bestUnder = null, bestMax = null;
+    for (const pf of platforms) {
+      const pfPrice = pf.cpu.price + pf.mb.price + pf.ram.price * pf.ramQty;
+      const validCases = cases.filter(c => !c.formFactor || !pf.mb.formFactor || ffRank(c.formFactor) >= ffRank(pf.mb.formFactor));
+      if (!validCases.length) continue;
+      for (const gpu of gpus) {
+        const gpuCases = validCases.filter(c => !gpu.vgaLengthMm || !c.vgaLengthMm || gpu.vgaLengthMm <= c.vgaLengthMm);
+        if (!gpuCases.length) continue;
+        const pGpu = pfPrice + gpu.price;
+        for (const ssd of ssds) {
+          const tdp = 60 + (pf.cpu.tdpWatt || 0) + (gpu.tdpWatt || 0) + (ssd.tdpWatt || 0);
+          const reqPsu = Math.max(tdp + 150, Math.ceil((tdp * 1.35) / 50) * 50);
+          const pSsd = pGpu + ssd.price;
+          for (const psu of psus) {
+            if ((psu.psuWattage || 0) < reqPsu) continue;
+            const pPsu = pSsd + psu.price;
+            for (const pcCase of gpuCases) {
+              const pCase = pPsu + pcCase.price;
+              for (const cooler of coolers) {
+                const totalPrice = pCase + cooler.price;
+                if (pf.ramQty === 1 && (!minBuild || totalPrice < minBuild.totalPrice)) {
+                  minBuild = { cpu: pf.cpu, mb: pf.mb, ram: pf.ram, ramQty: 1, gpu, ssd, psu, pcCase, cooler, totalPrice };
+                }
+                if (!bestMax || totalPrice > bestMax.totalPrice) {
+                  bestMax = { cpu: pf.cpu, mb: pf.mb, ram: pf.ram, ramQty: pf.ramQty, gpu, ssd, psu, pcCase, cooler, totalPrice };
+                }
+                if (totalPrice <= budget) {
+                  const cand = { cpu: pf.cpu, mb: pf.mb, ram: pf.ram, ramQty: pf.ramQty, gpu, ssd, psu, pcCase, cooler, totalPrice };
+                  cand.score = scoreBuild(cand);
+                  if (!bestUnder || cand.score > bestUnder.score) bestUnder = cand;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    const minimumBuildPrice = minBuild ? minBuild.totalPrice : 9210000;
+    const belowMinimumBudget = !bestUnder || budget < minimumBuildPrice;
+    const chosen = (belowMinimumBudget ? minBuild : bestUnder) || bestMax;
+    const sel = chosen ? {
+      cpuId: chosen.cpu.id, mainboardId: chosen.mb.id, ramId: chosen.ram.id, ramQty: chosen.ramQty,
+      gpuId: chosen.gpu.id, storageId: chosen.ssd.id, psuId: chosen.psu.id, caseId: chosen.pcCase.id, coolerId: chosen.cooler.id
+    } : { ramQty: 1 };
+
     const check = checkPCCompat(state, sel);
+    const actualCost = check.totalPrice;
+    const gp = chosen ? chosen.gpu.price : 0;
+    let estimatedFps = { 'League of Legends (1080p Max)': 240, 'Valorant (1080p High)': 195, 'FC Online / FO4 (1080p High)': 110, 'CS2 (1080p Low-Med)': 135 };
+    if (gp >= 28000000) estimatedFps = { 'Cyberpunk 2077 (4K Ultra DLSS)': 115, 'Black Myth: Wukong (4K Cinematic)': 108, 'Valorant (2K Max)': 540, 'Render 4K / AI LLM': 220 };
+    else if (gp >= 15000000) estimatedFps = { 'Valorant (2K Max)': 460, 'Cyberpunk 2077 (2K RT DLSS)': 102, 'Black Myth: Wukong (2K High)': 94, 'CS2 (2K High)': 260 };
+    else if (gp >= 7000000) estimatedFps = { 'Valorant (1080p Max)': 360, 'CS2 (1080p High)': 230, 'Black Myth: Wukong (1080p High/DLSS)': 88, 'Cyberpunk 2077 (1080p High)': 92 };
+    else if (gp >= 4500000) estimatedFps = { 'Valorant (1080p High)': 295, 'CS2 (1080p Medium)': 180, 'PUBG PC (1080p Medium)': 125, 'Cyberpunk 2077 (1080p Med)': 72 };
+
+    const techDesc = chosen
+      ? `Sự kết hợp giữa ${chosen.cpu.name} + ${chosen.mb.name} (${chosen.mb.socket} / ${chosen.mb.ramType}) cùng ${chosen.gpu.name} và ${(chosen.ramQty > 1 ? chosen.ramQty + 'x ' : '') + chosen.ram.name} mang lại hiệu năng tối đa cho nhu cầu ${usage}. Bộ nguồn ${chosen.psu.name} đạt chuẩn dự phòng ≥35% công suất, vỏ ${chosen.pcCase.name}, ổ cứng ${chosen.ssd.name} và ${chosen.cooler.name}.`
+      : 'Cấu hình PC đồng bộ kiểm định tương thích 100%.';
+
+    let buildName, aiRationale, budgetWarningMessage = null;
+    if (belowMinimumBudget) {
+      budgetWarningMessage = `Không thể tạo cấu hình PC với mức giá ${fmtMoney(budget)} vì ngân sách này quá thấp so với tổng giá linh kiện tối thiểu hiện có (${fmtMoney(minimumBuildPrice)}). Hệ thống AI đã tự động xây dựng cho bạn 01 bộ PC hoàn chỉnh, tương thích 100% ở mức giá tối thiểu (${fmtMoney(actualCost)}) để bạn tham khảo!`;
+      buildName = `⚠️ Ngân sách quá thấp — Gợi ý Bộ PC Giá Tối Thiểu (${fmtMoney(actualCost)})`;
+      aiRationale = `⚠️ THÔNG BÁO NGÂN SÁCH QUÁ THẤP:\n• Ngân sách bạn nhập: ${fmtMoney(budget)} (không đủ để lắp đủ 8 linh kiện PC tương thích).\n• Mức giá tối thiểu tại TechStore: ${fmtMoney(actualCost)} (chênh thêm +${fmtMoney(actualCost - budget)}).\n• AI đã tự động chọn bộ cấu hình giá thấp nhất có thể, tương thích 100% Socket, RAM, Case & nguồn (+35% dự phòng).\n\n💡 CẤU HÌNH TỐI THIỂU ĐƯỢC ĐỀ XUẤT:\n${techDesc}`;
+    } else {
+      const saved = budget - actualCost;
+      const pct = ((actualCost / Math.max(1, budget)) * 100).toFixed(1);
+      const tier = actualCost < 13000000 ? 'Phổ Thông & Esports Tiết Kiệm' : actualCost < 18000000 ? 'Gaming 1080p & Đa Nhiệm P/P' : actualCost < 26000000 ? 'Gaming FHD Ultra / 2K & Đồ Họa' : actualCost < 42000000 ? 'Chuẩn DDR5 Gaming 2K/4K & Sáng Tạo' : 'Workstation & Flagship 4K Đỉnh Cao';
+      buildName = `Cấu hình AI ${tier} (${fmtMoney(actualCost)} / Ngân sách ${fmtMoney(budget)})`;
+      const diffText = saved > 0 ? `Thấp hơn ngân sách ${fmtMoney(saved)} (tối ưu ${pct}% ngân sách đề ra)` : 'Khớp chính xác 100% ngân sách đề ra';
+      aiRationale = `🎯 PHÂN TÍCH NGÂN SÁCH AI (TỐI ƯU SÁT GIÁ DƯỚI NGÂN SÁCH):\n• Ngân sách khách hàng yêu cầu: ${fmtMoney(budget)}\n• Tổng chi phí bộ PC AI tối ưu: ${fmtMoney(actualCost)}\n• Đánh giá khớp giá: ${diffText}.\n\n💡 LẬP LUẬN KỸ THUẬT CỦA AI:\n${techDesc}`;
+    }
+
     return {
       buildName,
-      aiRationale,
+      totalCost: actualCost,
+      actualTotalPrice: actualCost,
       requestedBudget: budget,
-      actualTotalPrice: check.totalPrice,
+      minimumBuildPrice,
+      belowMinimumBudget,
+      budgetWarningMessage,
+      ramQty: chosen ? chosen.ramQty : 1,
+      usageTitle: usage,
+      aiRationale,
       selectedComponents: check.selectedComponents,
+      compatibility: check,
       compatibilityResult: check,
       estimatedFps
     };
@@ -1269,11 +1377,26 @@
     }
 
     // --- AUTH (WITH REAL-WORLD VALIDATION & NO PRIVILEGE ESCALATION) ---
-    const sanitizeU = (u) => u ? { id: u.id, username: u.username, fullName: u.fullName, email: u.email, phone: u.phone, address: u.address, role: u.role, avatarUrl: u.avatarUrl } : null;
+    const sanitizeU = (u) => u ? { id: u.id, username: u.username, fullName: u.fullName, email: u.email, phone: u.phone, address: u.address, role: u.role, avatarUrl: u.avatarUrl, authProvider: u.authProvider || 'LOCAL', lastLoginAt: u.lastLoginAt || null } : null;
+    if (!Array.isArray(state.loginLogs)) state.loginLogs = [];
+    const logAuthCloud = (u, actionType, provider) => {
+      const prov = String(provider || 'LOCAL').toUpperCase();
+      const ts = nowStr();
+      u.authProvider = prov;
+      u.lastLoginAt = ts;
+      state.loginLogs.unshift({
+        logId: 'LOG-' + Math.random().toString(36).slice(2, 10).toUpperCase(),
+        userId: u.id, username: u.username, fullName: u.fullName, email: u.email,
+        actionType: String(actionType || 'LOGIN').toUpperCase(), authProvider: prov, roleId: u.role, loginAt: ts
+      });
+      if (state.loginLogs.length > 200) state.loginLogs.pop();
+      saveState(state);
+    };
     if (path === '/api/auth/login' && method === 'POST') {
       const uname = String(body.username || '').trim();
       const u = state.users.find(x => (x.username.toLowerCase() === uname.toLowerCase() || (x.email || '').toLowerCase() === uname.toLowerCase()) && x.password === body.password);
       if (!u) return jsonRes({ success: false, message: 'Sai tên đăng nhập hoặc mật khẩu!' }, 401);
+      logAuthCloud(u, 'LOGIN', 'PASSWORD');
       return jsonRes({ success: true, message: 'Đăng nhập thành công!', user: sanitizeU(u), token: 'JWT-' + btoa(u.username + ':' + Date.now()) });
     }
     if (path === '/api/auth/register' && method === 'POST') {
@@ -1296,17 +1419,23 @@
       // Security: always ROLE_CUSTOMER on public registration
       const nu = { id: 'USR-' + Date.now().toString().slice(-4), username, password, fullName, email: email || (username + '@techstore.vn'), phone: phone || '0900000000', address: body.address || 'TP. Hồ Chí Minh', role: 'ROLE_CUSTOMER', avatarUrl: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120' };
       state.users.push(nu);
-      saveState(state);
+      logAuthCloud(nu, 'REGISTER', 'LOCAL');
       return jsonRes({ success: true, user: sanitizeU(nu), token: 'JWT-' + btoa(nu.username) });
+    }
+    if (path === '/api/auth/login-logs' && method === 'GET') {
+      return jsonRes(state.loginLogs || []);
     }
     if (path === '/api/auth/google-simulate' && method === 'POST') {
       const email = String(body.email || '').trim().toLowerCase();
       const name = String(body.name || '').trim();
+      const prov = String(body.provider || 'GOOGLE').toUpperCase();
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         return jsonRes({ success: false, message: 'Vui lòng nhập địa chỉ Email hợp lệ để đăng nhập!' }, 400);
       }
       let u = state.users.find(x => (x.email || '').toLowerCase() === email);
+      let isNew = false;
       if (!u) {
+        isNew = true;
         let baseUser = email.split('@')[0].replace(/[^A-Za-z0-9_.-]/g, '') || 'user';
         let uname = baseUser;
         let idx = 1;
@@ -1325,14 +1454,15 @@
           avatarUrl: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120'
         };
         state.users.push(u);
-        saveState(state);
       }
-      return jsonRes({ success: true, user: sanitizeU(u), provider: body.provider || 'Google', token: 'OAUTH2-' + btoa(u.email), message: `Đăng nhập thành công vào tài khoản ${u.fullName}!` });
+      logAuthCloud(u, isNew ? 'OAUTH_REGISTER' : 'OAUTH_LOGIN', prov);
+      return jsonRes({ success: true, user: sanitizeU(u), provider: prov, token: 'OAUTH2-' + btoa(u.email), message: `Đăng nhập ${prov} thành công vào tài khoản ${u.fullName}!` });
     }
     if (path.startsWith('/api/auth/switch-demo/') && method === 'GET') {
       const role = decodeURIComponent(path.split('/').pop());
       const u = state.users.find(x => x.role === role) || state.users[0];
-      return jsonRes(u);
+      logAuthCloud(u, 'LOGIN', 'DEMO_SWITCH');
+      return jsonRes(sanitizeU(u));
     }
     if (path.startsWith('/api/auth/profile/') && method === 'PUT') {
       const uid = decodeURIComponent(path.split('/').pop());

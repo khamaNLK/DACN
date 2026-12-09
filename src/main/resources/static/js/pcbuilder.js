@@ -324,25 +324,38 @@ const pcBuilder = {
 
       // Populate selected products
       this.selectedProducts = data.selectedComponents || {};
+      this.selection.ramQty = data.ramQty || 1;
       for (let s of this.slots) {
         const p = this.selectedProducts[s.key];
         this.selection[s.prop] = p ? p.id : null;
       }
 
       this.renderSlots();
-      this.checkCompatibility();
+      await this.checkCompatibility();
 
-      // Display AI analysis banner
+      // Display AI analysis banner (with prominent warning if requested budget is below minimum)
       const alertBox = document.getElementById('compatAlertContainer');
       const fpsItems = Object.entries(data.estimatedFps || {}).map(([game, fps]) => `
         <span class="badge-tag" style="background: rgba(2, 132, 199, 0.2);"><i class="fa-solid fa-gamepad"></i> ${game}: <strong>${fps} FPS</strong></span>
       `).join('');
 
-      alertBox.insertAdjacentHTML('afterbegin', `
-        <div class="compat-alert-banner success" style="background: #f0f9ff; border: 1px solid #bae6fd; color: #0f172a;">
-          <i class="fa-solid fa-robot" style="font-size: 1.6rem; color: #0284c7;"></i>
+      const isBelowMin = Boolean(data.belowMinimumBudget);
+      const warningBannerHtml = isBelowMin ? `
+        <div class="compat-alert-banner warning" style="background: #fef3c7; border: 2px solid #f59e0b; color: #92400e; margin-bottom: 10px;">
+          <i class="fa-solid fa-triangle-exclamation" style="font-size: 1.5rem; color: #d97706;"></i>
           <div>
-            <h4 style="font-size: 1rem; color: #0369a1; margin-bottom: 6px;">${data.buildName}</h4>
+            <strong style="font-size: 0.96rem; display: block; margin-bottom: 4px;">KHÔNG THỂ TẠO BỘ PC Ở MỨC GIÁ ${app.formatMoney(data.requestedBudget || budget)}!</strong>
+            <div style="font-size: 0.85rem; line-height: 1.5;">${data.budgetWarningMessage || ('Ngân sách quá thấp so với giá tối thiểu (' + app.formatMoney(data.minimumBuildPrice || data.totalCost) + '). AI đã tự động dựng bộ PC có mức giá tối thiểu bên dưới để bạn tham khảo.')}</div>
+          </div>
+        </div>
+      ` : '';
+
+      alertBox.insertAdjacentHTML('afterbegin', `
+        ${warningBannerHtml}
+        <div class="compat-alert-banner ${isBelowMin ? 'warning' : 'success'}" style="background: ${isBelowMin ? '#fffbeb' : '#f0f9ff'}; border: 1px solid ${isBelowMin ? '#fcd34d' : '#bae6fd'}; color: #0f172a;">
+          <i class="fa-solid fa-robot" style="font-size: 1.6rem; color: ${isBelowMin ? '#d97706' : '#0284c7'};"></i>
+          <div>
+            <h4 style="font-size: 1rem; color: ${isBelowMin ? '#b45309' : '#0369a1'}; margin-bottom: 6px;">${data.buildName}</h4>
             <div style="font-size: 0.85rem; color: #334155; margin-bottom: 12px; white-space: pre-line; line-height: 1.5; background: #ffffff; border: 1px solid #e2e8f0; padding: 10px; border-radius: 6px;">${data.aiRationale}</div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
               ${fpsItems}
@@ -351,7 +364,11 @@ const pcBuilder = {
         </div>
       `);
 
-      app.showToast('Đã áp dụng cấu hình do AI đề xuất thành công!');
+      if (isBelowMin) {
+        app.showToast(`Ngân sách ${app.formatMoney(budget)} quá thấp! Đã dựng bộ PC giá tối thiểu (${app.formatMoney(data.totalCost || data.minimumBuildPrice)}).`, 'warning');
+      } else {
+        app.showToast(`AI đã dựng bộ PC ${app.formatMoney(data.totalCost || data.actualTotalPrice)} (sát dưới ngân sách ${app.formatMoney(budget)})!`, 'success');
+      }
     } catch (e) {
       console.error(e);
     }
@@ -408,8 +425,8 @@ const pcBuilder = {
         </h3>
 
         <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 14px; margin-bottom: 16px; font-size: 0.82rem; display: flex; justify-content: space-between; flex-wrap: wrap;">
-          <div><strong>Khách hàng:</strong> ${app.currentUser.fullName}</div>
-          <div><strong>Email:</strong> ${app.currentUser.email}</div>
+          <div><strong>Khách hàng:</strong> ${app.currentUser?.fullName || 'Khách vãng lai'}</div>
+          <div><strong>Email:</strong> ${app.currentUser?.email || 'Chưa đăng nhập'}</div>
           <div><strong>Hiệu lực báo giá:</strong> 07 ngày kể từ ngày in</div>
         </div>
 

@@ -24,6 +24,10 @@ public class AIAdvisorDTO {
         private String buildName;
         private double totalCost;
         private double requestedBudget;
+        private double minimumBuildPrice;
+        private boolean belowMinimumBudget;
+        private String budgetWarningMessage;
+        private int ramQty = 1;
         private String usageTitle;
         private String aiRationale;
         private Map<String, Product> selectedComponents;
@@ -38,6 +42,18 @@ public class AIAdvisorDTO {
 
         public double getRequestedBudget() { return requestedBudget; }
         public void setRequestedBudget(double requestedBudget) { this.requestedBudget = requestedBudget; }
+
+        public double getMinimumBuildPrice() { return minimumBuildPrice; }
+        public void setMinimumBuildPrice(double minimumBuildPrice) { this.minimumBuildPrice = minimumBuildPrice; }
+
+        public boolean isBelowMinimumBudget() { return belowMinimumBudget; }
+        public void setBelowMinimumBudget(boolean belowMinimumBudget) { this.belowMinimumBudget = belowMinimumBudget; }
+
+        public String getBudgetWarningMessage() { return budgetWarningMessage; }
+        public void setBudgetWarningMessage(String budgetWarningMessage) { this.budgetWarningMessage = budgetWarningMessage; }
+
+        public int getRamQty() { return ramQty; }
+        public void setRamQty(int ramQty) { this.ramQty = ramQty; }
 
         public String getUsageTitle() { return usageTitle; }
         public void setUsageTitle(String usageTitle) { this.usageTitle = usageTitle; }

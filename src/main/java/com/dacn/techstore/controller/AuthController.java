@@ -4,6 +4,7 @@ import com.dacn.techstore.dto.AuthDTO;
 import com.dacn.techstore.model.User;
 import com.dacn.techstore.repository.DataStore;
 import com.dacn.techstore.service.AuthService;
+import com.dacn.techstore.service.DatabasePersistenceService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,6 +23,9 @@ public class AuthController {
 
     @Autowired
     private DataStore dataStore;
+
+    @Autowired
+    private DatabasePersistenceService dbPersistenceService;
 
     @PostMapping("/login")
     public ResponseEntity<AuthDTO.AuthResponse> login(@RequestBody AuthDTO.LoginRequest req) {
@@ -54,5 +58,10 @@ public class AuthController {
     @PutMapping("/profile/{userId}")
     public ResponseEntity<AuthDTO.AuthResponse> updateProfile(@PathVariable String userId, @RequestBody Map<String, String> body) {
         return ResponseEntity.ok(authService.updateProfile(userId, body));
+    }
+
+    @GetMapping("/login-logs")
+    public ResponseEntity<List<Map<String, Object>>> getLoginLogs(@RequestParam(defaultValue = "50") int limit) {
+        return ResponseEntity.ok(dbPersistenceService.getRecentLoginLogs(limit));
     }
 }

@@ -44,7 +44,7 @@ public class AuthService {
         for (User u : dataStore.getUsers().values()) {
             if ((u.getUsername().equalsIgnoreCase(loginKey) || (u.getEmail() != null && u.getEmail().equalsIgnoreCase(loginKey)))
                     && u.getPassword().equals(req.getPassword())) {
-                dbPersistenceService.recordUserLogin(u, "PASSWORD");
+                dbPersistenceService.recordUserLogin(u, "LOGIN", "PASSWORD");
                 String token = createJwtToken(u);
                 return new AuthDTO.AuthResponse(true, token, sanitizeUser(u), "Đăng nhập thành công! Chào mừng " + u.getFullName());
             }
@@ -96,7 +96,7 @@ public class AuthService {
                 "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120");
 
         dataStore.getUsers().put(id, newUser);
-        dbPersistenceService.recordUserLogin(newUser, "REGISTER");
+        dbPersistenceService.recordUserLogin(newUser, "REGISTER", "LOCAL");
         String token = createJwtToken(newUser);
         return new AuthDTO.AuthResponse(true, token, sanitizeUser(newUser), "Đăng ký tài khoản thành công! Chào mừng " + fullName);
     }
@@ -113,7 +113,7 @@ public class AuthService {
         }
         for (User u : dataStore.getUsers().values()) {
             if (u.getEmail() != null && u.getEmail().equalsIgnoreCase(cleanEmail)) {
-                dbPersistenceService.recordUserLogin(u, prov);
+                dbPersistenceService.recordUserLogin(u, "OAUTH_LOGIN", prov);
                 String token = createJwtToken(u);
                 return new AuthDTO.AuthResponse(true, token, sanitizeUser(u), "Đăng nhập " + prov + " thành công vào tài khoản " + u.getFullName() + " (" + cleanEmail + ")!");
             }
@@ -134,7 +134,7 @@ public class AuthService {
         User gUser = new User(id, username, "OAUTH_LOGIN", displayName, cleanEmail, "0900000000",
                 "TP. Hồ Chí Minh", "ROLE_CUSTOMER", "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120");
         dataStore.getUsers().put(id, gUser);
-        dbPersistenceService.recordUserLogin(gUser, prov);
+        dbPersistenceService.recordUserLogin(gUser, "OAUTH_REGISTER", prov);
         String token = createJwtToken(gUser);
         return new AuthDTO.AuthResponse(true, token, sanitizeUser(gUser), "Đăng nhập " + prov + " & lưu tài khoản " + displayName + " vào CSDL thành công!");
     }
@@ -142,6 +142,7 @@ public class AuthService {
     public AuthDTO.AuthResponse switchRoleDemo(String roleName) {
         for (User u : dataStore.getUsers().values()) {
             if (u.getRole().equalsIgnoreCase(roleName)) {
+                dbPersistenceService.recordUserLogin(u, "LOGIN", "DEMO_SWITCH");
                 String token = createJwtToken(u);
                 return new AuthDTO.AuthResponse(true, token, sanitizeUser(u), "Đã đăng nhập tài khoản phân quyền: " + u.getFullName());
             }

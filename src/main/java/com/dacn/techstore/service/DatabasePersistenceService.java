@@ -404,6 +404,9 @@ public class DatabasePersistenceService {
         }
     }
 
+    private volatile boolean authSchemaReady = false;
+    private final java.util.List<Map<String, Object>> recentLoginLogsMemory = new java.util.concurrent.CopyOnWriteArrayList<>();
+
     public synchronized void ensureAuthAuditSchema() {
         try (Connection conn = getSqlConnection();
              Statement st = conn.createStatement()) {
@@ -419,10 +422,13 @@ public class DatabasePersistenceService {
                 "    Username NVARCHAR(50) NOT NULL, " +
                 "    FullName NVARCHAR(100), " +
                 "    Email NVARCHAR(100), " +
+                "    ActionType NVARCHAR(30) NOT NULL DEFAULT 'LOGIN', " +
                 "    AuthProvider NVARCHAR(30) NOT NULL, " +
                 "    RoleId VARCHAR(30), " +
                 "    LoginAt DATETIME DEFAULT GETDATE()" +
                 "  ); " +
+                "IF COL_LENGTH('dbo.User_Login_Logs', 'ActionType') IS NULL " +
+                "  ALTER TABLE dbo.User_Login_Logs ADD ActionType NVARCHAR(30) NOT NULL DEFAULT 'LOGIN'; " +
                 "IF OBJECT_ID('dbo.Import_Export_Batches', 'U') IS NULL " +
                 "  CREATE TABLE dbo.Import_Export_Batches (" +
                 "    BatchId NVARCHAR(50) PRIMARY KEY, " +
@@ -434,6 +440,7 @@ public class DatabasePersistenceService {
                 "    CreatedAt DATETIME DEFAULT GETDATE()" +
                 "  );"
             );
+            authSchemaReady = true;
         } catch (Exception e) {
             System.err.println("⚠️ Lỗi khởi tạo bảng dbo.User_Login_Logs: " + e.getMessage());
         }
@@ -474,33 +481,43 @@ public class DatabasePersistenceService {
         saveUser(u, "LOCAL");
     }
 
-    public synchronized void saveUser(User u, String authProvider) {
-        if (u == null || u.getId() == null) return;
+    public synchronized String saveUser(User u, String authProvider) {
+        if (u == null || u.getId() == null) return null;
+        if (!authSchemaReady) ensureAuthAuditSchema();
         String prov = (authProvider != null && !authProvider.trim().isEmpty()) ? authProvider.trim().toUpperCase() : "LOCAL";
+        String resolvedId = u.getId();
         try (Connection conn = getSqlConnection()) {
             String roleId = u.getRole() != null ? u.getRole().trim().toUpperCase() : "ROLE_CUSTOMER";
             if (!roleId.matches("ROLE_ADMIN|ROLE_CUSTOMER|ROLE_WAREHOUSE_MANAGER|ROLE_LOGISTICS")) {
                 roleId = "ROLE_CUSTOMER";
             }
-            String checkSql = "SELECT COUNT(*) FROM dbo.Users WHERE UserId = ?";
-            boolean exists = false;
+            String safeUsername = u.getUsername() != null ? u.getUsername().trim() : u.getId();
+            String safeEmail = (u.getEmail() != null && !u.getEmail().trim().isEmpty()) ? u.getEmail().trim() : (safeUsername + "@techstore.vn");
+
+            // Match existing row by UserId, Username, or Email to prevent UNIQUE key collision
+            String checkSql = "SELECT TOP 1 UserId FROM dbo.Users WHERE UserId = ? OR LOWER(Username) = LOWER(?) OR LOWER(Email) = LOWER(?)";
+            String existingUserId = null;
             try (PreparedStatement cs = conn.prepareStatement(checkSql)) {
                 cs.setString(1, u.getId());
+                cs.setString(2, safeUsername);
+                cs.setString(3, safeEmail);
                 try (ResultSet rs = cs.executeQuery()) {
-                    exists = rs.next() && rs.getInt(1) > 0;
+                    if (rs.next()) {
+                        existingUserId = rs.getString("UserId");
+                    }
                 }
             }
-            if (exists) {
-                String upd = "UPDATE dbo.Users SET FullName = ?, Email = ?, PhoneNumber = ?, Address = ?, RoleId = ?, PasswordHash = ?, AuthProvider = ?, LastLoginAt = GETDATE() WHERE UserId = ?";
+            if (existingUserId != null) {
+                resolvedId = existingUserId;
+                String upd = "UPDATE dbo.Users SET FullName = ?, PhoneNumber = ?, Address = ?, RoleId = ?, PasswordHash = ?, AuthProvider = ?, LastLoginAt = GETDATE() WHERE UserId = ?";
                 try (PreparedStatement ps = conn.prepareStatement(upd)) {
-                    ps.setString(1, u.getFullName());
-                    ps.setString(2, u.getEmail());
-                    ps.setString(3, u.getPhone());
-                    ps.setString(4, u.getAddress());
-                    ps.setString(5, roleId);
-                    ps.setString(6, u.getPassword() != null ? u.getPassword() : "HASHED");
-                    ps.setString(7, prov);
-                    ps.setString(8, u.getId());
+                    ps.setString(1, u.getFullName() != null ? u.getFullName() : safeUsername);
+                    ps.setString(2, u.getPhone());
+                    ps.setString(3, u.getAddress());
+                    ps.setString(4, roleId);
+                    ps.setString(5, u.getPassword() != null ? u.getPassword() : "HASHED");
+                    ps.setString(6, prov);
+                    ps.setString(7, existingUserId);
                     ps.executeUpdate();
                 }
             } else {
@@ -508,10 +525,10 @@ public class DatabasePersistenceService {
                         "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, GETDATE(), GETDATE())";
                 try (PreparedStatement ps = conn.prepareStatement(ins)) {
                     ps.setString(1, u.getId());
-                    ps.setString(2, u.getUsername());
+                    ps.setString(2, safeUsername);
                     ps.setString(3, u.getPassword() != null ? u.getPassword() : "OAUTH_LOGIN");
-                    ps.setString(4, u.getFullName() != null ? u.getFullName() : u.getUsername());
-                    ps.setString(5, u.getEmail() != null ? u.getEmail() : (u.getUsername() + "@techstore.vn"));
+                    ps.setString(4, u.getFullName() != null ? u.getFullName() : safeUsername);
+                    ps.setString(5, safeEmail);
                     ps.setString(6, u.getPhone());
                     ps.setString(7, u.getAddress());
                     ps.setString(8, roleId);
@@ -520,33 +537,85 @@ public class DatabasePersistenceService {
                     ps.executeUpdate();
                 }
             }
-            System.out.println("✅ [SQL Server] Đã ghi tài khoản [" + u.getUsername() + " | " + prov + " | " + roleId + "] vào bảng dbo.Users!");
+            System.out.println("✅ [SQL Server] Đã ghi tài khoản [" + safeUsername + " | " + prov + " | " + roleId + "] vào bảng dbo.Users!");
         } catch (Exception e) {
             System.err.println("⚠️ Lỗi ghi dbo.Users vào SQL Server: " + e.getMessage());
         }
+        return resolvedId;
     }
 
     public synchronized void recordUserLogin(User u, String authProvider) {
+        recordUserLogin(u, "LOGIN", authProvider);
+    }
+
+    public synchronized void recordUserLogin(User u, String actionType, String authProvider) {
         if (u == null || u.getId() == null) return;
-        String prov = (authProvider != null && !authProvider.trim().isEmpty()) ? authProvider.trim().toUpperCase() : "PASSWORD";
-        saveUser(u, prov);
+        if (!authSchemaReady) ensureAuthAuditSchema();
+        String act = (actionType != null && !actionType.trim().isEmpty()) ? actionType.trim().toUpperCase() : "LOGIN";
+        String prov = (authProvider != null && !authProvider.trim().isEmpty()) ? authProvider.trim().toUpperCase() : "LOCAL";
+        String resolvedUserId = saveUser(u, prov);
+        String logId = "LOG-" + java.util.UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+
+        Map<String, Object> memEntry = new java.util.LinkedHashMap<>();
+        memEntry.put("logId", logId);
+        memEntry.put("userId", resolvedUserId != null ? resolvedUserId : u.getId());
+        memEntry.put("username", u.getUsername());
+        memEntry.put("fullName", u.getFullName());
+        memEntry.put("email", u.getEmail());
+        memEntry.put("actionType", act);
+        memEntry.put("authProvider", prov);
+        memEntry.put("roleId", u.getRole());
+        memEntry.put("loginAt", java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+        recentLoginLogsMemory.add(0, memEntry);
+        if (recentLoginLogsMemory.size() > 200) recentLoginLogsMemory.remove(recentLoginLogsMemory.size() - 1);
+
         try (Connection conn = getSqlConnection()) {
-            String logId = "LOG-" + java.util.UUID.randomUUID().toString().substring(0, 8).toUpperCase();
-            String ins = "INSERT INTO dbo.User_Login_Logs (LogId, UserId, Username, FullName, Email, AuthProvider, RoleId, LoginAt) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, GETDATE())";
+            String ins = "INSERT INTO dbo.User_Login_Logs (LogId, UserId, Username, FullName, Email, ActionType, AuthProvider, RoleId, LoginAt) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, GETDATE())";
             try (PreparedStatement ps = conn.prepareStatement(ins)) {
                 ps.setString(1, logId);
-                ps.setString(2, u.getId());
-                ps.setString(3, u.getUsername());
+                ps.setString(2, resolvedUserId != null ? resolvedUserId : u.getId());
+                ps.setString(3, u.getUsername() != null ? u.getUsername() : u.getId());
                 ps.setString(4, u.getFullName());
                 ps.setString(5, u.getEmail());
-                ps.setString(6, prov);
-                ps.setString(7, u.getRole());
+                ps.setString(6, act);
+                ps.setString(7, prov);
+                ps.setString(8, u.getRole());
                 ps.executeUpdate();
             }
-            System.out.println("✅ [SQL Server] Đã ghi nhật ký đăng nhập [" + prov + "] của [" + u.getEmail() + "] vào dbo.User_Login_Logs!");
+            System.out.println("✅ [SQL Server] Đã ghi nhật ký [" + act + " / " + prov + "] của [" + u.getEmail() + "] vào dbo.User_Login_Logs!");
         } catch (Exception e) {
             System.err.println("⚠️ Lỗi ghi dbo.User_Login_Logs vào SQL Server: " + e.getMessage());
+        }
+    }
+
+    public List<Map<String, Object>> getRecentLoginLogs(int limit) {
+        int lim = Math.max(1, Math.min(limit, 200));
+        if (!authSchemaReady) ensureAuthAuditSchema();
+        try (Connection conn = getSqlConnection();
+             PreparedStatement ps = conn.prepareStatement(
+                     "SELECT TOP (?) LogId, UserId, Username, FullName, Email, ActionType, AuthProvider, RoleId, LoginAt " +
+                             "FROM dbo.User_Login_Logs ORDER BY LoginAt DESC")) {
+            ps.setInt(1, lim);
+            List<Map<String, Object>> list = new java.util.ArrayList<>();
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Map<String, Object> m = new java.util.LinkedHashMap<>();
+                    m.put("logId", rs.getString("LogId"));
+                    m.put("userId", rs.getString("UserId"));
+                    m.put("username", rs.getString("Username"));
+                    m.put("fullName", rs.getString("FullName"));
+                    m.put("email", rs.getString("Email"));
+                    m.put("actionType", rs.getString("ActionType"));
+                    m.put("authProvider", rs.getString("AuthProvider"));
+                    m.put("roleId", rs.getString("RoleId"));
+                    m.put("loginAt", String.valueOf(rs.getTimestamp("LoginAt")));
+                    list.add(m);
+                }
+            }
+            return list;
+        } catch (Exception e) {
+            return recentLoginLogsMemory.subList(0, Math.min(lim, recentLoginLogsMemory.size()));
         }
     }
 
